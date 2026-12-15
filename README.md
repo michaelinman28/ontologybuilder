@@ -196,8 +196,12 @@ is stated. The model's rules are exported as SHACL shapes: **Export… → SHACL
 Every rule carries a plain-language message. Validate data together with the OWL file: its subclass statements decide
 which shapes apply to members of subclasses. Any SHACL validator works (TopBraid, pySHACL, Apache Jena, RDF4J).
 
-**Check individuals**, in the model panel, validates the model's own individuals in the reasoner service (TopBraid
-SHACL, `POST /validate` with `{ data, shapes }`). Problems are listed by individual, and on each individual's panel.
+**The individuals are checked live**, in the browser, with [shacl-engine](https://github.com/rdf-ext/shacl-engine)
+(SHACL Core; keys are checked directly rather than with SPARQL). A moment after each edit, the model panel's *Data
+check* lists the problems by individual; individuals with problems get a red ⚠ on the canvas and a list on their panel.
+SHACL takes the data as stated: classes the reasoner infers aren't checked. The reasoner service can also validate
+(TopBraid SHACL, `POST /validate` with `{ data, shapes }`); its tests use it as an independent check of the exported
+shapes.
 
 ## Exporting OWL in a build
 
@@ -229,6 +233,6 @@ client is tested against a recorded answer from the service (no Java needed).
 - `src/components/IndividualPanels.tsx`: panels for individuals, their links, and a class's individuals
 - `src/lib/model.ts`: helpers (hierarchy, link names, cleaning older models); `src/lib/validate.ts`: model checks
 - `src/lib/reasoner.ts`, `src/components/ReasonerPanel.tsx`, `src/components/InferredEdge.tsx`: reasoner client, results, inferred links
-- `src/lib/shacl.ts`: SHACL shapes from the model
+- `src/lib/shacl.ts`: SHACL shapes from the model; `src/lib/shaclLocal.ts`: the live check
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export

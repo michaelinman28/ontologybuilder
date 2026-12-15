@@ -608,3 +608,6 @@ body.dragging-link-part, body.dragging-link-part * { cursor: grabbing !important
 .problem.info { border-left-color: #64748b; }
 .problem-msg { color: #475569; font-size: 12px; }
 .data-problems h4 { color: #b91c1c; }
+.checking { font-weight: normal; font-size: 11px; text-transform: none; }
+.individual-node.has-problems { box-shadow: 0 0 0 2px #fca5a5; }
+.problem-chip { margin-left: 4px; padding: 0 5px; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 10.5px; font-weight: 600; white-space: nowrap; }

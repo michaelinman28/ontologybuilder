@@ -26,8 +26,7 @@ import type {
 import { toLocalName, uid } from './lib/names'
 import { assertionCandidates, propKey } from './lib/properties'
 import { SAMPLE_MODEL } from './lib/sample'
-import { mapReport, mapResult, ReasonerUnavailable, runReasoner, validateData, type DataCheck, type Inferences } from './lib/reasoner'
-import { toShacl } from './lib/shacl'
+import { mapResult, ReasonerUnavailable, runReasoner, type DataCheck, type Inferences } from './lib/reasoner'
 import { toTurtle } from './lib/turtle'
 
 export type LinkKind = 'objectProperty' | 'subClassOf'
@@ -101,13 +100,12 @@ type State = {
   /** send the model to the reasoner and keep what it finds */
   reason: () => Promise<void>
   clearInference: () => void
-  /** the last SHACL check of the individuals (not saved, not part of undo) */
+  /** the SHACL check of the individuals, kept up to date as the model changes (not saved, not part of undo) */
   dataCheck: DataCheck | null
   checkingData: boolean
-  dataCheckError: { message: string; unavailable: boolean } | null
-  /** validate the individuals against the shapes generated from the model */
+  dataCheckError: string | null
+  /** validate the individuals against the shapes generated from the model, unless that model was just checked */
   checkData: () => Promise<void>
-  clearDataCheck: () => void
   /** how links are drawn unless a link sets its own line style */
   defaultLineStyle: LineStyle
   setDefaultLineStyle: (l: LineStyle) => void
@@ -284,6 +282,9 @@ function pairwise(nodes: AppNode[], field: 'sameAs' | 'differentFrom', a: string
 
 const deselectAll =<T extends { selected?: boolean }>(items: T[]): T[] =>
   items.map((i) => (i.selected ? { ...i, selected: false } : i))
+
+/** the model (as Turtle) whose data check is running, so a newer edit's check wins */
+let dataCheckRunning: string | null = null
 
 export const useStore = create<State>()(
   persist(
@@ -734,22 +735,27 @@ export const useStore = create<State>()(
       checkingData: false,
       dataCheckError: null,
       checkData: async () => {
-        if (get().checkingData) return
         const { meta, nodes, edges } = get()
-        const data = toTurtle(meta, nodes, edges)
-        const shapes = toShacl(meta, nodes, edges)
-        set({ checkingData: true, dataCheckError: null })
+        if (!nodes.some((n) => n.type === 'individual')) {
+          if (get().dataCheck || get().dataCheckError) set({ dataCheck: null, dataCheckError: null })
+          return
+        }
+        // the Turtle export is the model's meaning: moving or selecting things doesn't change it
+        const key = toTurtle(meta, nodes, edges)
+        if (key === get().dataCheck?.key || key === dataCheckRunning) return
+        dataCheckRunning = key
+        set({ checkingData: true })
         try {
-          const report = await validateData(data, shapes)
-          set({ dataCheck: mapReport(report, data + shapes, meta, nodes), checkingData: false })
+          // loaded on first use: the SHACL engine isn't needed until there are individuals
+          const { checkDataLocally } = await import('./lib/shaclLocal')
+          const result = await checkDataLocally(meta, nodes, edges, key)
+          if (dataCheckRunning === key) set({ dataCheck: result, dataCheckError: null, checkingData: false })
         } catch (e) {
-          set({
-            checkingData: false,
-            dataCheckError: { message: e instanceof Error ? e.message : String(e), unavailable: e instanceof ReasonerUnavailable },
-          })
+          if (dataCheckRunning === key) set({ dataCheckError: e instanceof Error ? e.message : String(e), checkingData: false })
+        } finally {
+          if (dataCheckRunning === key) dataCheckRunning = null
         }
       },
-      clearDataCheck: () => set({ dataCheck: null, dataCheckError: null }),
       setDefaultLineStyle: (l) => set({ defaultLineStyle: l }),
       propNodePositions: {},
       selectNameOf: null,

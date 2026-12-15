@@ -1,4 +1,4 @@
-import type { AppNode, OntologyMeta } from '../types'
+import type { AppNode, OntologyMeta, AppEdge } from '../types'
 import { individualLocalName } from './model'
 import { toLocalName } from './names'
 import { propKey } from './properties'
@@ -222,18 +222,24 @@ export type DataCheck = { key: string; conforms: boolean; elapsedMs: number; pro
 const shortName = (iri: string) => iri.replace(/^.*[#/]/, '')
 
 /** Map a SHACL report onto canvas elements. `key` is what was checked, to tell when it is out of date. */
-export function mapReport(report: ShaclReport, key: string, meta: OntologyMeta, nodes: AppNode[]): DataCheck {
+export function mapReport(report: ShaclReport, key: string, meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[] = []): DataCheck {
   const idx = iriIndex(meta, nodes)
+  // a path read backwards is shown by its inverse's name, when the model gives one
+  const inverseName = new Map<string, string>()
+  for (const e of edges) if (e.data?.kind === 'objectProperty' && e.data.inverse.trim()) inverseName.set(propKey(e.data.label), e.data.inverse.trim())
   const problems = report.problems.map((p): DataProblem => {
-    const inverse = !!p.path?.startsWith('^')
+    const backwards = !!p.path?.startsWith('^')
     const pathIri = p.path?.replace(/^\^/, '').replace(/\/…$/, '')
+    const name = pathIri ? (idx.property(pathIri) ?? shortName(pathIri)) : undefined
+    const named = backwards && name ? inverseName.get(propKey(name)) : undefined
+    const inverse = backwards && !named
     const valueNode = p.value ? idx.node(p.value) : undefined
     const sev = p.severity === 'Warning' || p.severity === 'Info' ? p.severity : 'Violation'
     return {
       severity: sev,
       node: p.focusNode ? idx.node(p.focusNode) : undefined,
       focus: p.focusNode ? shortName(p.focusNode) : '(unnamed)',
-      property: pathIri ? (idx.property(pathIri) ?? shortName(pathIri)) : undefined,
+      property: named ?? name,
       inverse,
       valueNode,
       value: valueNode ? undefined : (p.value ?? undefined),

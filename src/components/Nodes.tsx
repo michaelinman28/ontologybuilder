@@ -262,12 +262,21 @@ export function IndividualNode({ id, data, selected }: NodeProps<IndividualNodeT
         : [],
     ),
   )
+  // what the live SHACL check found wrong with its data
+  const problems = useStore(useShallow((s) => s.dataCheck?.problems.filter((p) => p.node === id).map((p) => p.message) ?? []))
   return (
-    <div className={`individual-node ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''}`}>
+    <div
+      className={`individual-node ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${problems.length ? 'has-problems' : ''}`}
+    >
       <Handles />
       <div className="individual-header">
         <span className="badge badge-individual">I</span>
         <span className="class-name">{displayLabel(data.label, data.annotations, lang) || 'Unnamed'}</span>
+        {problems.length > 0 && (
+          <span className="problem-chip" title={`Data check:\n${problems.map((m) => `• ${m}`).join('\n')}`}>
+            ⚠ {problems.length}
+          </span>
+        )}
         {(data.sameAs?.length ?? 0) > 0 && (
           <span className="same-chip" title="Same as another individual (owl:sameAs)">
             =

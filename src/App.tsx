@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isDerivedId, propertyGraph, type DataPropEdgeT, type DatatypeNodeT } from './lib/propertyGraph'
 import { ContextMenu, type MenuState, type MenuTarget } from './components/ContextMenu'
 import {
@@ -216,7 +216,20 @@ function Canvas() {
   )
 }
 
+/** Re-check the individuals with SHACL shortly after the model changes. */
+function useLiveDataCheck() {
+  const meta = useStore((s) => s.meta)
+  const nodes = useStore((s) => s.nodes)
+  const edges = useStore((s) => s.edges)
+  const checkData = useStore((s) => s.checkData)
+  useEffect(() => {
+    const t = setTimeout(() => void checkData(), 500)
+    return () => clearTimeout(t)
+  }, [meta, nodes, edges, checkData])
+}
+
 export default function App() {
+  useLiveDataCheck()
   return (
     <ReactFlowProvider>
       <div className="app">
