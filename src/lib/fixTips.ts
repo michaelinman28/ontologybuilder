@@ -29,9 +29,16 @@ function classesOf(id: string, { nodes, edges }: Model): ClassNodeT[] {
   return [...ids].map((x) => nodes.find((n) => n.id === x)).filter((n): n is ClassNodeT => !!n && isClass(n))
 }
 
+/** Classes given by id, and all their superclasses, nearest first. */
+function withAncestors(ids: string[], { nodes, edges }: Model): ClassNodeT[] {
+  const all = new Set<string>()
+  for (const c of ids) for (const a of selfAndAncestors(c, edges)) all.add(a)
+  return [...all].map((x) => nodes.find((n) => n.id === x)).filter((n): n is ClassNodeT => !!n && isClass(n))
+}
+
 /** The class (among the individual's) that declares a data property, and the declaration. */
-function dataPropertyOf(individual: string, name: string, m: Model): { cls: ClassNodeT; dp: DataProperty } | undefined {
-  for (const cls of classesOf(individual, m)) {
+function dataPropertyOf(individual: string | ClassNodeT[], name: string, m: Model): { cls: ClassNodeT; dp: DataProperty } | undefined {
+  for (const cls of typeof individual === 'string' ? classesOf(individual, m) : individual) {
     const dp = cls.data.dataProperties.find((p) => propKey(p.name) === propKey(name))
     if (dp) return { cls, dp }
   }
@@ -39,8 +46,8 @@ function dataPropertyOf(individual: string, name: string, m: Model): { cls: Clas
 }
 
 /** The link (among the individual's classes) with this name, or whose inverse has it. */
-function linkOf(individual: string, name: string, m: Model): AppEdge | undefined {
-  const classes = new Set(classesOf(individual, m).map((c) => c.id))
+function linkOf(individual: string | ClassNodeT[], name: string, m: Model): AppEdge | undefined {
+  const classes = new Set((typeof individual === 'string' ? classesOf(individual, m) : individual).map((c) => c.id))
   return m.edges.find(
     (e) =>
       e.data?.kind === 'objectProperty' &&
@@ -49,8 +56,8 @@ function linkOf(individual: string, name: string, m: Model): AppEdge | undefined
 }
 
 /** The class (among the individual's) with a restriction on this property. */
-function restrictionOwner(individual: string, name: string, m: Model): ClassNodeT | undefined {
-  return classesOf(individual, m).find((c) => (c.data.restrictions ?? []).some((r) => propKey(r.property) === propKey(name)))
+function restrictionOwner(individual: string | ClassNodeT[], name: string, m: Model): ClassNodeT | undefined {
+  return (typeof individual === 'string' ? classesOf(individual, m) : individual).find((c) => (c.data.restrictions ?? []).some((r) => propKey(r.property) === propKey(name)))
 }
 
 /** "a Ward", "an Organization" */
@@ -212,6 +219,93 @@ export function dataProblemTip(p: DataProblem, m: Model): Tip {
       }
   }
   return { text: `${p.message}. Change ${who}'s data to meet the rule, or change the rule on the class.`, fixes }
+}
+
+/**
+ * The same for a problem in a data file: the fix is in the file, or — when the rule is wrong — in the model, so the
+ * one-click fixes change the model only. `classIds` are the classes the file puts the individual in.
+ */
+export function fileProblemTip(p: DataProblem & { classIds: string[] }, m: Model): Tip {
+  const who = p.focus
+  const prop = p.property
+  const classes = withAncestors(p.classIds, m)
+  const fixes: Fix[] = []
+  const selectFix = (id: string | undefined, text: string) => {
+    if (id && !fixes.some((f) => f.kind === 'select' && f.id === id)) fixes.push({ kind: 'select', id, label: text })
+  }
+  const value = p.valueNode ? label(p.valueNode, m) : p.value
+  const dpDef = prop ? dataPropertyOf(classes, prop, m) : undefined
+  const link = prop && !dpDef ? linkOf(classes, prop, m) : undefined
+  const linkTarget = link && prop ? label(link.data?.inverse && propKey(link.data.inverse) === propKey(prop) ? link.source : link.target, m) : undefined
+
+  switch (p.constraint) {
+    case 'MinCount':
+      if (dpDef) {
+        fixes.push({ kind: 'makeOptional', cls: dpDef.cls.id, propId: dpDef.dp.id, label: `Make it optional on ${dpDef.cls.data.label}` })
+        return { text: `${who} has no ${prop}, which every ${dpDef.cls.data.label} must have. Fill it in, in the file — or, if some ${dpDef.cls.data.label}s really have none, make ${prop} optional on the class.`, fixes }
+      }
+      if (link) {
+        selectFix(link.id, `Edit the ${prop} link`)
+        return { text: `${who} needs a ${prop} link to ${a(linkTarget)}: give the name of ${a(linkTarget)} in the file. If it isn't always known, make the link optional (0..1 or 0..*).`, fixes }
+      }
+      break
+    case 'MaxCount':
+      if (dpDef) {
+        fixes.push({ kind: 'allowMany', cls: dpDef.cls.id, propId: dpDef.dp.id, label: `Allow many on ${dpDef.cls.data.label}` })
+        return { text: `${who} has more than one ${prop}, but ${a(dpDef.cls.data.label)} has at most one. Remove the extra values from the file (in a CSV, two rows with the same ID are merged) — or, if several are normal, allow many on the class.`, fixes }
+      }
+      if (link) {
+        selectFix(link.id, `Edit the ${prop} link`)
+        return { text: `${who} has too many ${prop} links. Remove the extra ones from the file, or raise the link's cardinality.`, fixes }
+      }
+      if (prop) return { text: `${prop} allows only one value (it is functional, or inverse functional), and ${who} has several. Remove the extras from the file.`, fixes }
+      break
+    case 'In': {
+      if (dpDef && isEnumRange(dpDef.dp.range)) {
+        const en = m.nodes.find((n) => n.id === enumIdOf(dpDef.dp.range as `enum:${string}`))
+        if (en?.type === 'enum') {
+          if (value) fixes.push({ kind: 'addEnumValue', enumId: en.id, value, label: `Add “${value}” to ${en.data.label}` })
+          selectFix(en.id, `Open ${en.data.label}`)
+          return { text: `“${value ?? ''}” isn't one of ${en.data.label}'s values (${en.data.values.join(', ')}). Correct it in the file — check spelling and capitals — or, if it's a real value that's missing, add it to ${en.data.label}.`, fixes }
+        }
+      }
+      if (!prop) {
+        const closed = classes.find((c) => c.data.enumerated)
+        selectFix(closed?.id, closed ? `Open ${closed.data.label}` : '')
+        return { text: `${closed?.data.label ?? 'Its class'} lists all of its members, and ${who} isn't one of them. Use one of its members in the file, or turn off “only these members” on the class.`, fixes }
+      }
+      break
+    }
+    case 'Datatype':
+    case 'Or': {
+      const range = dpDef?.dp.range
+      if (range && EXAMPLES[range]) return { text: `“${value ?? ''}” isn't ${EXAMPLES[range]}, which ${prop} needs. Correct it in the file.`, fixes }
+      if (range === 'string' || p.constraint === 'Or') return { text: `${prop} takes text; this value has another type. Write it as plain text in the file.`, fixes }
+      break
+    }
+    case 'Class':
+      if (prop) {
+        selectFix(p.valueNode, `Open ${value}`)
+        return { text: `${value} isn't ${linkTarget ? a(linkTarget) : 'a member of the required class'}, and ${who}'s ${prop} must be one. Point it at ${linkTarget ? a(linkTarget) : 'a suitable individual'} — or, if ${value} is one, say so: give it that class in the data${p.valueNode ? ', or on the canvas' : ''}.`, fixes }
+      }
+      return { text: `${p.message} — ${who} isn't. Give ${who} that class in the file, or remove the statement that uses the property.`, fixes }
+    case 'QualifiedMinCount':
+    case 'QualifiedMaxCount':
+    case 'HasValue': {
+      const owner = prop ? restrictionOwner(classes, prop, m) : undefined
+      selectFix(owner?.id, `Open ${owner?.data.label ?? ''}'s restrictions`)
+      return { text: `This is a restriction on ${owner?.data.label ?? 'one of its classes'}: ${p.message?.replace(/^Every [^:]+: /, '')}. Add or correct ${who}'s ${prop} in the file — or, if the rule is too strict, change the restriction on the class.`, fixes }
+    }
+    case 'Not': {
+      const names = p.classIds.map((id) => label(id, m))
+      return { text: `${p.message}, but the file makes ${who} ${names.length ? names.map(a).join(' and ') : 'both'}. Remove one of its types from the file — or, if the classes really can overlap, remove the disjointness.`, fixes }
+    }
+    case 'Key':
+      return { text: `A key identifies each individual, so no two may share it. Correct ${who}'s ${prop ?? 'key'} in the file — or, if both are the same thing, give them the same name (ID) so they are read as one.`, fixes }
+    case 'Closed':
+      return { text: `${who} uses ${prop}, which the model doesn't name. Remove it from the file (in a CSV, skip the column), correct its name if it's misspelled, or add ${prop} to one of ${who}'s classes.`, fixes }
+  }
+  return { text: `${p.message}. Correct the file to meet the rule, or change the rule on the class.`, fixes }
 }
 
 // ---------- reasoner ----------

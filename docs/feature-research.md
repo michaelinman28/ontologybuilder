@@ -60,13 +60,13 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | **OWL DL reasoner** | ✅ HermiT, via a local service | ✅ HermiT, ELK, Pellet… | ◐ | ◐ | ◐ | ◐ Stardog's own inference | ✗ |
 | **Explanations of inferences** | ✅ with fix tips | ✅ | ✗ | ? | ? | ? | ✗ |
 | **SHACL shapes** | ✅ generated from the model | ◐ plugin | ✗ | ✅ authored | ✅ | ? | ✗ |
-| **Validate data with SHACL** | ◐ the model's individuals, live | ◐ plugin | ✗ | ✅ | ✅ | ◐ data quality constraints | ✗ |
+| **Validate data with SHACL** | ✅ the model's individuals live; Turtle, RDF/XML, JSON-LD and CSV files | ◐ plugin | ✗ | ✅ | ✅ | ◐ data quality constraints | ✗ |
 | Fix guidance for problems | ✅ tips and one-click fixes | ✗ | ✗ | ? | ◐ AI suggestions | ? | ✗ |
 | SKOS taxonomies | ◐ SKOS annotations only | ◐ | ◐ | ✅ | ✅ | ✗ | ✗ |
 | Several ontologies, `owl:imports` | ✗ | ✅ | ✅ | ✅ | ✅ | ◐ imported ontologies | ◐ |
 | Import formats | Turtle, N-Triples, RDF/XML | all OWL formats | most | most | most | OWL / RDF | some |
 | Export formats | Turtle, SHACL (+ JSON model) | all OWL formats | most | most | most | OWL files | some |
-| Mapping data sources (CSV, databases) | ✗ | ◐ plugins | ✗ | ✅ | ✅ | ✅ | ✗ |
+| Mapping data sources (CSV, databases) | ◐ CSV columns, for checking | ◐ plugins | ✗ | ✅ | ✅ | ✅ | ✗ |
 | Querying (SPARQL, DL query) | ✗ | ✅ | ◐ | ✅ | ✅ | ✅ | ✗ |
 | Multi-user, comments, permissions | ✗ single user | ✗ | ✅ | ✅ | ✅ real time | ◐ via Stardog Cloud | ✗ |
 | Versioning and diff | ◐ undo, JSON files in Git | ◐ diff plugin | ✅ history | ✅ workflows | ✅ (6.1) | ◐ files in version control | ✗ |
@@ -100,9 +100,9 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
    and WebProtégé has had collaboration for years.
 2. **No AI assistance.** In December 2026 it is in every commercial tool compared here: drafting classes from text,
    suggesting labels and definitions, explaining changes.
-3. **Only its own individuals are validated.** The live check covers individuals drawn on the canvas. Checking real
-   data (a Turtle, JSON-LD or CSV file, or a database) is what SHACL is for in TopBraid, metaphactory and Stardog. The
-   exported shapes already work with any validator, but the tool itself can't load data.
+3. **Data files are checked, not loaded.** Since this note was written, *Check data…* validates Turtle, RDF/XML,
+   JSON-LD and CSV files (with a column mapping) against the model. Databases, and bringing checked data onto the
+   canvas, are still missing; TopBraid, metaphactory and Stardog map and manage the data itself.
 4. **Few export formats.** It exports Turtle and SHACL only. RDF/XML (Protégé's default), OWL/XML, JSON-LD and
    Manchester syntax are expected.
 5. **The reasoner needs Java.** It runs in a separate local service. The SHACL check moved into the browser; the
@@ -117,7 +117,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 
 | # | Step | Why | Size |
 |---|---|---|---|
-| 1 | **Check data files**: load Turtle, JSON-LD or CSV (with a column-to-property mapping) and validate it with the same shapes, messages and tips; download the report | brings SHACL to real data, the way the enterprise tools use it | medium |
+| 1 | ~~**Check data files**~~: done (Turtle, RDF/XML, JSON-LD, CSV with a column mapping; tips; downloadable report) | brings SHACL to real data, the way the enterprise tools use it | medium |
 | 2 | **More export formats**: RDF/XML, JSON-LD, Manchester syntax | interchange with Protégé and others | small–medium |
 | 3 | **Reasoner follow-ups**: *Accept* an inference as a stated fact; optional reasoning after edits; inferred classes included in the data check | finishes the reasoner work | small–medium |
 | 4 | **`owl:imports` and external terms**: use classes and properties from another ontology, shown greyed | reuse of standard vocabularies | medium–large |

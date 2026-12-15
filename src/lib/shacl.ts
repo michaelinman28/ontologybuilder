@@ -241,9 +241,12 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
     if (c.data.description?.trim()) lines.push(`    rdfs:comment ${lit(c.data.description.trim())}`)
     if (props.length) lines.push(`    sh:property ${props.map((x) => block(x)).join(' ,\n        ')}`)
     if (opts.closed) {
-      // own properties are on the shape; inherited ones, annotations and identity statements are allowed too
+      // own properties are on the shape; inherited ones, a subclass's own (a Patient is a Person, and Person's shape
+      // applies to it), annotations and identity statements are allowed too
       const inherited = new Set<string>()
-      for (const a of selfAndAncestors(c.id, edges)) {
+      const related = new Set(selfAndAncestors(c.id, edges))
+      for (const n of nodes) if (n.type === 'class' && selfAndAncestors(n.id, edges).has(c.id)) related.add(n.id)
+      for (const a of related) {
         const n = byId.get(a)
         if (a !== c.id && n?.type === 'class') for (const x of ownPredicates(n)) inherited.add(x)
       }

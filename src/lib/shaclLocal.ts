@@ -19,16 +19,16 @@ import { toTurtle } from './turtle'
  */
 
 const RDFS_SUBCLASS = 'http://www.w3.org/2000/01/rdf-schema#subClassOf'
-const factory = { ...DataFactory, dataset: () => new Store() }
+export const factory = { ...DataFactory, dataset: () => new Store() }
 
-const parse = (turtle: string, into = new Store()) => {
+export const parse = (turtle: string, into = new Store()) => {
   into.addQuads(new Parser().parse(turtle))
   return into
 }
 
 const local = (iri: string | undefined) => iri?.replace(/^.*[#/]/, '')
 
-function toProblem(r: ValidationResult): ShaclProblem {
+export function toProblem(r: ValidationResult): ShaclProblem {
   const focus = r.focusNode?.term
   const shape = r.shape?.ptr?.term
   const step = r.path?.length === 1 && r.path[0].predicates.length === 1 ? r.path[0] : undefined
@@ -78,14 +78,20 @@ export function duplicateKeys(meta: OntologyMeta, nodes: AppNode[], edges: AppEd
   return out
 }
 
+/** The model's shapes, ready for shacl-engine; `ontology` is the parsed OWL file (its subclass statements are added). */
+export function shapesFor(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], ontology: Store, closed = false): Store {
+  const shapes = parse(toShacl(meta, nodes, edges, { restrictions: true, keys: false, closed }))
+  // the subclass statements between named classes (see above)
+  for (const q of ontology.getQuads(null, RDFS_SUBCLASS, null, null)) if (q.subject.termType === 'NamedNode' && q.object.termType === 'NamedNode') shapes.addQuad(q)
+  return shapes
+}
+
 /** Validate the model's individuals against the shapes generated from it. */
 export async function validateLocally(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[]): Promise<ShaclReport> {
   const start = performance.now()
   const ontology = toTurtle(meta, nodes, edges)
   const data = parse(ontology)
-  const shapes = parse(toShacl(meta, nodes, edges, { restrictions: true, keys: false, closed: false }))
-  // the subclass statements between named classes (see above)
-  for (const q of data.getQuads(null, RDFS_SUBCLASS, null, null)) if (q.subject.termType === 'NamedNode' && q.object.termType === 'NamedNode') shapes.addQuad(q)
+  const shapes = shapesFor(meta, nodes, edges, data)
   const report = await new Validator(shapes, { factory }).validate({ dataset: data })
   const problems = [...report.results.map(toProblem), ...duplicateKeys(meta, nodes, edges)]
   return { conforms: report.conforms && problems.length === 0, elapsedMs: Math.round(performance.now() - start), problems }

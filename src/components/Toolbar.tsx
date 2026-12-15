@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportDialog } from './ImportDialog'
 import { ReasonButton } from './ReasonerPanel'
 import { continueStep, installUndoKeys, redo, undo, useHistory } from '../lib/history'
@@ -11,6 +11,9 @@ import { DEFAULT_SHACL_OPTIONS, toShacl, type ShaclOptions } from '../lib/shacl'
 import { toLocalName } from '../lib/names'
 import { SAMPLES, type SampleInfo } from '../lib/samples'
 import type { SavedModel } from '../types'
+
+// the data check (CSV, JSON-LD and SHACL code) loads when it's first opened
+const DataFileDialog = lazy(() => import('./DataFileDialog').then((m) => ({ default: m.DataFileDialog })))
 
 function download(filename: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -72,6 +75,8 @@ export function Toolbar() {
   const [tab, setTab] = useState<OutputId | null>(null)
   const [copied, setCopied] = useState(false)
   const [importing, setImporting] = useState(false)
+  // 'closed' keeps the dialog (and its results) while it's hidden
+  const [dataFile, setDataFile] = useState<'none' | 'open' | 'closed'>('none')
   const base = toLocalName(meta.name, false)
   const nodes = useStore((s) => s.nodes)
   const edges = useStore((s) => s.edges)
@@ -131,6 +136,9 @@ export function Toolbar() {
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
         <ReasonButton />
+        <button title="Check a data file (Turtle, RDF/XML, JSON-LD or CSV) against the model's rules" onClick={() => setDataFile('open')}>
+          Check data…
+        </button>
         <button title="Import an OWL ontology (Turtle or RDF/XML)" onClick={() => setImporting(true)}>
           Import…
         </button>
@@ -198,6 +206,11 @@ export function Toolbar() {
         </div>
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
+      {dataFile !== 'none' && (
+        <Suspense fallback={null}>
+          <DataFileDialog open={dataFile === 'open'} onClose={() => setDataFile('closed')} />
+        </Suspense>
+      )}
     </header>
   )
 }

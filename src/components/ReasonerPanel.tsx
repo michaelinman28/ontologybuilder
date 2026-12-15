@@ -439,7 +439,7 @@ function FixTip({ p, open: startOpen }: { p: DataProblem; open: boolean }) {
 }
 
 /** Carry out a one-click fix (it can be undone like any edit). */
-function applyFix(f: Fix) {
+export function applyFix(f: Fix) {
   const s = useStore.getState()
   switch (f.kind) {
     case 'addValue': {
