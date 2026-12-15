@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { toTurtle } from '../lib/turtle'
+import { dataProblemTip, explanationTips, REASONER_HELP, type Fix } from '../lib/fixTips'
+import { uid } from '../lib/names'
 import { explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
 
 /** The toolbar button: runs HermiT on the current model. */
@@ -99,8 +101,7 @@ export function ReasonerSection() {
           {!inference.consistent ? (
             <div className="inconsistent">
               <div className="field-msg error">
-                <b>The ontology is inconsistent</b>: some of its statements contradict each other, so nothing can satisfy all
-                of them (and a reasoner can conclude anything from it). Fix one of the statements below.
+                <b>The ontology is inconsistent.</b> {REASONER_HELP.inconsistent}
               </div>
               <Why question={{ kind: 'inconsistent' }} open label="Which statements?" />
             </div>
@@ -131,8 +132,10 @@ function Results() {
   return (
     <>
       <p className="ok">Consistent.</p>
+      <p className="muted group-help">{REASONER_HELP.inferred}</p>
       {inf.unsatisfiable.length > 0 && (
         <Group title="Classes that can have no members" tone="error">
+          <li className="group-help muted">{REASONER_HELP.unsatisfiable}</li>
           {inf.unsatisfiable.map((c) => (
             <Item key={c} question={{ kind: 'unsatisfiable', cls: iriFor(c) }}>
               <Name id={c} /> <span className="muted">— its conditions contradict each other</span>
@@ -248,6 +251,11 @@ export function Why({ question, open: startOpen = false, label: text = 'Why?' }:
                   <li key={k}>
                     <StatementText s={st} />
                   </li>
+                ))}
+              </ul>
+              <ul className="tips">
+                {explanationTips(ex, question.kind).map((t, k) => (
+                  <li key={k}>{t}</li>
                 ))}
               </ul>
             </div>
@@ -380,7 +388,7 @@ export function IndividualInferences({ id }: { id: string }) {
 
 // ---------- SHACL data checks ----------
 
-function ProblemText({ p }: { p: DataProblem }) {
+function ProblemText({ p, open = false }: { p: DataProblem; open?: boolean }) {
   return (
     <>
       {p.property && <code>{p.inverse ? `(${p.property} of)` : p.property}</code>}
@@ -391,8 +399,75 @@ function ProblemText({ p }: { p: DataProblem }) {
         </span>
       )}
       <div className="problem-msg">{p.message}</div>
+      <FixTip p={p} open={open} />
     </>
   )
+}
+
+/** What a problem means and how to fix it, with one-click fixes where the change is clear. */
+function FixTip({ p, open: startOpen }: { p: DataProblem; open: boolean }) {
+  const [open, setOpen] = useState(startOpen)
+  const nodes = useStore((s) => s.nodes)
+  const edges = useStore((s) => s.edges)
+  const tip = useMemo(() => (open ? dataProblemTip(p, { nodes, edges }) : null), [open, p, nodes, edges])
+  if (!open || !tip) {
+    return (
+      <button className="link why-btn" onClick={() => setOpen(true)}>
+        How to fix?
+      </button>
+    )
+  }
+  return (
+    <div className="fix-tip">
+      {tip.text}
+      {tip.fixes.length > 0 && (
+        <div className="fixes">
+          {tip.fixes.map((f, i) => (
+            <button key={i} className={f.kind === 'select' ? 'link' : 'fix-btn'} onClick={() => applyFix(f)}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {!startOpen && (
+        <button className="link why-btn" onClick={() => setOpen(false)}>
+          Hide
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Carry out a one-click fix (it can be undone like any edit). */
+function applyFix(f: Fix) {
+  const s = useStore.getState()
+  switch (f.kind) {
+    case 'addValue': {
+      const ind = s.nodes.find((n) => n.id === f.individual)
+      if (ind?.type !== 'individual') return
+      s.updateIndividual(ind.id, { values: [...ind.data.values, { id: uid('pv'), property: f.property, value: '' }] })
+      // its panel opens with the new, empty value at the end of Data values
+      s.select(ind.id)
+      return
+    }
+    case 'makeOptional':
+    case 'allowMany': {
+      const cls = s.nodes.find((n) => n.id === f.cls)
+      if (cls?.type !== 'class') return
+      s.updateClass(cls.id, {
+        dataProperties: cls.data.dataProperties.map((dp) => (dp.id !== f.propId ? dp : f.kind === 'makeOptional' ? { ...dp, required: false } : { ...dp, multiple: true, key: false })),
+      })
+      return
+    }
+    case 'addEnumValue': {
+      const en = s.nodes.find((n) => n.id === f.enumId)
+      if (en?.type !== 'enum' || en.data.values.includes(f.value)) return
+      s.updateEnum(en.id, { values: [...en.data.values, f.value] })
+      return
+    }
+    case 'select':
+      s.select(f.id)
+  }
 }
 
 /** The model panel's section: the individuals checked with SHACL against the model's rules, as you edit. */
@@ -465,7 +540,7 @@ export function IndividualDataProblems({ id }: { id: string }) {
       <ul>
         {mine.map((p, i) => (
           <li key={i} className={`problem ${p.severity.toLowerCase()}`}>
-            <ProblemText p={p} />
+            <ProblemText p={p} open />
           </li>
         ))}
       </ul>

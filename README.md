@@ -170,7 +170,8 @@ real OWL 2 DL reasoner: [HermiT](http://www.hermit-reasoner.com/), in a small lo
    panels have an *Inferred by the reasoner* section.
 3. **Why?** next to any inference (and under an inconsistency) asks the reasoner for its justifications: the smallest
    sets of statements it follows from, in Manchester syntax. Names in them select the element; keywords explain
-   themselves on hover.
+   themselves on hover. Under each reason, tips say what each kind of statement in it does (a domain, a
+disjointness, a definition…) and how to loosen it.
 
 Inferences are never saved into the model, the undo history or the export. After an edit the results are marked out
 of date until you run it again. Values of datatypes outside OWL 2's datatype map (such as `xsd:date`) are treated as
@@ -199,7 +200,9 @@ which shapes apply to members of subclasses. Any SHACL validator works (TopBraid
 **The individuals are checked live**, in the browser, with [shacl-engine](https://github.com/rdf-ext/shacl-engine)
 (SHACL Core; keys are checked directly rather than with SPARQL). A moment after each edit, the model panel's *Data
 check* lists the problems by individual; individuals with problems get a red ⚠ on the canvas and a list on their panel.
-SHACL takes the data as stated: classes the reasoner infers aren't checked. The reasoner service can also validate
+Each problem has **How to fix?**: what the rule means for that individual, the usual fix and, where the change is clear,
+a one-click fix (add the missing value, make it optional, allow many, add the value to the enumeration, open the
+class or link). SHACL takes the data as stated: classes the reasoner infers aren't checked. The reasoner service can also validate
 (TopBraid SHACL, `POST /validate` with `{ data, shapes }`); its tests use it as an independent check of the exported
 shapes.
 
@@ -233,6 +236,6 @@ client is tested against a recorded answer from the service (no Java needed).
 - `src/components/IndividualPanels.tsx`: panels for individuals, their links, and a class's individuals
 - `src/lib/model.ts`: helpers (hierarchy, link names, cleaning older models); `src/lib/validate.ts`: model checks
 - `src/lib/reasoner.ts`, `src/components/ReasonerPanel.tsx`, `src/components/InferredEdge.tsx`: reasoner client, results, inferred links
-- `src/lib/shacl.ts`: SHACL shapes from the model; `src/lib/shaclLocal.ts`: the live check
+- `src/lib/shacl.ts`: SHACL shapes from the model; `src/lib/shaclLocal.ts`: the live check; `src/lib/fixTips.ts`: how-to-fix tips
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export
