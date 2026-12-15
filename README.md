@@ -1,6 +1,6 @@
 # Ontology Modeler
 
-A visual canvas for building an ontology and exporting it as **OWL 2** (Turtle).
+A visual canvas for building an ontology and exporting it as **OWL 2** (Turtle, RDF/XML, Manchester, JSON-LD or N-Triples).
 
 ```
 npm install
@@ -140,7 +140,13 @@ npm run dev      # http://localhost:5180
   Every model starts with the custom properties *Data steward*, *PII classification*, *Abbreviation* and
   *Legacy alias*; aliases use the standard *Synonym / alias* (`skos:altLabel`).
 - **Dropdowns** are searchable: type to filter, ↑ ↓ to move, Enter to pick, Esc to close.
-- **Export…** shows the ontology as OWL 2 Turtle, with copy/download.
+- **Export…** shows the ontology as OWL 2, with copy/download, in the syntax you pick: **Turtle**; **RDF/XML** (`.owl`,
+  Protégé's default); **Manchester** (`.omn`, how Protégé shows axioms: *Patient SubClassOf: hasRecord some Record*);
+  **JSON-LD**; or **N-Triples** (one statement per line, for triple stores and diffs). All are written from the Turtle
+  and state the same axioms: the reasoner's tests read each one back with the OWL API and compare. Manchester syntax
+  writes a disjoint union as *equivalent to the union* plus *the parts are disjoint*, because the OWL API (and so
+  Protégé) can't read its `DisjointUnionOf:` section. Text with line breaks is written long-quoted in Turtle, which
+  the OWL API's own Turtle parser needs to keep the breaks.
 - **Save JSON / Open JSON** round-trips the model; work also autosaves to the browser. Models saved by earlier
   versions are cleaned when opened: business elements and relations, API settings, abstract flags and value rules
   (defaults, read-only, min/max, length, patterns) are dropped.
@@ -179,7 +185,8 @@ opaque, with a note.
 
 The service: `reasoner/` (Java 21, OWL API 5.5, HermiT 1.4.5, owlexplanation 5.0, TopBraid SHACL 1.4). `GET /health`,
 `POST /reason` (Turtle in, JSON out), `POST /explain` (`{ turtle, question }`). Its tests run on the samples:
-`npm run fixtures` exports them, then `cd reasoner` and `./mvnw test` (`mvnw.cmd test` on Windows).
+`npm run fixtures` exports them (in every syntax, plus `tests/fixtures/features.ttl`, which uses the OWL constructs
+the samples don't), then `cd reasoner` and `./mvnw test` (`mvnw.cmd test` on Windows).
 
 ## Checking data (SHACL)
 
@@ -227,10 +234,11 @@ nothing leaves the computer.
 
 ## Exporting OWL in a build
 
-Write the OWL file from a saved model, no browser needed:
+Write the OWL file from a saved model, no browser needed; the extension picks the syntax (`.ttl`, `.owl`, `.omn`,
+`.jsonld`, `.nt`):
 
 ```
-npm run export:owl -- path/to/model.json ontology.ttl
+npm run export:owl -- path/to/model.json ontology.owl
 ```
 
 ## Tests
@@ -241,7 +249,8 @@ npm test
 
 Vitest runs `tests/`: both samples are checked for problems, exported, imported back with no notes and re-exported to
 the same OWL; each OWL feature is checked for export, import and the mistakes the checks should catch; the reasoner
-client is tested against a recorded answer from the service (no Java needed).
+client is tested against a recorded answer from the service (no Java needed); the export syntaxes are compared with
+the Turtle as graphs, and Manchester syntax is checked to say everything.
 
 ## Structure
 - `src/types.ts`: model types
@@ -256,6 +265,7 @@ client is tested against a recorded answer from the service (no Java needed).
 - `src/lib/model.ts`: helpers (hierarchy, link names, cleaning older models); `src/lib/validate.ts`: model checks
 - `src/lib/reasoner.ts`, `src/components/ReasonerPanel.tsx`, `src/components/InferredEdge.tsx`: reasoner client, results, inferred links
 - `src/lib/shacl.ts`: SHACL shapes from the model; `src/lib/shaclLocal.ts`: the live check; `src/lib/fixTips.ts`: how-to-fix tips
+- `src/lib/formats.ts`, `src/lib/manchester.ts`: the other OWL syntaxes (RDF/XML, JSON-LD, N-Triples; Manchester)
 - `src/lib/dataFile.ts`, `src/components/DataFileDialog.tsx`: checking data files (Turtle, RDF/XML, JSON-LD, CSV)
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export

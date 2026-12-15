@@ -31,9 +31,10 @@ function isSavedModel(x: unknown): x is SavedModel {
 }
 
 type OutputId = 'owl' | 'shacl'
+type OwlFormat = 'turtle' | 'rdfxml' | 'jsonld' | 'ntriples' | 'manchester'
 
 const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string; title: string }[] = [
-  { id: 'owl', label: 'OWL 2 (Turtle)', ext: 'ttl', mime: 'text/turtle', title: 'The ontology: what the classes and properties mean' },
+  { id: 'owl', label: 'OWL 2', ext: 'ttl', mime: 'text/turtle', title: 'The ontology: what the classes and properties mean' },
   {
     id: 'shacl',
     label: 'SHACL shapes',
@@ -43,9 +44,24 @@ const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string; title: 
   },
 ]
 
-function render(id: OutputId, shacl: ShaclOptions): string {
+/** The OWL file's syntaxes: every one states the same axioms (the reasoner's tests read each back with the OWL API). */
+const OWL_FORMATS: { id: OwlFormat; label: string; ext: string; mime: string; title: string }[] = [
+  { id: 'turtle', label: 'Turtle', ext: 'ttl', mime: 'text/turtle', title: 'The most readable RDF syntax, which most tools read' },
+  { id: 'rdfxml', label: 'RDF/XML', ext: 'owl', mime: 'application/rdf+xml', title: 'The OWL exchange syntax every tool reads, and Protégé’s default' },
+  { id: 'manchester', label: 'Manchester', ext: 'omn', mime: 'text/plain', title: 'OWL’s readable syntax, as Protégé shows axioms: Patient SubClassOf: hasRecord some Record' },
+  { id: 'jsonld', label: 'JSON-LD', ext: 'jsonld', mime: 'application/ld+json', title: 'RDF as JSON, for web applications' },
+  { id: 'ntriples', label: 'N-Triples', ext: 'nt', mime: 'application/n-triples', title: 'One statement per line, for triple stores and line-by-line diffs' },
+]
+
+/** The output's text; the other OWL syntaxes are written from the Turtle by code loaded when first asked for. */
+async function render(id: OutputId, shacl: ShaclOptions, format: OwlFormat): Promise<string> {
   const { meta, nodes, edges } = useStore.getState()
-  return id === 'shacl' ? toShacl(meta, nodes, edges, shacl) : toTurtle(meta, nodes, edges)
+  if (id === 'shacl') return toShacl(meta, nodes, edges, shacl)
+  const turtle = toTurtle(meta, nodes, edges)
+  if (format === 'turtle') return turtle
+  if (format === 'manchester') return (await import('../lib/manchester')).toManchester(turtle)
+  const f = await import('../lib/formats')
+  return format === 'rdfxml' ? f.toRdfXml(turtle) : format === 'ntriples' ? f.toNTriples(turtle) : f.toJsonLd(turtle)
 }
 
 export function Toolbar() {
@@ -81,9 +97,28 @@ export function Toolbar() {
   const nodes = useStore((s) => s.nodes)
   const edges = useStore((s) => s.edges)
   const languages = useMemo(() => languagesUsed(meta, nodes, edges), [meta, nodes, edges])
-  const current = OUTPUTS.find((o) => o.id === tab)
   const [shaclOptions, setShaclOptions] = useState<ShaclOptions>(DEFAULT_SHACL_OPTIONS)
-  const text = tab ? render(tab, shaclOptions) : ''
+  const [owlFormat, setOwlFormat] = useState<OwlFormat>('turtle')
+  const output = OUTPUTS.find((o) => o.id === tab)
+  const owlInfo = OWL_FORMATS.find((f) => f.id === owlFormat)!
+  const current = output && (tab === 'owl' ? { ...output, ext: owlInfo.ext, mime: owlInfo.mime } : output)
+  const [text, setText] = useState('')
+  const [renderError, setRenderError] = useState('')
+  useEffect(() => {
+    if (!tab) return
+    let stale = false
+    render(tab, shaclOptions, owlFormat).then(
+      (t) => {
+        if (stale) return
+        setText(t)
+        setRenderError('')
+      },
+      (e: Error) => !stale && setRenderError(e.message),
+    )
+    return () => {
+      stale = true
+    }
+  }, [tab, shaclOptions, owlFormat, meta, nodes, edges])
   const shaclOption = (key: keyof ShaclOptions, label: string, title: string) => (
     <label className="check" title={title}>
       <input type="checkbox" checked={shaclOptions[key]} onChange={(e) => setShaclOptions({ ...shaclOptions, [key]: e.target.checked })} />
@@ -190,6 +225,19 @@ export function Toolbar() {
                 <button onClick={() => setTab(null)}>Close</button>
               </div>
             </div>
+            {tab === 'owl' && (
+              <div className="export-options">
+                <span>Syntax</span>
+                <div className="segmented">
+                  {OWL_FORMATS.map((f) => (
+                    <button key={f.id} title={f.title} className={f.id === owlFormat ? 'active' : ''} onClick={() => setOwlFormat(f.id)}>
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="muted">{owlInfo.title}. Each syntax states the same axioms.</span>
+              </div>
+            )}
             {tab === 'shacl' && (
               <div className="export-options">
                 <span className="muted">
@@ -201,7 +249,7 @@ export function Toolbar() {
                 {shaclOption('closed', 'Closed: no other properties', 'Members may use only the properties their classes name (plus labels and annotations)')}
               </div>
             )}
-            <pre>{text}</pre>
+            {renderError ? <div className="import-error">Couldn't write it: {renderError}</div> : <pre>{text}</pre>}
           </div>
         </div>
       )}

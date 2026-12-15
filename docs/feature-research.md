@@ -65,7 +65,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | SKOS taxonomies | ◐ SKOS annotations only | ◐ | ◐ | ✅ | ✅ | ✗ | ✗ |
 | Several ontologies, `owl:imports` | ✗ | ✅ | ✅ | ✅ | ✅ | ◐ imported ontologies | ◐ |
 | Import formats | Turtle, N-Triples, RDF/XML | all OWL formats | most | most | most | OWL / RDF | some |
-| Export formats | Turtle, SHACL (+ JSON model) | all OWL formats | most | most | most | OWL files | some |
+| Export formats | Turtle, RDF/XML, Manchester, JSON-LD, N-Triples, SHACL (+ JSON model) | all OWL formats | most | most | most | OWL files | some |
 | Mapping data sources (CSV, databases) | ◐ CSV columns, for checking | ◐ plugins | ✗ | ✅ | ✅ | ✅ | ✗ |
 | Querying (SPARQL, DL query) | ✗ | ✅ | ◐ | ✅ | ✅ | ✅ | ✗ |
 | Multi-user, comments, permissions | ✗ single user | ✗ | ✅ | ✅ | ✅ real time | ◐ via Stardog Cloud | ✗ |
@@ -103,8 +103,8 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 3. **Data files are checked, not loaded.** Since this note was written, *Check data…* validates Turtle, RDF/XML,
    JSON-LD and CSV files (with a column mapping) against the model. Databases, and bringing checked data onto the
    canvas, are still missing; TopBraid, metaphactory and Stardog map and manage the data itself.
-4. **Few export formats.** It exports Turtle and SHACL only. RDF/XML (Protégé's default), OWL/XML, JSON-LD and
-   Manchester syntax are expected.
+4. **Export formats: done since.** It now writes RDF/XML, Manchester, JSON-LD and N-Triples as well as Turtle, each
+   checked against the Turtle with the OWL API. OWL/XML and functional syntax are still missing.
 5. **The reasoner needs Java.** It runs in a separate local service. The SHACL check moved into the browser; the
    reasoner can't, so far. Classes the reasoner infers also don't feed the data check yet.
 6. **Scale.** A canvas works for tens to a few hundred classes. Large ontologies need a tree view, filtering and
@@ -118,7 +118,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | # | Step | Why | Size |
 |---|---|---|---|
 | 1 | ~~**Check data files**~~: done (Turtle, RDF/XML, JSON-LD, CSV with a column mapping; tips; downloadable report) | brings SHACL to real data, the way the enterprise tools use it | medium |
-| 2 | **More export formats**: RDF/XML, JSON-LD, Manchester syntax | interchange with Protégé and others | small–medium |
+| 2 | ~~**More export formats**~~: done (RDF/XML, Manchester, JSON-LD, N-Triples; OWL/XML and functional syntax not yet) | interchange with Protégé and others | small–medium |
 | 3 | **Reasoner follow-ups**: *Accept* an inference as a stated fact; optional reasoning after edits; inferred classes included in the data check | finishes the reasoner work | small–medium |
 | 4 | **`owl:imports` and external terms**: use classes and properties from another ontology, shown greyed | reuse of standard vocabularies | medium–large |
 | 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose | now standard in the commercial tools | medium |

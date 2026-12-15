@@ -7,8 +7,8 @@ import { toLocalName } from './names'
 import { enumIdOf, isEnum, isEnumRange, autoPropName, superclassesOf, individualLocalName, membersOf } from './model'
 import { dataProperties, isCounted, nonSimpleProperties, propKey } from './properties'
 
-export const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')
-export const lit = (s: string) => `"${esc(s)}"`
+export { esc, lit } from './literals'
+import { lit } from './literals'
 const nn = (n: number) => `"${n}"^^xsd:nonNegativeInteger`
 
 /** A data value as a Turtle literal, typed by the property's range (strings may carry a language). */

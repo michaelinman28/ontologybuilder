@@ -1,0 +1,1662 @@
+# OWL 2 Manchester syntax, written by Ontology Modeler
+
+Prefix: care: <https://example.org/clinical#>
+Prefix: owl: <http://www.w3.org/2002/07/owl#>
+Prefix: rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+Prefix: rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+Prefix: skos: <http://www.w3.org/2004/02/skos/core#>
+Prefix: dcterms: <http://purl.org/dc/terms/>
+
+Ontology: <https://example.org/clinical>
+
+    Annotations:
+        rdfs:label "Clinical Care",
+        owl:versionInfo "1.0.0",
+        dcterms:creator "Clinical Informatics",
+        dcterms:description "Patients, practitioners, care settings, encounters, clinical findings and medication."@en,
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/>,
+        skos:editorialNote "Sample ontology for the Ontology Modeler; not for clinical use."@en
+
+AnnotationProperty: care:abbreviation
+
+    Annotations:
+        rdfs:label "Abbreviation",
+        rdfs:comment "Short form of the name, e.g. SKU"
+
+AnnotationProperty: care:codeSystem
+
+    Annotations:
+        rdfs:label "Code system",
+        rdfs:comment "Terminology the codes in this property come from"
+
+AnnotationProperty: care:dataSteward
+
+    Annotations:
+        rdfs:label "Data steward",
+        rdfs:comment "Team or person accountable for this data"
+
+AnnotationProperty: care:legacyAlias
+
+    Annotations:
+        rdfs:label "Legacy alias",
+        rdfs:comment "Name used in an older system or model"
+
+AnnotationProperty: care:piiClassification
+
+    Annotations:
+        rdfs:label "PII classification",
+        rdfs:comment "none, personal or sensitive"
+
+AnnotationProperty: dcterms:creator
+
+AnnotationProperty: dcterms:description
+
+AnnotationProperty: dcterms:license
+
+AnnotationProperty: dcterms:source
+
+AnnotationProperty: skos:altLabel
+
+AnnotationProperty: skos:changeNote
+
+AnnotationProperty: skos:definition
+
+AnnotationProperty: skos:editorialNote
+
+AnnotationProperty: skos:example
+
+AnnotationProperty: skos:prefLabel
+
+AnnotationProperty: skos:scopeNote
+
+Datatype: care:AdministrativeGender
+
+    Annotations:
+        rdfs:label "AdministrativeGender",
+        skos:definition "Gender used for administrative purposes."
+
+    EquivalentTo:
+        {"female" , "male" , "other" , "unknown"}
+
+Datatype: care:BloodType
+
+    Annotations:
+        rdfs:label "BloodType",
+        skos:definition "ABO and Rh blood group."
+
+    EquivalentTo:
+        {"A+" , "A-" , "B+" , "B-" , "AB+" , "AB-" , "O+" , "O-"}
+
+Datatype: care:Specialty
+
+    Annotations:
+        rdfs:label "Specialty",
+        skos:definition "Medical specialty."
+
+    EquivalentTo:
+        {"cardiology" , "dermatology" , "emergencyMedicine" , "generalPractice" , "neurology" , "oncology" , "pediatrics" , "surgery"}
+
+Datatype: care:EncounterStatus
+
+    Annotations:
+        rdfs:label "EncounterStatus",
+        skos:definition "Where an encounter is in its lifecycle."
+
+    EquivalentTo:
+        {"planned" , "inProgress" , "finished" , "cancelled"}
+
+Datatype: care:ConditionSeverity
+
+    Annotations:
+        rdfs:label "ConditionSeverity",
+        skos:definition "How severe a condition is."
+
+    EquivalentTo:
+        {"mild" , "moderate" , "severe"}
+
+Datatype: care:ClinicalStatus
+
+    Annotations:
+        rdfs:label "ClinicalStatus",
+        skos:definition "Whether a condition is current."
+
+    EquivalentTo:
+        {"active" , "recurrence" , "remission" , "resolved"}
+
+Datatype: care:AllergyCriticality
+
+    Annotations:
+        rdfs:label "AllergyCriticality",
+        skos:definition "Potential harm of a future reaction."
+
+    EquivalentTo:
+        {"low" , "high" , "unableToAssess"}
+
+Datatype: care:DoseForm
+
+    Annotations:
+        rdfs:label "DoseForm",
+        skos:definition "Physical form of a medication."
+
+    EquivalentTo:
+        {"tablet" , "capsule" , "injection" , "oralSolution" , "cream" , "inhaler"}
+
+ObjectProperty: care:encounterFor
+
+    Annotations:
+        skos:definition "The patient the encounter is about."
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:Patient
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:hasEncounter
+
+ObjectProperty: care:hasEncounter
+
+ObjectProperty: care:attendedBy
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:Practitioner
+
+    InverseOf:
+        care:attends
+
+ObjectProperty: care:attends
+
+ObjectProperty: care:takesPlaceAt
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:Location
+
+ObjectProperty: care:providedBy
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:Organization
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:provides
+
+ObjectProperty: care:provides
+
+ObjectProperty: care:partOfEncounter
+
+    Annotations:
+        skos:definition "A smaller encounter within a larger one, e.g. a ward stay within an admission."
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:Encounter
+
+    Characteristics:
+        Transitive
+
+    InverseOf:
+        care:hasSubEncounter
+
+ObjectProperty: care:hasSubEncounter
+
+ObjectProperty: care:conditionOf
+
+    Domain:
+        care:Condition
+
+    Range:
+        care:Patient
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:hasCondition
+
+ObjectProperty: care:hasCondition
+
+ObjectProperty: care:diagnosedDuring
+
+    Domain:
+        care:Condition
+
+    Range:
+        care:Encounter
+
+ObjectProperty: care:observationOf
+
+    Domain:
+        care:Observation
+
+    Range:
+        care:Patient
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:hasObservation
+
+ObjectProperty: care:hasObservation
+
+ObjectProperty: care:recordedDuring
+
+    Domain:
+        care:Observation
+
+    Range:
+        care:Encounter
+
+ObjectProperty: care:performedBy
+
+    Domain:
+        care:Observation or care:Procedure
+
+    Range:
+        care:Practitioner
+
+ObjectProperty: care:performedOn
+
+    Domain:
+        care:Procedure
+
+    Range:
+        care:Patient
+
+    Characteristics:
+        Functional
+
+ObjectProperty: care:treats
+
+    Domain:
+        care:Procedure or care:MedicationRequest
+
+    Range:
+        care:Condition
+
+ObjectProperty: care:hasAllergy
+
+    Annotations:
+        skos:definition "Each recorded allergy belongs to exactly one patient."
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:AllergyIntolerance
+
+    Characteristics:
+        InverseFunctional
+
+    InverseOf:
+        care:allergyOf
+
+ObjectProperty: care:allergyOf
+
+ObjectProperty: care:causedBy
+
+    Domain:
+        care:AllergyIntolerance
+
+    Range:
+        care:Medication
+
+ObjectProperty: care:prescribes
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        care:Medication
+
+    Characteristics:
+        Functional
+
+ObjectProperty: care:prescribedFor
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        care:Patient
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:hasPrescription
+
+ObjectProperty: care:hasPrescription
+
+ObjectProperty: care:requestedBy
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        care:Physician
+
+ObjectProperty: care:interactsWith
+
+    Annotations:
+        skos:definition "Two medications that should not be taken together without review.",
+        skos:example "warfarin interactsWith aspirin"@en
+
+    Domain:
+        care:Medication
+
+    Range:
+        care:Medication
+
+    Characteristics:
+        Irreflexive,
+        Symmetric
+
+ObjectProperty: care:hasCareProvider
+
+    Annotations:
+        skos:definition "A practitioner involved in the patient’s care."
+
+    Domain:
+        care:Person
+
+    Range:
+        care:Practitioner
+
+ObjectProperty: care:receivedCareFrom
+
+    Annotations:
+        skos:definition "An organization that provided one of the patient’s encounters."
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:Organization
+
+    SubPropertyChain:
+        care:hasEncounter o care:providedBy
+
+ObjectProperty: care:hasPrimaryPhysician
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:Physician
+
+    Characteristics:
+        Functional
+
+    SubPropertyOf:
+        care:hasCareProvider
+
+ObjectProperty: care:emergencyContact
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:Person
+
+ObjectProperty: care:coveredBy
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:Coverage
+
+    InverseOf:
+        care:covers
+
+ObjectProperty: care:covers
+
+ObjectProperty: care:issuedBy
+
+    Domain:
+        care:Coverage
+
+    Range:
+        care:InsuranceProvider
+
+    Characteristics:
+        Functional
+
+ObjectProperty: care:supervises
+
+    Annotations:
+        skos:definition "Clinical supervision: if A supervises B, B does not supervise A."
+
+    Domain:
+        care:Practitioner
+
+    Range:
+        care:Practitioner
+
+    Characteristics:
+        Irreflexive,
+        Asymmetric
+
+    InverseOf:
+        care:supervisedBy
+
+ObjectProperty: care:supervisedBy
+
+ObjectProperty: care:worksIn
+
+    Domain:
+        care:Practitioner
+
+    Range:
+        care:Department
+
+    InverseOf:
+        care:staffedBy
+
+ObjectProperty: care:staffedBy
+
+ObjectProperty: care:departmentOf
+
+    Domain:
+        care:Department
+
+    Range:
+        care:Hospital
+
+    Characteristics:
+        Functional
+
+    InverseOf:
+        care:hasDepartment
+
+ObjectProperty: care:hasDepartment
+
+ObjectProperty: care:locatedIn
+
+    Domain:
+        care:Department
+
+    Range:
+        care:Location
+
+ObjectProperty: care:operates
+
+    Domain:
+        care:Organization
+
+    Range:
+        care:Location
+
+    InverseOf:
+        care:operatedBy
+
+ObjectProperty: care:operatedBy
+
+ObjectProperty: care:partOf
+
+    Annotations:
+        skos:definition "A room is part of a ward, which is part of a building; parts of parts are parts."
+
+    Domain:
+        care:Location
+
+    Range:
+        care:Location
+
+    Characteristics:
+        Transitive
+
+    InverseOf:
+        care:hasPart
+
+ObjectProperty: care:hasPart
+
+DataProperty: care:personId
+
+    Annotations:
+        skos:definition "Identifies the person across all roles."
+
+    Domain:
+        care:Person
+
+    Range:
+        xsd:string
+
+DataProperty: care:name
+
+    Annotations:
+        skos:definition "Any name the person is known by; givenName and familyName are kinds of name."
+
+    Domain:
+        care:Person or care:Organization or care:Department or care:Location or care:Medication
+
+    Range:
+        xsd:string
+
+DataProperty: care:givenName
+
+    Annotations:
+        care:piiClassification "personal",
+        skos:example "Maria"
+
+    Domain:
+        care:Person
+
+    Range:
+        xsd:string
+
+    SubPropertyOf:
+        care:name
+
+DataProperty: care:familyName
+
+    Annotations:
+        care:piiClassification "personal",
+        skos:example "Okafor"
+
+    Domain:
+        care:Person
+
+    Range:
+        xsd:string
+
+    SubPropertyOf:
+        care:name
+
+DataProperty: care:birthDate
+
+    Annotations:
+        care:piiClassification "personal"
+
+    Domain:
+        care:Person
+
+    Range:
+        xsd:date
+
+DataProperty: care:gender
+
+    Domain:
+        care:Person
+
+    Range:
+        care:AdministrativeGender
+
+DataProperty: care:medicalRecordNumber
+
+    Annotations:
+        care:abbreviation "MRN",
+        care:piiClassification "sensitive"
+
+    Domain:
+        care:Patient
+
+    Range:
+        xsd:string
+
+DataProperty: care:bloodType
+
+    Domain:
+        care:Patient
+
+    Range:
+        care:BloodType
+
+DataProperty: care:deceased
+
+    Domain:
+        care:Patient
+
+    Range:
+        xsd:boolean
+
+DataProperty: care:socialSecurityNumber
+
+    Annotations:
+        care:piiClassification "sensitive",
+        skos:changeNote "Retired in 1.0: national identifiers are no longer stored on the patient."@en,
+        owl:deprecated "true"^^xsd:boolean
+
+    Domain:
+        care:Patient
+
+    Range:
+        xsd:string
+
+DataProperty: care:licenseNumber
+
+    Annotations:
+        skos:example "GMC-7034512"
+
+    Domain:
+        care:Practitioner
+
+    Range:
+        xsd:string
+
+DataProperty: care:qualifiedOn
+
+    Domain:
+        care:Practitioner
+
+    Range:
+        xsd:date
+
+DataProperty: care:specialty
+
+    Domain:
+        care:Physician
+
+    Range:
+        care:Specialty
+
+DataProperty: care:operatingPrivileges
+
+    Domain:
+        care:Surgeon
+
+    Range:
+        xsd:boolean
+
+DataProperty: care:nursingGrade
+
+    Domain:
+        care:Nurse
+
+    Range:
+        xsd:string
+
+DataProperty: care:organizationId
+
+    Domain:
+        care:Organization
+
+    Range:
+        xsd:string
+
+DataProperty: care:website
+
+    Domain:
+        care:Organization
+
+    Range:
+        xsd:anyURI
+
+DataProperty: care:bedCount
+
+    Domain:
+        care:Hospital or care:Ward
+
+    Range:
+        xsd:integer
+
+DataProperty: care:payerId
+
+    Domain:
+        care:InsuranceProvider
+
+    Range:
+        xsd:string
+
+DataProperty: care:locationCode
+
+    Domain:
+        care:Location
+
+    Range:
+        xsd:string
+
+DataProperty: care:address
+
+    Domain:
+        care:Building
+
+    Range:
+        xsd:string
+
+DataProperty: care:isolation
+
+    Domain:
+        care:Room
+
+    Range:
+        xsd:boolean
+
+DataProperty: care:encounterId
+
+    Domain:
+        care:Encounter
+
+    Range:
+        xsd:string
+
+DataProperty: care:start
+
+    Domain:
+        care:Encounter
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:end
+
+    Domain:
+        care:Encounter
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:status
+
+    Domain:
+        care:Encounter
+
+    Range:
+        care:EncounterStatus
+
+DataProperty: care:admissionReason
+
+    Domain:
+        care:InpatientEncounter
+
+    Range:
+        xsd:string
+
+DataProperty: care:dischargedOn
+
+    Domain:
+        care:InpatientEncounter
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:appointmentType
+
+    Domain:
+        care:OutpatientEncounter
+
+    Range:
+        xsd:string
+
+DataProperty: care:triageLevel
+
+    Annotations:
+        skos:scopeNote "1 (immediate) to 5 (non-urgent)."@en
+
+    Domain:
+        care:EmergencyEncounter
+
+    Range:
+        xsd:integer
+
+DataProperty: care:code
+
+    Annotations:
+        care:codeSystem <http://snomed.info/sct>,
+        care:codeSystem <http://loinc.org>
+
+    Domain:
+        care:Condition or care:Observation or care:Procedure
+
+    Range:
+        xsd:string
+
+DataProperty: care:onsetDate
+
+    Domain:
+        care:Condition
+
+    Range:
+        xsd:date
+
+DataProperty: care:severity
+
+    Domain:
+        care:Condition
+
+    Range:
+        care:ConditionSeverity
+
+DataProperty: care:clinicalStatus
+
+    Domain:
+        care:Condition
+
+    Range:
+        care:ClinicalStatus
+
+DataProperty: care:value
+
+    Domain:
+        care:Observation
+
+    Range:
+        xsd:decimal
+
+DataProperty: care:unit
+
+    Annotations:
+        skos:example "mmol/L"
+
+    Domain:
+        care:Observation
+
+    Range:
+        xsd:string
+
+DataProperty: care:effective
+
+    Domain:
+        care:Observation
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:bodySite
+
+    Domain:
+        care:VitalSign
+
+    Range:
+        xsd:string
+
+DataProperty: care:specimen
+
+    Domain:
+        care:LabResult
+
+    Range:
+        xsd:string
+
+DataProperty: care:referenceRange
+
+    Domain:
+        care:LabResult
+
+    Range:
+        xsd:string
+
+DataProperty: care:performedAt
+
+    Domain:
+        care:Procedure
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:substance
+
+    Domain:
+        care:AllergyIntolerance
+
+    Range:
+        xsd:string
+
+DataProperty: care:criticality
+
+    Domain:
+        care:AllergyIntolerance
+
+    Range:
+        care:AllergyCriticality
+
+DataProperty: care:recordedOn
+
+    Domain:
+        care:AllergyIntolerance
+
+    Range:
+        xsd:date
+
+DataProperty: care:rxNormCode
+
+    Annotations:
+        care:codeSystem <http://www.nlm.nih.gov/research/umls/rxnorm>
+
+    Domain:
+        care:Medication
+
+    Range:
+        xsd:string
+
+DataProperty: care:form
+
+    Domain:
+        care:Medication
+
+    Range:
+        care:DoseForm
+
+DataProperty: care:authoredOn
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        xsd:dateTime
+
+DataProperty: care:dosageInstruction
+
+    Annotations:
+        skos:example "500 mg twice daily for 7 days"@en
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        xsd:string
+
+DataProperty: care:quantity
+
+    Domain:
+        care:MedicationRequest
+
+    Range:
+        xsd:integer
+
+DataProperty: care:policyNumber
+
+    Domain:
+        care:Coverage
+
+    Range:
+        xsd:string
+
+DataProperty: care:validFrom
+
+    Domain:
+        care:Coverage
+
+    Range:
+        xsd:date
+
+DataProperty: care:validTo
+
+    Domain:
+        care:Coverage
+
+    Range:
+        xsd:date
+
+Class: care:Person
+
+    Annotations:
+        rdfs:label "Person",
+        care:dataSteward "Master Data team",
+        skos:definition "A human being, whatever role they play in care.",
+        skos:prefLabel "Person"@en,
+        skos:prefLabel "Personne"@fr,
+        skos:prefLabel "Person"@de,
+        skos:prefLabel "Persona"@es
+
+    SubClassOf:
+        care:personId exactly 1,
+        care:givenName min 1,
+        care:familyName exactly 1,
+        care:birthDate max 1,
+        care:gender max 1
+
+    DisjointWith:
+        care:Organization,
+        care:Location
+
+    HasKey:
+        care:personId
+
+Class: care:Patient
+
+    Annotations:
+        rdfs:label "Patient",
+        care:dataSteward "Patient Administration",
+        skos:definition "A person who receives, or is registered to receive, care.",
+        skos:prefLabel "Patient"@en,
+        skos:prefLabel "Patient"@fr,
+        skos:prefLabel "Patient"@de,
+        skos:prefLabel "Paciente"@es,
+        skos:scopeNote "A practitioner who is treated is also a patient; the two roles are not disjoint."@en
+
+    SubClassOf:
+        care:Person,
+        care:medicalRecordNumber exactly 1,
+        care:bloodType max 1,
+        care:deceased max 1,
+        care:socialSecurityNumber max 1,
+        care:hasCareProvider min 0 care:Practitioner,
+        care:hasPrimaryPhysician max 1 care:Physician
+
+    HasKey:
+        care:medicalRecordNumber
+
+Class: care:Practitioner
+
+    Annotations:
+        rdfs:label "Practitioner",
+        skos:altLabel "Clinician"@en,
+        skos:definition "A person who is qualified to provide care.",
+        skos:prefLabel "Practitioner"@en,
+        skos:prefLabel "Praticien"@fr,
+        skos:prefLabel "Behandler"@de,
+        skos:prefLabel "Profesional sanitario"@es
+
+    SubClassOf:
+        care:Person,
+        care:licenseNumber exactly 1,
+        care:qualifiedOn max 1,
+        care:worksIn min 1 care:Department
+
+    HasKey:
+        care:licenseNumber
+
+Class: care:Physician
+
+    Annotations:
+        rdfs:label "Physician",
+        skos:altLabel "Doctor"@en,
+        skos:definition "A practitioner licensed to practise medicine.",
+        skos:prefLabel "Physician"@en,
+        skos:prefLabel "Médecin"@fr,
+        skos:prefLabel "Arzt"@de,
+        skos:prefLabel "Médico"@es
+
+    SubClassOf:
+        care:Practitioner,
+        care:specialty min 1
+
+Class: care:Surgeon
+
+    Annotations:
+        rdfs:label "Surgeon",
+        skos:definition "A physician who performs operations.",
+        skos:prefLabel "Surgeon"@en,
+        skos:prefLabel "Chirurgien"@fr,
+        skos:prefLabel "Chirurg"@de,
+        skos:prefLabel "Cirujano"@es
+
+    SubClassOf:
+        care:Physician,
+        care:operatingPrivileges exactly 1,
+        care:worksIn some (care:departmentOf some care:Hospital)
+
+Class: care:Nurse
+
+    Annotations:
+        rdfs:label "Nurse",
+        skos:definition "A practitioner who provides nursing care.",
+        skos:prefLabel "Nurse"@en,
+        skos:prefLabel "Infirmier"@fr,
+        skos:prefLabel "Pflegekraft"@de,
+        skos:prefLabel "Enfermero"@es
+
+    SubClassOf:
+        care:Practitioner,
+        care:nursingGrade max 1
+
+Class: care:Pharmacist
+
+    Annotations:
+        rdfs:label "Pharmacist",
+        skos:definition "A practitioner who prepares and dispenses medication.",
+        skos:prefLabel "Pharmacist"@en,
+        skos:prefLabel "Pharmacien"@fr,
+        skos:prefLabel "Apotheker"@de,
+        skos:prefLabel "Farmacéutico"@es
+
+    SubClassOf:
+        care:Practitioner
+
+Class: care:Organization
+
+    Annotations:
+        rdfs:label "Organization",
+        skos:definition "A formally recognised group that provides or pays for care.",
+        skos:prefLabel "Organization"@en,
+        skos:prefLabel "Organisation"@fr,
+        skos:prefLabel "Organisation"@de,
+        skos:prefLabel "Organización"@es
+
+    SubClassOf:
+        care:organizationId exactly 1,
+        care:name exactly 1,
+        care:website max 1
+
+    DisjointWith:
+        care:Location
+
+    HasKey:
+        care:organizationId
+
+Class: care:Hospital
+
+    Annotations:
+        rdfs:label "Hospital",
+        skos:definition "An organization that provides inpatient and emergency care.",
+        skos:prefLabel "Hospital"@en,
+        skos:prefLabel "Hôpital"@fr,
+        skos:prefLabel "Krankenhaus"@de,
+        skos:prefLabel "Hospital"@es
+
+    SubClassOf:
+        care:Organization,
+        care:bedCount max 1,
+        care:hasDepartment some care:Department
+
+Class: care:Clinic
+
+    Annotations:
+        rdfs:label "Clinic",
+        skos:definition "An organization that provides outpatient care only.",
+        skos:prefLabel "Clinic"@en,
+        skos:prefLabel "Clinique"@fr,
+        skos:prefLabel "Praxis"@de,
+        skos:prefLabel "Clínica"@es
+
+    SubClassOf:
+        care:Organization,
+        care:operates only (not care:Ward)
+
+Class: care:InsuranceProvider
+
+    Annotations:
+        rdfs:label "InsuranceProvider",
+        skos:altLabel "Payer"@en,
+        skos:definition "An organization that pays for care under a coverage agreement.",
+        skos:prefLabel "Insurance provider"@en,
+        skos:prefLabel "Assureur"@fr,
+        skos:prefLabel "Versicherer"@de,
+        skos:prefLabel "Aseguradora"@es
+
+    SubClassOf:
+        care:Organization,
+        care:payerId exactly 1
+
+Class: care:Department
+
+    Annotations:
+        rdfs:label "Department",
+        skos:definition "A unit of a hospital responsible for one area of care.",
+        skos:example "Cardiology"@en,
+        skos:prefLabel "Department"@en,
+        skos:prefLabel "Service"@fr,
+        skos:prefLabel "Abteilung"@de,
+        skos:prefLabel "Servicio"@es
+
+    SubClassOf:
+        care:name exactly 1,
+        care:departmentOf exactly 1 care:Hospital
+
+Class: care:Location
+
+    Annotations:
+        rdfs:label "Location",
+        skos:definition "A physical place where care is provided.",
+        skos:prefLabel "Location"@en,
+        skos:prefLabel "Lieu"@fr,
+        skos:prefLabel "Standort"@de,
+        skos:prefLabel "Ubicación"@es
+
+    SubClassOf:
+        care:locationCode exactly 1,
+        care:name exactly 1
+
+    EquivalentTo:
+        care:Building or care:Ward or care:Room
+
+    HasKey:
+        care:locationCode
+
+Class: care:Building
+
+    Annotations:
+        rdfs:label "Building",
+        skos:definition "A building on a site."
+
+    SubClassOf:
+        care:Location,
+        care:address max 1
+
+Class: care:Ward
+
+    Annotations:
+        rdfs:label "Ward",
+        skos:altLabel "Unit"@en,
+        skos:definition "An area of a building with beds for inpatients."
+
+    SubClassOf:
+        care:Location,
+        care:bedCount max 1,
+        care:partOf some care:Building
+
+Class: care:Room
+
+    Annotations:
+        rdfs:label "Room",
+        skos:definition "A single room within a ward or building."
+
+    SubClassOf:
+        care:Location,
+        care:isolation max 1
+
+Class: care:Encounter
+
+    Annotations:
+        rdfs:label "Encounter",
+        skos:altLabel "Visit"@en,
+        skos:definition "An interaction between a patient and one or more practitioners to provide care.",
+        skos:prefLabel "Encounter"@en,
+        skos:prefLabel "Rencontre"@fr,
+        skos:prefLabel "Behandlungsfall"@de,
+        skos:prefLabel "Encuentro"@es
+
+    SubClassOf:
+        care:encounterId exactly 1,
+        care:start exactly 1,
+        care:end max 1,
+        care:status exactly 1,
+        care:encounterFor exactly 1 care:Patient,
+        care:attendedBy min 1 care:Practitioner,
+        care:providedBy exactly 1 care:Organization
+
+    EquivalentTo:
+        care:InpatientEncounter or care:OutpatientEncounter or care:EmergencyEncounter
+
+    HasKey:
+        care:encounterId
+
+Class: care:InpatientEncounter
+
+    Annotations:
+        rdfs:label "InpatientEncounter",
+        skos:altLabel "Admission"@en,
+        skos:definition "An encounter in which the patient is admitted to a bed."
+
+    SubClassOf:
+        Annotations: dcterms:source "Healthcare record conventions (FHIR-style)"
+            care:Encounter,
+        care:admissionReason max 1,
+        care:dischargedOn max 1,
+        care:takesPlaceAt some care:Ward
+
+Class: care:OutpatientEncounter
+
+    Annotations:
+        rdfs:label "OutpatientEncounter",
+        skos:definition "An encounter without admission, such as a clinic appointment."
+
+    SubClassOf:
+        Annotations: dcterms:source "Healthcare record conventions (FHIR-style)"
+            care:Encounter,
+        care:appointmentType max 1
+
+Class: care:EmergencyEncounter
+
+    Annotations:
+        rdfs:label "EmergencyEncounter",
+        skos:definition "An unplanned encounter in an emergency department."
+
+    SubClassOf:
+        Annotations: dcterms:source "Healthcare record conventions (FHIR-style)"
+            care:Encounter,
+        care:triageLevel exactly 1,
+        care:providedBy only care:Hospital
+
+Class: care:Condition
+
+    Annotations:
+        rdfs:label "Condition",
+        skos:altLabel "Diagnosis"@en,
+        skos:altLabel "Problem"@en,
+        skos:definition "A clinical condition, problem or diagnosis.",
+        skos:prefLabel "Condition"@en,
+        skos:prefLabel "Affection"@fr,
+        skos:prefLabel "Erkrankung"@de,
+        skos:prefLabel "Afección"@es
+
+    SubClassOf:
+        care:code exactly 1,
+        care:onsetDate max 1,
+        care:severity max 1,
+        care:clinicalStatus exactly 1,
+        care:conditionOf exactly 1 care:Patient,
+        care:diagnosedDuring max 1 care:Encounter
+
+Class: care:SevereCondition
+
+    Annotations:
+        rdfs:label "SevereCondition",
+        skos:definition "A condition recorded as severe."
+
+    SubClassOf:
+        care:Condition
+
+    EquivalentTo:
+        care:Condition and care:severity value "severe"
+
+Class: care:HighRiskPatient
+
+    Annotations:
+        rdfs:label "HighRiskPatient",
+        skos:definition "A patient with at least one severe condition."
+
+    SubClassOf:
+        care:Patient
+
+    EquivalentTo:
+        care:Patient and care:hasCondition some care:SevereCondition
+
+Class: care:PolypharmacyPatient
+
+    Annotations:
+        rdfs:label "PolypharmacyPatient",
+        skos:definition "A patient with five or more prescriptions, whose medication should be reviewed."
+
+    SubClassOf:
+        care:Patient
+
+    EquivalentTo:
+        care:Patient and care:hasPrescription min 5 care:MedicationRequest
+
+Class: care:Observation
+
+    Annotations:
+        rdfs:label "Observation",
+        skos:definition "A measurement or assertion made about a patient.",
+        skos:prefLabel "Observation"@en,
+        skos:prefLabel "Observation"@fr,
+        skos:prefLabel "Beobachtung"@de,
+        skos:prefLabel "Observación"@es
+
+    SubClassOf:
+        care:code exactly 1,
+        care:value max 1,
+        care:unit max 1,
+        care:effective exactly 1,
+        care:observationOf exactly 1 care:Patient,
+        care:recordedDuring max 1 care:Encounter,
+        care:performedBy max 1 care:Practitioner
+
+Class: care:VitalSign
+
+    Annotations:
+        rdfs:label "VitalSign",
+        skos:definition "A routine measurement of a basic body function.",
+        skos:example "Heart rate, blood pressure, temperature"@en
+
+    SubClassOf:
+        care:Observation,
+        care:bodySite max 1
+
+    DisjointWith:
+        care:LabResult
+
+Class: care:LabResult
+
+    Annotations:
+        rdfs:label "LabResult",
+        skos:definition "The result of a laboratory test on a specimen."
+
+    SubClassOf:
+        care:Observation,
+        care:specimen max 1,
+        care:referenceRange max 1
+
+Class: care:Procedure
+
+    Annotations:
+        rdfs:label "Procedure",
+        skos:definition "An action performed on or for a patient.",
+        skos:prefLabel "Procedure"@en,
+        skos:prefLabel "Acte"@fr,
+        skos:prefLabel "Prozedur"@de,
+        skos:prefLabel "Procedimiento"@es
+
+    SubClassOf:
+        care:code exactly 1,
+        care:performedAt exactly 1,
+        care:performedOn exactly 1 care:Patient,
+        care:performedBy min 1 care:Practitioner
+
+Class: care:AllergyIntolerance
+
+    Annotations:
+        rdfs:label "AllergyIntolerance",
+        care:piiClassification "sensitive",
+        skos:altLabel "Allergy"@en,
+        skos:definition "A risk of a harmful reaction to a substance."
+
+    SubClassOf:
+        care:substance exactly 1,
+        care:criticality max 1,
+        care:recordedOn max 1,
+        care:causedBy max 1 care:Medication
+
+Class: care:Medication
+
+    Annotations:
+        rdfs:label "Medication",
+        skos:altLabel "Drug"@en,
+        skos:definition "A substance or product used for treatment.",
+        skos:prefLabel "Medication"@en,
+        skos:prefLabel "Médicament"@fr,
+        skos:prefLabel "Medikament"@de,
+        skos:prefLabel "Medicamento"@es
+
+    SubClassOf:
+        care:rxNormCode exactly 1,
+        care:name exactly 1,
+        care:form max 1
+
+    HasKey:
+        care:rxNormCode
+
+Class: care:MedicationRequest
+
+    Annotations:
+        rdfs:label "MedicationRequest",
+        care:abbreviation "Rx",
+        skos:altLabel "Prescription"@en,
+        skos:definition "An order to supply and administer a medication to a patient."
+
+    SubClassOf:
+        care:authoredOn exactly 1,
+        care:dosageInstruction exactly 1,
+        care:quantity max 1,
+        care:prescribes exactly 1 care:Medication,
+        care:prescribedFor exactly 1 care:Patient,
+        care:requestedBy exactly 1 care:Physician
+
+Class: care:Coverage
+
+    Annotations:
+        rdfs:label "Coverage",
+        care:legacyAlias "INS_POLICY",
+        skos:definition "An insurance agreement that pays for some or all of a patient’s care."
+
+    SubClassOf:
+        care:policyNumber exactly 1,
+        care:validFrom exactly 1,
+        care:validTo max 1,
+        care:issuedBy exactly 1 care:InsuranceProvider
+
+    HasKey:
+        care:policyNumber
+
+Individual: care:StMarysHospital
+
+    Annotations:
+        rdfs:label "StMarysHospital",
+        skos:definition "A general hospital."
+
+    Types:
+        care:Hospital
+
+    Facts:
+        care:organizationId "ORG-0001",
+        care:name "St Mary's Hospital",
+        care:website "https://example.org/st-marys"^^xsd:anyURI,
+        care:bedCount "420"^^xsd:integer
+
+Individual: care:CardiologyDept
+
+    Annotations:
+        rdfs:label "CardiologyDept"
+
+    Types:
+        care:Department
+
+    Facts:
+        care:departmentOf care:StMarysHospital,
+        care:name "Cardiology"
+
+Individual: care:MainBuilding
+
+    Annotations:
+        rdfs:label "MainBuilding"
+
+    Types:
+        care:Building
+
+    Facts:
+        care:name "Main Building",
+        care:locationCode "SM-B1"
+
+Individual: care:CardiacWard
+
+    Annotations:
+        rdfs:label "CardiacWard"
+
+    Types:
+        care:Ward
+
+    Facts:
+        care:name "Cardiac Ward",
+        care:bedCount "24"^^xsd:integer,
+        care:locationCode "SM-B1-W4",
+        care:partOf care:MainBuilding
+
+Individual: care:DrAmaraOkoye
+
+    Annotations:
+        rdfs:label "DrAmaraOkoye"
+
+    Types:
+        care:Physician
+
+    Facts:
+        care:personId "P-1001",
+        care:givenName "Amara",
+        care:familyName "Okoye",
+        care:licenseNumber "GMC-7034512",
+        care:worksIn care:CardiologyDept,
+        care:specialty "cardiology"
+
+Individual: care:MariaOkafor
+
+    Annotations:
+        rdfs:label "MariaOkafor",
+        skos:definition "A reasoner classifies her as a HighRiskPatient: she has a severe condition."
+
+    Types:
+        care:Patient,
+        care:hasAllergy some care:AllergyIntolerance
+
+    Facts:
+        care:personId "P-2001",
+        care:givenName "Maria",
+        care:familyName "Okafor",
+        care:birthDate "1984-03-02"^^xsd:date,
+        care:gender "female",
+        care:medicalRecordNumber "MRN-55821",
+        care:bloodType "O+",
+        care:hasPrimaryPhysician care:DrAmaraOkoye,
+        not care:familyName "Okafor-Smith"
+
+Individual: care:MariasHeartFailure
+
+    Annotations:
+        rdfs:label "MariasHeartFailure",
+        skos:definition "A reasoner classifies it as a SevereCondition from its severity."
+
+    Types:
+        care:Condition
+
+    Facts:
+        care:code "84114007",
+        care:onsetDate "2023-11-10"^^xsd:date,
+        care:severity "severe",
+        care:clinicalStatus "active",
+        care:conditionOf care:MariaOkafor
+
+Individual: care:Admission2024
+
+    Annotations:
+        rdfs:label "Admission2024"
+
+    Types:
+        care:InpatientEncounter
+
+    Facts:
+        care:encounterId "ENC-9001",
+        care:start "2024-05-01T08:30:00Z"^^xsd:dateTime,
+        care:end "2024-05-06T11:00:00Z"^^xsd:dateTime,
+        care:status "finished",
+        care:encounterFor care:MariaOkafor,
+        care:attendedBy care:DrAmaraOkoye,
+        care:providedBy care:StMarysHospital,
+        care:admissionReason "Shortness of breath",
+        care:takesPlaceAt care:CardiacWard
+
+Individual: care:Warfarin
+
+    Annotations:
+        rdfs:label "Warfarin"
+
+    Types:
+        care:Medication
+
+    Facts:
+        care:name "Warfarin",
+        care:rxNormCode "11289",
+        care:form "tablet",
+        care:interactsWith care:Aspirin
+
+Individual: care:Aspirin
+
+    Annotations:
+        rdfs:label "Aspirin"
+
+    Types:
+        care:Medication
+
+    Facts:
+        care:name "Aspirin",
+        care:rxNormCode "1191",
+        care:form "tablet"
+
+DisjointClasses: care:Building, care:Ward, care:Room
+
+DisjointClasses: care:InpatientEncounter, care:OutpatientEncounter, care:EmergencyEncounter
+
+DisjointClasses: care:Physician, care:Nurse, care:Pharmacist
+
+DisjointClasses: care:Hospital, care:Clinic, care:InsuranceProvider
+
+DifferentIndividuals: care:StMarysHospital, care:CardiologyDept, care:MainBuilding, care:CardiacWard, care:DrAmaraOkoye, care:MariaOkafor, care:MariasHeartFailure, care:Admission2024, care:Warfarin, care:Aspirin

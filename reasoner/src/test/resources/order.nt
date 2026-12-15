@@ -1,0 +1,208 @@
+<https://example.org/order> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://example.org/order> <http://www.w3.org/2000/01/rdf-schema#label> "Order Domain" .
+<https://example.org/order> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0" .
+<https://example.org/order> <http://purl.org/dc/terms/creator> "Data Architecture" .
+<https://example.org/order> <http://purl.org/dc/terms/license> <https://creativecommons.org/licenses/by/4.0/> .
+<http://purl.org/dc/terms/creator> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://purl.org/dc/terms/license> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://purl.org/dc/terms/source> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#abbreviation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#abbreviation> <http://www.w3.org/2000/01/rdf-schema#label> "Abbreviation" .
+<https://example.org/order#abbreviation> <http://www.w3.org/2000/01/rdf-schema#comment> "Short form of the name, e.g. SKU" .
+<https://example.org/order#dataSteward> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#dataSteward> <http://www.w3.org/2000/01/rdf-schema#label> "Data steward" .
+<https://example.org/order#dataSteward> <http://www.w3.org/2000/01/rdf-schema#comment> "Team or person accountable for this data" .
+<https://example.org/order#legacyAlias> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#legacyAlias> <http://www.w3.org/2000/01/rdf-schema#label> "Legacy alias" .
+<https://example.org/order#legacyAlias> <http://www.w3.org/2000/01/rdf-schema#comment> "Name used in an older system or model" .
+<https://example.org/order#piiClassification> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#piiClassification> <http://www.w3.org/2000/01/rdf-schema#label> "PII classification" .
+<https://example.org/order#piiClassification> <http://www.w3.org/2000/01/rdf-schema#comment> "none, personal or sensitive" .
+<http://www.w3.org/2004/02/skos/core#altLabel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://www.w3.org/2004/02/skos/core#definition> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://www.w3.org/2004/02/skos/core#example> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://www.w3.org/2004/02/skos/core#prefLabel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<http://www.w3.org/2004/02/skos/core#scopeNote> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://example.org/order#Party> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/order#Party> <http://www.w3.org/2000/01/rdf-schema#label> "Party" .
+<https://example.org/order#Party> <http://www.w3.org/2004/02/skos/core#definition> "Any person or organization that buys or supplies products." .
+<https://example.org/order#Party> <http://www.w3.org/2004/02/skos/core#altLabel> "Counterparty"@en .
+<https://example.org/order#Party> <https://example.org/order#dataSteward> "Customer Data team" .
+_:n3-56 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-56 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#partyId> .
+_:n3-56 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Party> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-56 .
+_:n3-57 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-57 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#name> .
+_:n3-57 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Party> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-57 .
+_:n3-58 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://example.org/order#partyId> .
+_:n3-58 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<https://example.org/order#Party> <http://www.w3.org/2002/07/owl#hasKey> _:n3-58 .
+<https://example.org/order#Customer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/order#Customer> <http://www.w3.org/2000/01/rdf-schema#label> "Customer" .
+<https://example.org/order#Customer> <http://www.w3.org/2004/02/skos/core#definition> "A party that buys products." .
+<https://example.org/order#Customer> <http://www.w3.org/2004/02/skos/core#prefLabel> "Customer"@en .
+<https://example.org/order#Customer> <http://www.w3.org/2004/02/skos/core#prefLabel> "Client"@fr .
+<https://example.org/order#Customer> <http://www.w3.org/2004/02/skos/core#altLabel> "Buyer"@en .
+<https://example.org/order#Customer> <https://example.org/order#dataSteward> "Customer Data team" .
+<https://example.org/order#Customer> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://example.org/order#Party> .
+_:n3-59 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-59 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#tier> .
+_:n3-59 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Customer> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-59 .
+_:n3-60 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-60 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#since> .
+_:n3-60 <http://www.w3.org/2002/07/owl#maxCardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Customer> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-60 .
+<https://example.org/order#Order> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#label> "Order" .
+<https://example.org/order#Order> <http://www.w3.org/2004/02/skos/core#definition> "A request from a customer to buy products." .
+<https://example.org/order#Order> <http://www.w3.org/2004/02/skos/core#prefLabel> "Order"@en .
+<https://example.org/order#Order> <http://www.w3.org/2004/02/skos/core#prefLabel> "Commande"@fr .
+<https://example.org/order#Order> <http://www.w3.org/2004/02/skos/core#scopeNote> "Excludes quotes and returns."@en .
+<https://example.org/order#Order> <https://example.org/order#legacyAlias> "SALES_ORDER_HDR" .
+_:n3-61 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-61 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#orderNumber> .
+_:n3-61 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-61 .
+_:n3-62 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-62 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#total> .
+_:n3-62 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-62 .
+_:n3-63 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-63 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#status> .
+_:n3-63 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-63 .
+_:n3-64 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-64 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#placedAt> .
+_:n3-64 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-64 .
+_:n3-65 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-65 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#contains> .
+_:n3-65 <http://www.w3.org/2002/07/owl#minQualifiedCardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+_:n3-65 <http://www.w3.org/2002/07/owl#onClass> <https://example.org/order#Product> .
+<https://example.org/order#Order> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-65 .
+_:n3-66 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://example.org/order#orderNumber> .
+_:n3-66 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<https://example.org/order#Order> <http://www.w3.org/2002/07/owl#hasKey> _:n3-66 .
+<https://example.org/order#Product> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/order#Product> <http://www.w3.org/2000/01/rdf-schema#label> "Product" .
+<https://example.org/order#Product> <http://www.w3.org/2004/02/skos/core#definition> "Something that is offered for sale." .
+<https://example.org/order#Product> <http://www.w3.org/2004/02/skos/core#prefLabel> "Product"@en .
+<https://example.org/order#Product> <http://www.w3.org/2004/02/skos/core#prefLabel> "Produit"@fr .
+_:n3-67 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-67 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#sku> .
+_:n3-67 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Product> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-67 .
+_:n3-68 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-68 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#price> .
+_:n3-68 <http://www.w3.org/2002/07/owl#cardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Product> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-68 .
+_:n3-69 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://example.org/order#sku> .
+_:n3-69 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<https://example.org/order#Product> <http://www.w3.org/2002/07/owl#hasKey> _:n3-69 .
+<https://example.org/order#Supplier> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/order#Supplier> <http://www.w3.org/2000/01/rdf-schema#label> "Supplier" .
+<https://example.org/order#Supplier> <http://www.w3.org/2004/02/skos/core#definition> "A party that supplies products. A party can be both a supplier and a customer." .
+<https://example.org/order#Supplier> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://example.org/order#Party> .
+_:n3-70 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:n3-70 <http://www.w3.org/2002/07/owl#onProperty> <https://example.org/order#leadTimeDays> .
+_:n3-70 <http://www.w3.org/2002/07/owl#maxCardinality> "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<https://example.org/order#Supplier> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:n3-70 .
+_:n3-71 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:n3-72 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://example.org/order#Customer> .
+_:n3-72 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-73 .
+_:n3-73 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://example.org/order#Supplier> .
+_:n3-73 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:n3-71 <http://www.w3.org/2002/07/owl#unionOf> _:n3-72 .
+<https://example.org/order#Party> <http://www.w3.org/2002/07/owl#equivalentClass> _:n3-71 .
+<https://example.org/order#Party> <http://www.w3.org/2002/07/owl#disjointWith> <https://example.org/order#Order> .
+<https://example.org/order#Party> <http://www.w3.org/2002/07/owl#disjointWith> <https://example.org/order#Product> .
+<https://example.org/order#CustomerTier> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2000/01/rdf-schema#Datatype> .
+<https://example.org/order#CustomerTier> <http://www.w3.org/2000/01/rdf-schema#label> "CustomerTier" .
+_:n3-74 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2000/01/rdf-schema#Datatype> .
+_:n3-75 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "bronze" .
+_:n3-75 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-76 .
+_:n3-76 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "silver" .
+_:n3-76 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-77 .
+_:n3-77 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "gold" .
+_:n3-77 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:n3-74 <http://www.w3.org/2002/07/owl#oneOf> _:n3-75 .
+<https://example.org/order#CustomerTier> <http://www.w3.org/2002/07/owl#equivalentClass> _:n3-74 .
+<https://example.org/order#CustomerTier> <http://www.w3.org/2004/02/skos/core#definition> "Loyalty tier" .
+<https://example.org/order#OrderStatus> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2000/01/rdf-schema#Datatype> .
+<https://example.org/order#OrderStatus> <http://www.w3.org/2000/01/rdf-schema#label> "OrderStatus" .
+_:n3-78 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2000/01/rdf-schema#Datatype> .
+_:n3-79 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "pending" .
+_:n3-79 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-80 .
+_:n3-80 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "paid" .
+_:n3-80 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-81 .
+_:n3-81 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "shipped" .
+_:n3-81 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-82 .
+_:n3-82 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "cancelled" .
+_:n3-82 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:n3-78 <http://www.w3.org/2002/07/owl#oneOf> _:n3-79 .
+<https://example.org/order#OrderStatus> <http://www.w3.org/2002/07/owl#equivalentClass> _:n3-78 .
+<https://example.org/order#places> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/order#places> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#InverseFunctionalProperty> .
+<https://example.org/order#places> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Customer> .
+<https://example.org/order#places> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/order#Order> .
+<https://example.org/order#places> <http://www.w3.org/2002/07/owl#inverseOf> <https://example.org/order#placedBy> .
+<https://example.org/order#placedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/order#contains> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/order#contains> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Order> .
+<https://example.org/order#contains> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/order#Product> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#SymmetricProperty> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#IrreflexiveProperty> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Product> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/order#Product> .
+<https://example.org/order#compatibleWith> <http://www.w3.org/2004/02/skos/core#definition> "Products that work together, e.g. a printer and its cartridges." .
+<https://example.org/order#partyId> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#partyId> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Party> .
+<https://example.org/order#partyId> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/order#partyId> <http://www.w3.org/2004/02/skos/core#definition> "Identifies the party" .
+<https://example.org/order#name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#name> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Party> .
+<https://example.org/order#name> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/order#email> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#email> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Party> .
+<https://example.org/order#email> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/order#email> <https://example.org/order#piiClassification> "personal" .
+<https://example.org/order#email> <http://www.w3.org/2004/02/skos/core#example> "jane@example.com" .
+<https://example.org/order#tier> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#tier> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Customer> .
+<https://example.org/order#tier> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/order#CustomerTier> .
+<https://example.org/order#since> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#since> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Customer> .
+<https://example.org/order#since> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#date> .
+<https://example.org/order#orderNumber> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#orderNumber> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Order> .
+<https://example.org/order#orderNumber> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/order#total> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#total> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Order> .
+<https://example.org/order#total> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> .
+<https://example.org/order#status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#status> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Order> .
+<https://example.org/order#status> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/order#OrderStatus> .
+<https://example.org/order#placedAt> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#placedAt> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Order> .
+<https://example.org/order#placedAt> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://example.org/order#sku> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#sku> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Product> .
+<https://example.org/order#sku> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/order#sku> <http://www.w3.org/2004/02/skos/core#example> "AB-1234" .
+<https://example.org/order#sku> <http://www.w3.org/2004/02/skos/core#altLabel> "product code"@en .
+<https://example.org/order#sku> <https://example.org/order#abbreviation> "SKU" .
+<https://example.org/order#price> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#price> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Product> .
+<https://example.org/order#price> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> .
+<https://example.org/order#leadTimeDays> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/order#leadTimeDays> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/order#Supplier> .
+<https://example.org/order#leadTimeDays> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+_:n3-83 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Axiom> .
+_:n3-83 <http://www.w3.org/2002/07/owl#annotatedSource> <https://example.org/order#Customer> .
+_:n3-83 <http://www.w3.org/2002/07/owl#annotatedProperty> <http://www.w3.org/2000/01/rdf-schema#subClassOf> .
+_:n3-83 <http://www.w3.org/2002/07/owl#annotatedTarget> <https://example.org/order#Party> .
+_:n3-83 <http://purl.org/dc/terms/source> "CRM data model v2" .

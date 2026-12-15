@@ -1,0 +1,189 @@
+# OWL 2 Manchester syntax, written by Ontology Modeler
+
+Prefix: ex: <https://example.org/features#>
+Prefix: owl: <http://www.w3.org/2002/07/owl#>
+Prefix: rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+Prefix: rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+Prefix: skos: <http://www.w3.org/2004/02/skos/core#>
+
+Ontology: <https://example.org/features> <https://example.org/features/1.0>
+
+Import: <https://example.org/other>
+    Annotations:
+        rdfs:comment "Every construct the export formats must carry \"intact\"
+over two lines"@en
+
+AnnotationProperty: skos:definition
+
+AnnotationProperty: ex:note
+
+    SubPropertyOf:
+        rdfs:comment
+
+    Range:
+        <http://www.w3.org/2001/XMLSchema#string>
+
+Datatype: ex:Score
+
+    EquivalentTo:
+        xsd:integer[>= "0"^^xsd:integer , < "100"^^xsd:integer]
+
+Datatype: ex:Code
+
+    EquivalentTo:
+        xsd:string[pattern "[A-Z]{3}"]
+
+Datatype: ex:NotScore
+
+    EquivalentTo:
+        not ex:Score
+
+ObjectProperty: ex:knows
+
+    Domain:
+        ex:Person
+
+    Range:
+        ex:Person
+
+    Characteristics:
+        Reflexive,
+        Symmetric
+
+ObjectProperty: ex:likes
+
+    EquivalentTo:
+        ex:fondOf
+
+    DisjointWith:
+        ex:hates
+
+ObjectProperty: ex:fondOf
+
+ObjectProperty: ex:hates
+
+ObjectProperty: ex:parentOf
+
+    Characteristics:
+        Irreflexive,
+        Asymmetric
+
+    InverseOf:
+        ex:childOf
+
+ObjectProperty: ex:childOf
+
+ObjectProperty: ex:ancestorOf
+
+    Characteristics:
+        Transitive
+
+    SubPropertyChain:
+        ex:parentOf o ex:ancestorOf
+
+DataProperty: ex:score
+
+    Range:
+        ex:Score
+
+    Characteristics:
+        Functional
+
+    EquivalentTo:
+        ex:points
+
+DataProperty: ex:points
+
+DataProperty: ex:nickname
+
+    SubPropertyOf:
+        ex:name
+
+    DisjointWith:
+        ex:code
+
+DataProperty: ex:name
+
+DataProperty: ex:code
+
+    Range:
+        ex:Code
+
+Class: ex:Person
+
+    Annotations:
+        ex:note "a note",
+        rdfs:label "Person"@en,
+        rdfs:label "Personne"@fr,
+        rdfs:seeAlso <https://example.org/person>
+
+    SubClassOf:
+        ex:knows Self,
+        inverse ex:parentOf max 2 ex:Person,
+        ex:score some {"1"^^xsd:integer , "2"^^xsd:integer},
+        ex:score min 1 ex:Score
+
+    HasKey:
+        ex:code, ex:knows
+
+Class: ex:Parent
+
+    EquivalentTo:
+        ex:Person and ex:parentOf some (ex:Person or not ex:Robot)
+
+Class: ex:Robot
+
+    SubClassOf:
+        ex:likes only {ex:ann , ex:bob},
+        ex:likes value ex:ann,
+        ex:name value "R2"
+
+    DisjointWith:
+        ex:Person
+
+Class: ex:Fan
+
+    SubClassOf:
+        Annotations: rdfs:comment "plain"
+            ex:Person,
+        Annotations: rdfs:comment "Why fans are fans", skos:definition "an annotated axiom"
+            ex:likes some ex:Robot
+
+Individual: ex:ann
+
+    Types:
+        ex:Person
+
+    Facts:
+        ex:knows ex:bob,
+        ex:score "42"^^xsd:integer,
+        ex:name "Ann \"the first\""
+
+    SameAs:
+        ex:annie
+
+Individual: ex:annie
+
+Individual: ex:bob
+
+    Types:
+        ex:likes some ex:Robot
+
+    Facts:
+        not ex:likes ex:r2,
+        not ex:name "Robert"
+
+    DifferentFrom:
+        ex:ann
+
+Individual: ex:r2
+
+    Types:
+        ex:Robot
+
+DisjointClasses: ex:Person, ex:Robot, {ex:r2}
+
+DifferentIndividuals: ex:ann, ex:bob, ex:r2
+
+DisjointProperties: ex:likes, ex:hates, ex:knows

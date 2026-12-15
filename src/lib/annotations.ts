@@ -8,6 +8,7 @@ import type {
   ElementType,
   OntologyMeta,
 } from '../types'
+import { lit } from './literals'
 import { toLocalName } from './names'
 
 /** A resolved annotation property: built-in or custom. */
@@ -111,7 +112,6 @@ export const templateFor = (meta: OntologyMeta, type: ElementType): string[] =>
 export const usable = (meta: OntologyMeta, anns: Annotation[] | undefined) =>
   (anns ?? []).filter((a) => a.value.trim() && propertyInfo(meta, a.property))
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')
 
 /** Turtle object for an annotation value. */
 export function turtleValue(info: AnnotationPropertyInfo, a: Annotation): string {
@@ -119,10 +119,10 @@ export function turtleValue(info: AnnotationPropertyInfo, a: Annotation): string
   if (info.kind === 'iri') {
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || v.startsWith('urn:')) return `<${v}>`
     if (/^[A-Za-z][\w-]*:[\w-]+$/.test(v)) return v // CURIE
-    return `"${esc(v)}"^^xsd:anyURI`
+    return `${lit(v)}^^xsd:anyURI`
   }
-  if (info.kind === 'typed') return `"${esc(v)}"^^${info.datatype ?? 'xsd:string'}`
-  return a.lang ? `"${esc(v)}"@${a.lang}` : `"${esc(v)}"`
+  if (info.kind === 'typed') return `${lit(v)}^^${info.datatype ?? 'xsd:string'}`
+  return a.lang ? `${lit(v)}@${a.lang}` : lit(v)
 }
 
 /** Name to show on the canvas in the chosen display language, falling back to the model name. */

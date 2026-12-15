@@ -1,0 +1,304 @@
+# OWL 2 Manchester syntax, written by Ontology Modeler
+
+Prefix: ord: <https://example.org/order#>
+Prefix: owl: <http://www.w3.org/2002/07/owl#>
+Prefix: rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+Prefix: rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+Prefix: skos: <http://www.w3.org/2004/02/skos/core#>
+Prefix: dcterms: <http://purl.org/dc/terms/>
+
+Ontology: <https://example.org/order>
+
+    Annotations:
+        rdfs:label "Order Domain",
+        owl:versionInfo "0.1.0",
+        dcterms:creator "Data Architecture",
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/>
+
+AnnotationProperty: dcterms:creator
+
+AnnotationProperty: dcterms:license
+
+AnnotationProperty: dcterms:source
+
+AnnotationProperty: ord:abbreviation
+
+    Annotations:
+        rdfs:label "Abbreviation",
+        rdfs:comment "Short form of the name, e.g. SKU"
+
+AnnotationProperty: ord:dataSteward
+
+    Annotations:
+        rdfs:label "Data steward",
+        rdfs:comment "Team or person accountable for this data"
+
+AnnotationProperty: ord:legacyAlias
+
+    Annotations:
+        rdfs:label "Legacy alias",
+        rdfs:comment "Name used in an older system or model"
+
+AnnotationProperty: ord:piiClassification
+
+    Annotations:
+        rdfs:label "PII classification",
+        rdfs:comment "none, personal or sensitive"
+
+AnnotationProperty: skos:altLabel
+
+AnnotationProperty: skos:definition
+
+AnnotationProperty: skos:example
+
+AnnotationProperty: skos:prefLabel
+
+AnnotationProperty: skos:scopeNote
+
+Datatype: ord:CustomerTier
+
+    Annotations:
+        rdfs:label "CustomerTier",
+        skos:definition "Loyalty tier"
+
+    EquivalentTo:
+        {"bronze" , "silver" , "gold"}
+
+Datatype: ord:OrderStatus
+
+    Annotations:
+        rdfs:label "OrderStatus"
+
+    EquivalentTo:
+        {"pending" , "paid" , "shipped" , "cancelled"}
+
+ObjectProperty: ord:places
+
+    Domain:
+        ord:Customer
+
+    Range:
+        ord:Order
+
+    Characteristics:
+        InverseFunctional
+
+    InverseOf:
+        ord:placedBy
+
+ObjectProperty: ord:placedBy
+
+ObjectProperty: ord:contains
+
+    Domain:
+        ord:Order
+
+    Range:
+        ord:Product
+
+ObjectProperty: ord:compatibleWith
+
+    Annotations:
+        skos:definition "Products that work together, e.g. a printer and its cartridges."
+
+    Domain:
+        ord:Product
+
+    Range:
+        ord:Product
+
+    Characteristics:
+        Irreflexive,
+        Symmetric
+
+DataProperty: ord:partyId
+
+    Annotations:
+        skos:definition "Identifies the party"
+
+    Domain:
+        ord:Party
+
+    Range:
+        xsd:string
+
+DataProperty: ord:name
+
+    Domain:
+        ord:Party
+
+    Range:
+        xsd:string
+
+DataProperty: ord:email
+
+    Annotations:
+        ord:piiClassification "personal",
+        skos:example "jane@example.com"
+
+    Domain:
+        ord:Party
+
+    Range:
+        xsd:string
+
+DataProperty: ord:tier
+
+    Domain:
+        ord:Customer
+
+    Range:
+        ord:CustomerTier
+
+DataProperty: ord:since
+
+    Domain:
+        ord:Customer
+
+    Range:
+        xsd:date
+
+DataProperty: ord:orderNumber
+
+    Domain:
+        ord:Order
+
+    Range:
+        xsd:string
+
+DataProperty: ord:total
+
+    Domain:
+        ord:Order
+
+    Range:
+        xsd:decimal
+
+DataProperty: ord:status
+
+    Domain:
+        ord:Order
+
+    Range:
+        ord:OrderStatus
+
+DataProperty: ord:placedAt
+
+    Domain:
+        ord:Order
+
+    Range:
+        xsd:dateTime
+
+DataProperty: ord:sku
+
+    Annotations:
+        ord:abbreviation "SKU",
+        skos:altLabel "product code"@en,
+        skos:example "AB-1234"
+
+    Domain:
+        ord:Product
+
+    Range:
+        xsd:string
+
+DataProperty: ord:price
+
+    Domain:
+        ord:Product
+
+    Range:
+        xsd:decimal
+
+DataProperty: ord:leadTimeDays
+
+    Domain:
+        ord:Supplier
+
+    Range:
+        xsd:integer
+
+Class: ord:Party
+
+    Annotations:
+        rdfs:label "Party",
+        ord:dataSteward "Customer Data team",
+        skos:altLabel "Counterparty"@en,
+        skos:definition "Any person or organization that buys or supplies products."
+
+    SubClassOf:
+        ord:partyId exactly 1,
+        ord:name exactly 1
+
+    DisjointWith:
+        ord:Order,
+        ord:Product
+
+    EquivalentTo:
+        ord:Customer or ord:Supplier
+
+    HasKey:
+        ord:partyId
+
+Class: ord:Customer
+
+    Annotations:
+        rdfs:label "Customer",
+        ord:dataSteward "Customer Data team",
+        skos:altLabel "Buyer"@en,
+        skos:definition "A party that buys products.",
+        skos:prefLabel "Customer"@en,
+        skos:prefLabel "Client"@fr
+
+    SubClassOf:
+        Annotations: dcterms:source "CRM data model v2"
+            ord:Party,
+        ord:tier exactly 1,
+        ord:since max 1
+
+Class: ord:Order
+
+    Annotations:
+        rdfs:label "Order",
+        ord:legacyAlias "SALES_ORDER_HDR",
+        skos:definition "A request from a customer to buy products.",
+        skos:prefLabel "Order"@en,
+        skos:prefLabel "Commande"@fr,
+        skos:scopeNote "Excludes quotes and returns."@en
+
+    SubClassOf:
+        ord:orderNumber exactly 1,
+        ord:total exactly 1,
+        ord:status exactly 1,
+        ord:placedAt exactly 1,
+        ord:contains min 1 ord:Product
+
+    HasKey:
+        ord:orderNumber
+
+Class: ord:Product
+
+    Annotations:
+        rdfs:label "Product",
+        skos:definition "Something that is offered for sale.",
+        skos:prefLabel "Product"@en,
+        skos:prefLabel "Produit"@fr
+
+    SubClassOf:
+        ord:sku exactly 1,
+        ord:price exactly 1
+
+    HasKey:
+        ord:sku
+
+Class: ord:Supplier
+
+    Annotations:
+        rdfs:label "Supplier",
+        skos:definition "A party that supplies products. A party can be both a supplier and a customer."
+
+    SubClassOf:
+        ord:Party,
+        ord:leadTimeDays max 1

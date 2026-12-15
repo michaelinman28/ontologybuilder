@@ -1,0 +1,80 @@
+@prefix ex: <https://example.org/features#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# OWL constructs beyond the samples, for checking the export formats (the formats tests read it back in each one)
+<https://example.org/features> a owl:Ontology ;
+    owl:versionIRI <https://example.org/features/1.0> ;
+    owl:imports <https://example.org/other> ;
+    rdfs:comment """Every construct the export formats must carry \"intact\"
+over two lines"""@en .
+
+skos:definition a owl:AnnotationProperty .
+ex:note a owl:AnnotationProperty ; rdfs:subPropertyOf rdfs:comment ; rdfs:range xsd:string .
+
+ex:Score a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:onDatatype xsd:integer ;
+        owl:withRestrictions ( [ xsd:minInclusive "0"^^xsd:integer ] [ xsd:maxExclusive "100"^^xsd:integer ] ) ] .
+ex:Code a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:onDatatype xsd:string ; owl:withRestrictions ( [ xsd:pattern "[A-Z]{3}" ] ) ] .
+ex:NotScore a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:datatypeComplementOf ex:Score ] .
+
+ex:knows a owl:ObjectProperty , owl:SymmetricProperty , owl:ReflexiveProperty ;
+    rdfs:domain ex:Person ; rdfs:range ex:Person .
+ex:likes a owl:ObjectProperty ; owl:equivalentProperty ex:fondOf ; owl:propertyDisjointWith ex:hates .
+ex:fondOf a owl:ObjectProperty .
+ex:hates a owl:ObjectProperty .
+ex:parentOf a owl:ObjectProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ; owl:inverseOf ex:childOf .
+ex:childOf a owl:ObjectProperty .
+ex:ancestorOf a owl:ObjectProperty , owl:TransitiveProperty ; owl:propertyChainAxiom ( ex:parentOf ex:ancestorOf ) .
+ex:score a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range ex:Score ; owl:equivalentProperty ex:points .
+ex:points a owl:DatatypeProperty .
+ex:nickname a owl:DatatypeProperty ; rdfs:subPropertyOf ex:name ; owl:propertyDisjointWith ex:code .
+ex:name a owl:DatatypeProperty .
+ex:code a owl:DatatypeProperty ; rdfs:range ex:Code .
+
+ex:Person a owl:Class ;
+    rdfs:label "Person"@en , "Personne"@fr ;
+    ex:note "a note" ;
+    rdfs:seeAlso <https://example.org/person> ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:knows ; owl:hasSelf true ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf ex:parentOf ] ; owl:maxQualifiedCardinality "2"^^xsd:nonNegativeInteger ; owl:onClass ex:Person ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:score ; owl:someValuesFrom [ a rdfs:Datatype ; owl:oneOf ( "1"^^xsd:integer "2"^^xsd:integer ) ] ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:score ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange ex:Score ] ;
+    owl:hasKey ( ex:code ex:knows ) .
+ex:Parent a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ex:Person
+        [ a owl:Restriction ; owl:onProperty ex:parentOf ; owl:someValuesFrom [ a owl:Class ; owl:unionOf ( ex:Person [ a owl:Class ; owl:complementOf ex:Robot ] ) ] ] ) ] .
+ex:Robot a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:likes ; owl:allValuesFrom [ a owl:Class ; owl:oneOf ( ex:ann ex:bob ) ] ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:likes ; owl:hasValue ex:ann ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:name ; owl:hasValue "R2" ] ;
+    owl:disjointWith ex:Person .
+ex:Fan a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:likes ; owl:someValuesFrom ex:Robot ] .
+[] a owl:Axiom ;
+    owl:annotatedSource ex:Fan ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget [ a owl:Restriction ; owl:onProperty ex:likes ; owl:someValuesFrom ex:Robot ] ;
+    rdfs:comment "Why fans are fans" ;
+    skos:definition "an annotated axiom" .
+ex:Fan rdfs:subClassOf ex:Person .
+[] a owl:Axiom ; owl:annotatedSource ex:Fan ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget ex:Person ; rdfs:comment "plain" .
+
+ex:ann a owl:NamedIndividual , ex:Person ;
+    ex:knows ex:bob ;
+    ex:score "42"^^xsd:integer ;
+    ex:name "Ann \"the first\"" ;
+    owl:sameAs ex:annie .
+ex:annie a owl:NamedIndividual .
+ex:bob a owl:NamedIndividual , [ a owl:Restriction ; owl:onProperty ex:likes ; owl:someValuesFrom ex:Robot ] ;
+    owl:differentFrom ex:ann .
+ex:r2 a owl:NamedIndividual , ex:Robot .
+[] a owl:NegativePropertyAssertion ; owl:sourceIndividual ex:bob ; owl:assertionProperty ex:likes ; owl:targetIndividual ex:r2 .
+[] a owl:NegativePropertyAssertion ; owl:sourceIndividual ex:bob ; owl:assertionProperty ex:name ; owl:targetValue "Robert" .
+[] a owl:AllDifferent ; owl:distinctMembers ( ex:ann ex:bob ex:r2 ) .
+[] a owl:AllDisjointProperties ; owl:members ( ex:likes ex:hates ex:knows ) .
+[] a owl:AllDisjointClasses ; owl:members ( ex:Person ex:Robot [ a owl:Class ; owl:oneOf ( ex:r2 ) ] ) .

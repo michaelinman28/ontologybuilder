@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:ex="https://example.org/features#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#">
+
+    <owl:Ontology rdf:about="https://example.org/features">
+        <owl:versionIRI rdf:resource="https://example.org/features/1.0"/>
+        <owl:imports rdf:resource="https://example.org/other"/>
+        <rdfs:comment xml:lang="en">Every construct the export formats must carry "intact"
+over two lines</rdfs:comment>
+    </owl:Ontology>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#definition"/>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/features#note">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2000/01/rdf-schema#comment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:AnnotationProperty>
+
+    <rdfs:Datatype rdf:about="https://example.org/features#Score">
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                <owl:withRestrictions rdf:parseType="Collection">
+                    <rdf:Description>
+                        <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</xsd:minInclusive>
+                    </rdf:Description>
+                    <rdf:Description>
+                        <xsd:maxExclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">100</xsd:maxExclusive>
+                    </rdf:Description>
+                </owl:withRestrictions>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/features#Code">
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+                <owl:withRestrictions rdf:parseType="Collection">
+                    <rdf:Description>
+                        <xsd:pattern>[A-Z]{3}</xsd:pattern>
+                    </rdf:Description>
+                </owl:withRestrictions>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/features#NotScore">
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:datatypeComplementOf rdf:resource="https://example.org/features#Score"/>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+    </rdfs:Datatype>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#knows">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ReflexiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/features#Person"/>
+        <rdfs:range rdf:resource="https://example.org/features#Person"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#likes">
+        <owl:equivalentProperty rdf:resource="https://example.org/features#fondOf"/>
+        <owl:propertyDisjointWith rdf:resource="https://example.org/features#hates"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#fondOf"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#hates"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#parentOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+        <owl:inverseOf rdf:resource="https://example.org/features#childOf"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#childOf"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/features#ancestorOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+        <owl:propertyChainAxiom rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/features#parentOf"/>
+            <rdf:Description rdf:about="https://example.org/features#ancestorOf"/>
+        </owl:propertyChainAxiom>
+    </owl:ObjectProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/features#score">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:range rdf:resource="https://example.org/features#Score"/>
+        <owl:equivalentProperty rdf:resource="https://example.org/features#points"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/features#points"/>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/features#nickname">
+        <rdfs:subPropertyOf rdf:resource="https://example.org/features#name"/>
+        <owl:propertyDisjointWith rdf:resource="https://example.org/features#code"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/features#name"/>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/features#code">
+        <rdfs:range rdf:resource="https://example.org/features#Code"/>
+    </owl:DatatypeProperty>
+
+    <owl:Class rdf:about="https://example.org/features#Person">
+        <rdfs:label xml:lang="en">Person</rdfs:label>
+        <rdfs:label xml:lang="fr">Personne</rdfs:label>
+        <ex:note>a note</ex:note>
+        <rdfs:seeAlso rdf:resource="https://example.org/person"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#knows"/>
+                <owl:hasSelf rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:hasSelf>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty>
+                    <rdf:Description>
+                        <owl:inverseOf rdf:resource="https://example.org/features#parentOf"/>
+                    </rdf:Description>
+                </owl:onProperty>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">2</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/features#Person"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#score"/>
+                <owl:someValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:oneOf>
+                            <rdf:Description>
+                                <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</rdf:first>
+                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </owl:oneOf>
+                    </rdfs:Datatype>
+                </owl:someValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#score"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onDataRange rdf:resource="https://example.org/features#Score"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/features#code"/>
+            <rdf:Description rdf:about="https://example.org/features#knows"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/features#Parent">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/features#Person"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/features#parentOf"/>
+                        <owl:someValuesFrom>
+                            <owl:Class>
+                                <owl:unionOf rdf:parseType="Collection">
+                                    <rdf:Description rdf:about="https://example.org/features#Person"/>
+                                    <owl:Class>
+                                        <owl:complementOf rdf:resource="https://example.org/features#Robot"/>
+                                    </owl:Class>
+                                </owl:unionOf>
+                            </owl:Class>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/features#Robot">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#likes"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="https://example.org/features#ann"/>
+                            <rdf:Description rdf:about="https://example.org/features#bob"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#likes"/>
+                <owl:hasValue rdf:resource="https://example.org/features#ann"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#name"/>
+                <owl:hasValue>R2</owl:hasValue>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:disjointWith rdf:resource="https://example.org/features#Person"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/features#Fan">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#likes"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/features#Robot"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf rdf:resource="https://example.org/features#Person"/>
+    </owl:Class>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/features#Fan"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#likes"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/features#Robot"/>
+            </owl:Restriction>
+        </owl:annotatedTarget>
+        <rdfs:comment>Why fans are fans</rdfs:comment>
+        <skos:definition>an annotated axiom</skos:definition>
+    </owl:Axiom>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/features#Fan"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget rdf:resource="https://example.org/features#Person"/>
+        <rdfs:comment>plain</rdfs:comment>
+    </owl:Axiom>
+
+    <owl:NamedIndividual rdf:about="https://example.org/features#ann">
+        <rdf:type rdf:resource="https://example.org/features#Person"/>
+        <ex:knows rdf:resource="https://example.org/features#bob"/>
+        <ex:score rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">42</ex:score>
+        <ex:name>Ann "the first"</ex:name>
+        <owl:sameAs rdf:resource="https://example.org/features#annie"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/features#annie"/>
+
+    <owl:NamedIndividual rdf:about="https://example.org/features#bob">
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/features#likes"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/features#Robot"/>
+            </owl:Restriction>
+        </rdf:type>
+        <owl:differentFrom rdf:resource="https://example.org/features#ann"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/features#r2">
+        <rdf:type rdf:resource="https://example.org/features#Robot"/>
+    </owl:NamedIndividual>
+
+    <owl:NegativePropertyAssertion>
+        <owl:sourceIndividual rdf:resource="https://example.org/features#bob"/>
+        <owl:assertionProperty rdf:resource="https://example.org/features#likes"/>
+        <owl:targetIndividual rdf:resource="https://example.org/features#r2"/>
+    </owl:NegativePropertyAssertion>
+
+    <owl:NegativePropertyAssertion>
+        <owl:sourceIndividual rdf:resource="https://example.org/features#bob"/>
+        <owl:assertionProperty rdf:resource="https://example.org/features#name"/>
+        <owl:targetValue>Robert</owl:targetValue>
+    </owl:NegativePropertyAssertion>
+
+    <owl:AllDifferent>
+        <owl:distinctMembers rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/features#ann"/>
+            <rdf:Description rdf:about="https://example.org/features#bob"/>
+            <rdf:Description rdf:about="https://example.org/features#r2"/>
+        </owl:distinctMembers>
+    </owl:AllDifferent>
+
+    <owl:AllDisjointProperties>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/features#likes"/>
+            <rdf:Description rdf:about="https://example.org/features#hates"/>
+            <rdf:Description rdf:about="https://example.org/features#knows"/>
+        </owl:members>
+    </owl:AllDisjointProperties>
+
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/features#Person"/>
+            <rdf:Description rdf:about="https://example.org/features#Robot"/>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/features#r2"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+</rdf:RDF>

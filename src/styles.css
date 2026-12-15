@@ -631,3 +631,9 @@ ul.tips li { margin: 2px 0; }
 .csv-mapping select { max-width: 260px; }
 .file-result p { margin: 0 0 6px; }
 .file-result .inf-group h4 button { font-weight: normal; }
+
+/* export syntaxes */
+.segmented { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+.segmented button { border: 0; border-right: 1px solid #cbd5e1; border-radius: 0; background: #fff; padding: 3px 10px; font-size: 12px; cursor: pointer; color: #334155; }
+.segmented button:last-child { border-right: 0; }
+.segmented button.active { background: #4f46e5; color: #fff; }

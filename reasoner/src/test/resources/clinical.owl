@@ -1,0 +1,1923 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:care="https://example.org/clinical#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:dcterms="http://purl.org/dc/terms/">
+
+    <owl:Ontology rdf:about="https://example.org/clinical">
+        <rdfs:label>Clinical Care</rdfs:label>
+        <owl:versionInfo>1.0.0</owl:versionInfo>
+        <dcterms:creator>Clinical Informatics</dcterms:creator>
+        <dcterms:description xml:lang="en">Patients, practitioners, care settings, encounters, clinical findings and medication.</dcterms:description>
+        <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+        <skos:editorialNote xml:lang="en">Sample ontology for the Ontology Modeler; not for clinical use.</skos:editorialNote>
+    </owl:Ontology>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/clinical#abbreviation">
+        <rdfs:label>Abbreviation</rdfs:label>
+        <rdfs:comment>Short form of the name, e.g. SKU</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/clinical#codeSystem">
+        <rdfs:label>Code system</rdfs:label>
+        <rdfs:comment>Terminology the codes in this property come from</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/clinical#dataSteward">
+        <rdfs:label>Data steward</rdfs:label>
+        <rdfs:comment>Team or person accountable for this data</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/clinical#legacyAlias">
+        <rdfs:label>Legacy alias</rdfs:label>
+        <rdfs:comment>Name used in an older system or model</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/clinical#piiClassification">
+        <rdfs:label>PII classification</rdfs:label>
+        <rdfs:comment>none, personal or sensitive</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/creator"/>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/description"/>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/license"/>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#changeNote"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#definition"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#editorialNote"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#example"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#scopeNote"/>
+
+    <owl:Class rdf:about="https://example.org/clinical#Person">
+        <rdfs:label>Person</rdfs:label>
+        <skos:definition>A human being, whatever role they play in care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Person</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Personne</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Person</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Persona</skos:prefLabel>
+        <care:dataSteward>Master Data team</care:dataSteward>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#personId"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#givenName"/>
+                <owl:minCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#familyName"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#birthDate"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#gender"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#personId"/>
+        </owl:hasKey>
+        <owl:disjointWith rdf:resource="https://example.org/clinical#Organization"/>
+        <owl:disjointWith rdf:resource="https://example.org/clinical#Location"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Patient">
+        <rdfs:label>Patient</rdfs:label>
+        <skos:definition>A person who receives, or is registered to receive, care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Patient</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Patient</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Patient</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Paciente</skos:prefLabel>
+        <skos:scopeNote xml:lang="en">A practitioner who is treated is also a patient; the two roles are not disjoint.</skos:scopeNote>
+        <care:dataSteward>Patient Administration</care:dataSteward>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#medicalRecordNumber"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#bloodType"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#deceased"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#socialSecurityNumber"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#hasCareProvider"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">0</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Practitioner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#hasPrimaryPhysician"/>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Physician"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#medicalRecordNumber"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Practitioner">
+        <rdfs:label>Practitioner</rdfs:label>
+        <skos:definition>A person who is qualified to provide care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Practitioner</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Praticien</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Behandler</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Profesional sanitario</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Clinician</skos:altLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#licenseNumber"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#qualifiedOn"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#worksIn"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Department"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#licenseNumber"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Physician">
+        <rdfs:label>Physician</rdfs:label>
+        <skos:definition>A practitioner licensed to practise medicine.</skos:definition>
+        <skos:prefLabel xml:lang="en">Physician</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Médecin</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Arzt</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Médico</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Doctor</skos:altLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#specialty"/>
+                <owl:minCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Surgeon">
+        <rdfs:label>Surgeon</rdfs:label>
+        <skos:definition>A physician who performs operations.</skos:definition>
+        <skos:prefLabel xml:lang="en">Surgeon</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Chirurgien</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Chirurg</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Cirujano</skos:prefLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Physician"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#operatingPrivileges"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#worksIn"/>
+                <owl:someValuesFrom>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/clinical#departmentOf"/>
+                        <owl:someValuesFrom rdf:resource="https://example.org/clinical#Hospital"/>
+                    </owl:Restriction>
+                </owl:someValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Nurse">
+        <rdfs:label>Nurse</rdfs:label>
+        <skos:definition>A practitioner who provides nursing care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Nurse</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Infirmier</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Pflegekraft</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Enfermero</skos:prefLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#nursingGrade"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Pharmacist">
+        <rdfs:label>Pharmacist</rdfs:label>
+        <skos:definition>A practitioner who prepares and dispenses medication.</skos:definition>
+        <skos:prefLabel xml:lang="en">Pharmacist</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Pharmacien</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Apotheker</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Farmacéutico</skos:prefLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Practitioner"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Organization">
+        <rdfs:label>Organization</rdfs:label>
+        <skos:definition>A formally recognised group that provides or pays for care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Organization</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Organisation</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Organisation</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Organización</skos:prefLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#organizationId"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#website"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#organizationId"/>
+        </owl:hasKey>
+        <owl:disjointWith rdf:resource="https://example.org/clinical#Location"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Hospital">
+        <rdfs:label>Hospital</rdfs:label>
+        <skos:definition>An organization that provides inpatient and emergency care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Hospital</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Hôpital</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Krankenhaus</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Hospital</skos:prefLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#bedCount"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#hasDepartment"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/clinical#Department"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Clinic">
+        <rdfs:label>Clinic</rdfs:label>
+        <skos:definition>An organization that provides outpatient care only.</skos:definition>
+        <skos:prefLabel xml:lang="en">Clinic</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Clinique</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Praxis</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Clínica</skos:prefLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#operates"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:complementOf rdf:resource="https://example.org/clinical#Ward"/>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#InsuranceProvider">
+        <rdfs:label>InsuranceProvider</rdfs:label>
+        <skos:definition>An organization that pays for care under a coverage agreement.</skos:definition>
+        <skos:prefLabel xml:lang="en">Insurance provider</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Assureur</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Versicherer</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Aseguradora</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Payer</skos:altLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#payerId"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Department">
+        <rdfs:label>Department</rdfs:label>
+        <skos:definition>A unit of a hospital responsible for one area of care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Department</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Service</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Abteilung</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Servicio</skos:prefLabel>
+        <skos:example xml:lang="en">Cardiology</skos:example>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#departmentOf"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Hospital"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Location">
+        <rdfs:label>Location</rdfs:label>
+        <skos:definition>A physical place where care is provided.</skos:definition>
+        <skos:prefLabel xml:lang="en">Location</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Lieu</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Standort</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Ubicación</skos:prefLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#locationCode"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#locationCode"/>
+        </owl:hasKey>
+        <owl:disjointUnionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#Building"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Ward"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Room"/>
+        </owl:disjointUnionOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Building">
+        <rdfs:label>Building</rdfs:label>
+        <skos:definition>A building on a site.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Location"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#address"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Ward">
+        <rdfs:label>Ward</rdfs:label>
+        <skos:definition>An area of a building with beds for inpatients.</skos:definition>
+        <skos:altLabel xml:lang="en">Unit</skos:altLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Location"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#bedCount"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#partOf"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/clinical#Building"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Room">
+        <rdfs:label>Room</rdfs:label>
+        <skos:definition>A single room within a ward or building.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Location"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#isolation"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Encounter">
+        <rdfs:label>Encounter</rdfs:label>
+        <skos:definition>An interaction between a patient and one or more practitioners to provide care.</skos:definition>
+        <skos:prefLabel xml:lang="en">Encounter</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Rencontre</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Behandlungsfall</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Encuentro</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Visit</skos:altLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#encounterId"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#start"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#end"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#status"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#encounterFor"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#attendedBy"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Practitioner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#providedBy"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Organization"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#encounterId"/>
+        </owl:hasKey>
+        <owl:disjointUnionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#InpatientEncounter"/>
+            <rdf:Description rdf:about="https://example.org/clinical#OutpatientEncounter"/>
+            <rdf:Description rdf:about="https://example.org/clinical#EmergencyEncounter"/>
+        </owl:disjointUnionOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#InpatientEncounter">
+        <rdfs:label>InpatientEncounter</rdfs:label>
+        <skos:definition>An encounter in which the patient is admitted to a bed.</skos:definition>
+        <skos:altLabel xml:lang="en">Admission</skos:altLabel>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#admissionReason"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#dischargedOn"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#takesPlaceAt"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/clinical#Ward"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#OutpatientEncounter">
+        <rdfs:label>OutpatientEncounter</rdfs:label>
+        <skos:definition>An encounter without admission, such as a clinic appointment.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#appointmentType"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#EmergencyEncounter">
+        <rdfs:label>EmergencyEncounter</rdfs:label>
+        <skos:definition>An unplanned encounter in an emergency department.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#triageLevel"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#providedBy"/>
+                <owl:allValuesFrom rdf:resource="https://example.org/clinical#Hospital"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Condition">
+        <rdfs:label>Condition</rdfs:label>
+        <skos:definition>A clinical condition, problem or diagnosis.</skos:definition>
+        <skos:prefLabel xml:lang="en">Condition</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Affection</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Erkrankung</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Afección</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Diagnosis</skos:altLabel>
+        <skos:altLabel xml:lang="en">Problem</skos:altLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#code"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#onsetDate"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#severity"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#clinicalStatus"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#conditionOf"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#diagnosedDuring"/>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Encounter"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#SevereCondition">
+        <rdfs:label>SevereCondition</rdfs:label>
+        <skos:definition>A condition recorded as severe.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Condition"/>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Condition"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/clinical#severity"/>
+                        <owl:hasValue>severe</owl:hasValue>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#HighRiskPatient">
+        <rdfs:label>HighRiskPatient</rdfs:label>
+        <skos:definition>A patient with at least one severe condition.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Patient"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/clinical#hasCondition"/>
+                        <owl:someValuesFrom rdf:resource="https://example.org/clinical#SevereCondition"/>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#PolypharmacyPatient">
+        <rdfs:label>PolypharmacyPatient</rdfs:label>
+        <skos:definition>A patient with five or more prescriptions, whose medication should be reviewed.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Patient"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/clinical#hasPrescription"/>
+                        <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">5</owl:minQualifiedCardinality>
+                        <owl:onClass rdf:resource="https://example.org/clinical#MedicationRequest"/>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Observation">
+        <rdfs:label>Observation</rdfs:label>
+        <skos:definition>A measurement or assertion made about a patient.</skos:definition>
+        <skos:prefLabel xml:lang="en">Observation</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Observation</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Beobachtung</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Observación</skos:prefLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#code"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#value"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#unit"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#effective"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#observationOf"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#recordedDuring"/>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Encounter"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#performedBy"/>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Practitioner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#VitalSign">
+        <rdfs:label>VitalSign</rdfs:label>
+        <skos:definition>A routine measurement of a basic body function.</skos:definition>
+        <skos:example xml:lang="en">Heart rate, blood pressure, temperature</skos:example>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#bodySite"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:disjointWith rdf:resource="https://example.org/clinical#LabResult"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#LabResult">
+        <rdfs:label>LabResult</rdfs:label>
+        <skos:definition>The result of a laboratory test on a specimen.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#specimen"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#referenceRange"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Procedure">
+        <rdfs:label>Procedure</rdfs:label>
+        <skos:definition>An action performed on or for a patient.</skos:definition>
+        <skos:prefLabel xml:lang="en">Procedure</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Acte</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Prozedur</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Procedimiento</skos:prefLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#code"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#performedAt"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#performedOn"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#performedBy"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Practitioner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#AllergyIntolerance">
+        <rdfs:label>AllergyIntolerance</rdfs:label>
+        <skos:definition>A risk of a harmful reaction to a substance.</skos:definition>
+        <skos:altLabel xml:lang="en">Allergy</skos:altLabel>
+        <care:piiClassification>sensitive</care:piiClassification>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#substance"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#criticality"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#recordedOn"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#causedBy"/>
+                <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Medication"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Medication">
+        <rdfs:label>Medication</rdfs:label>
+        <skos:definition>A substance or product used for treatment.</skos:definition>
+        <skos:prefLabel xml:lang="en">Medication</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Médicament</skos:prefLabel>
+        <skos:prefLabel xml:lang="de">Medikament</skos:prefLabel>
+        <skos:prefLabel xml:lang="es">Medicamento</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Drug</skos:altLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#rxNormCode"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#form"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#rxNormCode"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#MedicationRequest">
+        <rdfs:label>MedicationRequest</rdfs:label>
+        <skos:definition>An order to supply and administer a medication to a patient.</skos:definition>
+        <skos:altLabel xml:lang="en">Prescription</skos:altLabel>
+        <care:abbreviation>Rx</care:abbreviation>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#authoredOn"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#dosageInstruction"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#quantity"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#prescribes"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Medication"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#prescribedFor"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#requestedBy"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#Physician"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/clinical#Coverage">
+        <rdfs:label>Coverage</rdfs:label>
+        <skos:definition>An insurance agreement that pays for some or all of a patient’s care.</skos:definition>
+        <care:legacyAlias>INS_POLICY</care:legacyAlias>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#policyNumber"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#validFrom"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#validTo"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#issuedBy"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/clinical#InsuranceProvider"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#policyNumber"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#Physician"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Nurse"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Pharmacist"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#Hospital"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Clinic"/>
+            <rdf:Description rdf:about="https://example.org/clinical#InsuranceProvider"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#AdministrativeGender">
+        <rdfs:label>AdministrativeGender</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>female</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>male</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>other</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>unknown</rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Gender used for administrative purposes.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#BloodType">
+        <rdfs:label>BloodType</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>A+</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>A-</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>B+</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>B-</rdf:first>
+                                                <rdf:rest>
+                                                    <rdf:Description>
+                                                        <rdf:first>AB+</rdf:first>
+                                                        <rdf:rest>
+                                                            <rdf:Description>
+                                                                <rdf:first>AB-</rdf:first>
+                                                                <rdf:rest>
+                                                                    <rdf:Description>
+                                                                        <rdf:first>O+</rdf:first>
+                                                                        <rdf:rest>
+                                                                            <rdf:Description>
+                                                                                <rdf:first>O-</rdf:first>
+                                                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                                            </rdf:Description>
+                                                                        </rdf:rest>
+                                                                    </rdf:Description>
+                                                                </rdf:rest>
+                                                            </rdf:Description>
+                                                        </rdf:rest>
+                                                    </rdf:Description>
+                                                </rdf:rest>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>ABO and Rh blood group.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#Specialty">
+        <rdfs:label>Specialty</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>cardiology</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>dermatology</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>emergencyMedicine</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>generalPractice</rdf:first>
+                                                <rdf:rest>
+                                                    <rdf:Description>
+                                                        <rdf:first>neurology</rdf:first>
+                                                        <rdf:rest>
+                                                            <rdf:Description>
+                                                                <rdf:first>oncology</rdf:first>
+                                                                <rdf:rest>
+                                                                    <rdf:Description>
+                                                                        <rdf:first>pediatrics</rdf:first>
+                                                                        <rdf:rest>
+                                                                            <rdf:Description>
+                                                                                <rdf:first>surgery</rdf:first>
+                                                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                                            </rdf:Description>
+                                                                        </rdf:rest>
+                                                                    </rdf:Description>
+                                                                </rdf:rest>
+                                                            </rdf:Description>
+                                                        </rdf:rest>
+                                                    </rdf:Description>
+                                                </rdf:rest>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Medical specialty.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#EncounterStatus">
+        <rdfs:label>EncounterStatus</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>planned</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>inProgress</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>finished</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>cancelled</rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Where an encounter is in its lifecycle.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#ConditionSeverity">
+        <rdfs:label>ConditionSeverity</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>mild</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>moderate</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>severe</rdf:first>
+                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>How severe a condition is.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#ClinicalStatus">
+        <rdfs:label>ClinicalStatus</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>active</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>recurrence</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>remission</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>resolved</rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Whether a condition is current.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#AllergyCriticality">
+        <rdfs:label>AllergyCriticality</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>low</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>high</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>unableToAssess</rdf:first>
+                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Potential harm of a future reaction.</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/clinical#DoseForm">
+        <rdfs:label>DoseForm</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>tablet</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>capsule</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>injection</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>oralSolution</rdf:first>
+                                                <rdf:rest>
+                                                    <rdf:Description>
+                                                        <rdf:first>cream</rdf:first>
+                                                        <rdf:rest>
+                                                            <rdf:Description>
+                                                                <rdf:first>inhaler</rdf:first>
+                                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                            </rdf:Description>
+                                                        </rdf:rest>
+                                                    </rdf:Description>
+                                                </rdf:rest>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Physical form of a medication.</skos:definition>
+    </rdfs:Datatype>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#encounterFor">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasEncounter"/>
+        <skos:definition>The patient the encounter is about.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasEncounter"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#attendedBy">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Practitioner"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#attends"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#attends"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#takesPlaceAt">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Location"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#providedBy">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Organization"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#provides"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#provides"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#partOfEncounter">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Encounter"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasSubEncounter"/>
+        <skos:definition>A smaller encounter within a larger one, e.g. a ward stay within an admission.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasSubEncounter"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#conditionOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasCondition"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasCondition"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#diagnosedDuring">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Encounter"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#observationOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasObservation"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasObservation"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#recordedDuring">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Encounter"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#performedBy">
+        <rdfs:domain>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Observation"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Procedure"/>
+                </owl:unionOf>
+            </owl:Class>
+        </rdfs:domain>
+        <rdfs:range rdf:resource="https://example.org/clinical#Practitioner"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#performedOn">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Procedure"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Patient"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#treats">
+        <rdfs:domain>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Procedure"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#MedicationRequest"/>
+                </owl:unionOf>
+            </owl:Class>
+        </rdfs:domain>
+        <rdfs:range rdf:resource="https://example.org/clinical#Condition"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasAllergy">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#allergyOf"/>
+        <skos:definition>Each recorded allergy belongs to exactly one patient.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#allergyOf"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#causedBy">
+        <rdfs:domain rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Medication"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#prescribes">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Medication"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#prescribedFor">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Patient"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasPrescription"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasPrescription"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#requestedBy">
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Physician"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#interactsWith">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Medication"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Medication"/>
+        <skos:definition>Two medications that should not be taken together without review.</skos:definition>
+        <skos:example xml:lang="en">warfarin interactsWith aspirin</skos:example>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasCareProvider">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Practitioner"/>
+        <skos:definition>A practitioner involved in the patient’s care.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#receivedCareFrom">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Organization"/>
+        <owl:propertyChainAxiom rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#hasEncounter"/>
+            <rdf:Description rdf:about="https://example.org/clinical#providedBy"/>
+        </owl:propertyChainAxiom>
+        <skos:definition>An organization that provided one of the patient’s encounters.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasPrimaryPhysician">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Physician"/>
+        <rdfs:subPropertyOf rdf:resource="https://example.org/clinical#hasCareProvider"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#emergencyContact">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Person"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#coveredBy">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Coverage"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#covers"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#covers"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#issuedBy">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Coverage"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#InsuranceProvider"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#supervises">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Practitioner"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#supervisedBy"/>
+        <skos:definition>Clinical supervision: if A supervises B, B does not supervise A.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#supervisedBy"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#worksIn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Department"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#staffedBy"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#staffedBy"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#departmentOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Department"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Hospital"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasDepartment"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasDepartment"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#locatedIn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Department"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Location"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#operates">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Location"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#operatedBy"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#operatedBy"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#partOf">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/clinical#Location"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Location"/>
+        <owl:inverseOf rdf:resource="https://example.org/clinical#hasPart"/>
+        <skos:definition>A room is part of a ward, which is part of a building; parts of parts are parts.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/clinical#hasPart"/>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#personId">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:definition>Identifies the person across all roles.</skos:definition>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#name">
+        <rdfs:domain>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Person"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Organization"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Department"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Location"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Medication"/>
+                </owl:unionOf>
+            </owl:Class>
+        </rdfs:domain>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:definition>Any name the person is known by; givenName and familyName are kinds of name.</skos:definition>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#givenName">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:subPropertyOf rdf:resource="https://example.org/clinical#name"/>
+        <care:piiClassification>personal</care:piiClassification>
+        <skos:example>Maria</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#familyName">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:subPropertyOf rdf:resource="https://example.org/clinical#name"/>
+        <care:piiClassification>personal</care:piiClassification>
+        <skos:example>Okafor</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#birthDate">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <care:piiClassification>personal</care:piiClassification>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#gender">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Person"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#AdministrativeGender"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#medicalRecordNumber">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <care:abbreviation>MRN</care:abbreviation>
+        <care:piiClassification>sensitive</care:piiClassification>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#bloodType">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#BloodType"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#deceased">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#socialSecurityNumber">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <owl:deprecated rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:deprecated>
+        <skos:changeNote xml:lang="en">Retired in 1.0: national identifiers are no longer stored on the patient.</skos:changeNote>
+        <care:piiClassification>sensitive</care:piiClassification>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#licenseNumber">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:example>GMC-7034512</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#qualifiedOn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Practitioner"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#specialty">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Physician"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#Specialty"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#operatingPrivileges">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Surgeon"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#nursingGrade">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Nurse"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#organizationId">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#website">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Organization"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#bedCount">
+        <rdfs:domain>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Hospital"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Ward"/>
+                </owl:unionOf>
+            </owl:Class>
+        </rdfs:domain>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#payerId">
+        <rdfs:domain rdf:resource="https://example.org/clinical#InsuranceProvider"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#locationCode">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Location"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#address">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Building"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#isolation">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Room"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#encounterId">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#start">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#end">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#status">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Encounter"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#EncounterStatus"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#admissionReason">
+        <rdfs:domain rdf:resource="https://example.org/clinical#InpatientEncounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#dischargedOn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#InpatientEncounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#appointmentType">
+        <rdfs:domain rdf:resource="https://example.org/clinical#OutpatientEncounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#triageLevel">
+        <rdfs:domain rdf:resource="https://example.org/clinical#EmergencyEncounter"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <skos:scopeNote xml:lang="en">1 (immediate) to 5 (non-urgent).</skos:scopeNote>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#code">
+        <rdfs:domain>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/clinical#Condition"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Observation"/>
+                    <rdf:Description rdf:about="https://example.org/clinical#Procedure"/>
+                </owl:unionOf>
+            </owl:Class>
+        </rdfs:domain>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <care:codeSystem rdf:resource="http://snomed.info/sct"/>
+        <care:codeSystem rdf:resource="http://loinc.org"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#onsetDate">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#severity">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#ConditionSeverity"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#clinicalStatus">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#ClinicalStatus"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#value">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#unit">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:example>mmol/L</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#effective">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Observation"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#bodySite">
+        <rdfs:domain rdf:resource="https://example.org/clinical#VitalSign"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#specimen">
+        <rdfs:domain rdf:resource="https://example.org/clinical#LabResult"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#referenceRange">
+        <rdfs:domain rdf:resource="https://example.org/clinical#LabResult"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#performedAt">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Procedure"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#substance">
+        <rdfs:domain rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#criticality">
+        <rdfs:domain rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#AllergyCriticality"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#recordedOn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#rxNormCode">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Medication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <care:codeSystem rdf:resource="http://www.nlm.nih.gov/research/umls/rxnorm"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#form">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Medication"/>
+        <rdfs:range rdf:resource="https://example.org/clinical#DoseForm"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#authoredOn">
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#dosageInstruction">
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:example xml:lang="en">500 mg twice daily for 7 days</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#quantity">
+        <rdfs:domain rdf:resource="https://example.org/clinical#MedicationRequest"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#policyNumber">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Coverage"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#validFrom">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Coverage"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/clinical#validTo">
+        <rdfs:domain rdf:resource="https://example.org/clinical#Coverage"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#StMarysHospital">
+        <rdf:type rdf:resource="https://example.org/clinical#Hospital"/>
+        <rdfs:label>StMarysHospital</rdfs:label>
+        <skos:definition>A general hospital.</skos:definition>
+        <care:organizationId>ORG-0001</care:organizationId>
+        <care:name>St Mary's Hospital</care:name>
+        <care:bedCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">420</care:bedCount>
+        <care:website rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">https://example.org/st-marys</care:website>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#CardiologyDept">
+        <rdf:type rdf:resource="https://example.org/clinical#Department"/>
+        <rdfs:label>CardiologyDept</rdfs:label>
+        <care:name>Cardiology</care:name>
+        <care:departmentOf rdf:resource="https://example.org/clinical#StMarysHospital"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#MainBuilding">
+        <rdf:type rdf:resource="https://example.org/clinical#Building"/>
+        <rdfs:label>MainBuilding</rdfs:label>
+        <care:locationCode>SM-B1</care:locationCode>
+        <care:name>Main Building</care:name>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#CardiacWard">
+        <rdf:type rdf:resource="https://example.org/clinical#Ward"/>
+        <rdfs:label>CardiacWard</rdfs:label>
+        <care:locationCode>SM-B1-W4</care:locationCode>
+        <care:name>Cardiac Ward</care:name>
+        <care:bedCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">24</care:bedCount>
+        <care:partOf rdf:resource="https://example.org/clinical#MainBuilding"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#DrAmaraOkoye">
+        <rdf:type rdf:resource="https://example.org/clinical#Physician"/>
+        <rdfs:label>DrAmaraOkoye</rdfs:label>
+        <care:personId>P-1001</care:personId>
+        <care:givenName>Amara</care:givenName>
+        <care:familyName>Okoye</care:familyName>
+        <care:licenseNumber>GMC-7034512</care:licenseNumber>
+        <care:specialty>cardiology</care:specialty>
+        <care:worksIn rdf:resource="https://example.org/clinical#CardiologyDept"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#MariaOkafor">
+        <rdf:type rdf:resource="https://example.org/clinical#Patient"/>
+        <rdfs:label>MariaOkafor</rdfs:label>
+        <skos:definition>A reasoner classifies her as a HighRiskPatient: she has a severe condition.</skos:definition>
+        <care:personId>P-2001</care:personId>
+        <care:givenName>Maria</care:givenName>
+        <care:familyName>Okafor</care:familyName>
+        <care:birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#date">1984-03-02</care:birthDate>
+        <care:gender>female</care:gender>
+        <care:medicalRecordNumber>MRN-55821</care:medicalRecordNumber>
+        <care:bloodType>O+</care:bloodType>
+        <care:hasPrimaryPhysician rdf:resource="https://example.org/clinical#DrAmaraOkoye"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/clinical#hasAllergy"/>
+                <owl:someValuesFrom rdf:resource="https://example.org/clinical#AllergyIntolerance"/>
+            </owl:Restriction>
+        </rdf:type>
+    </owl:NamedIndividual>
+
+    <owl:NegativePropertyAssertion>
+        <owl:sourceIndividual rdf:resource="https://example.org/clinical#MariaOkafor"/>
+        <owl:assertionProperty rdf:resource="https://example.org/clinical#familyName"/>
+        <owl:targetValue>Okafor-Smith</owl:targetValue>
+    </owl:NegativePropertyAssertion>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#MariasHeartFailure">
+        <rdf:type rdf:resource="https://example.org/clinical#Condition"/>
+        <rdfs:label>MariasHeartFailure</rdfs:label>
+        <skos:definition>A reasoner classifies it as a SevereCondition from its severity.</skos:definition>
+        <care:code>84114007</care:code>
+        <care:severity>severe</care:severity>
+        <care:clinicalStatus>active</care:clinicalStatus>
+        <care:onsetDate rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2023-11-10</care:onsetDate>
+        <care:conditionOf rdf:resource="https://example.org/clinical#MariaOkafor"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#Admission2024">
+        <rdf:type rdf:resource="https://example.org/clinical#InpatientEncounter"/>
+        <rdfs:label>Admission2024</rdfs:label>
+        <care:encounterId>ENC-9001</care:encounterId>
+        <care:start rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2024-05-01T08:30:00Z</care:start>
+        <care:end rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2024-05-06T11:00:00Z</care:end>
+        <care:status>finished</care:status>
+        <care:admissionReason>Shortness of breath</care:admissionReason>
+        <care:encounterFor rdf:resource="https://example.org/clinical#MariaOkafor"/>
+        <care:attendedBy rdf:resource="https://example.org/clinical#DrAmaraOkoye"/>
+        <care:providedBy rdf:resource="https://example.org/clinical#StMarysHospital"/>
+        <care:takesPlaceAt rdf:resource="https://example.org/clinical#CardiacWard"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#Warfarin">
+        <rdf:type rdf:resource="https://example.org/clinical#Medication"/>
+        <rdfs:label>Warfarin</rdfs:label>
+        <care:rxNormCode>11289</care:rxNormCode>
+        <care:name>Warfarin</care:name>
+        <care:form>tablet</care:form>
+        <care:interactsWith rdf:resource="https://example.org/clinical#Aspirin"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/clinical#Aspirin">
+        <rdf:type rdf:resource="https://example.org/clinical#Medication"/>
+        <rdfs:label>Aspirin</rdfs:label>
+        <care:rxNormCode>1191</care:rxNormCode>
+        <care:name>Aspirin</care:name>
+        <care:form>tablet</care:form>
+    </owl:NamedIndividual>
+
+    <owl:AllDifferent>
+        <owl:distinctMembers rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/clinical#StMarysHospital"/>
+            <rdf:Description rdf:about="https://example.org/clinical#CardiologyDept"/>
+            <rdf:Description rdf:about="https://example.org/clinical#MainBuilding"/>
+            <rdf:Description rdf:about="https://example.org/clinical#CardiacWard"/>
+            <rdf:Description rdf:about="https://example.org/clinical#DrAmaraOkoye"/>
+            <rdf:Description rdf:about="https://example.org/clinical#MariaOkafor"/>
+            <rdf:Description rdf:about="https://example.org/clinical#MariasHeartFailure"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Admission2024"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Warfarin"/>
+            <rdf:Description rdf:about="https://example.org/clinical#Aspirin"/>
+        </owl:distinctMembers>
+    </owl:AllDifferent>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/clinical#InpatientEncounter"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget rdf:resource="https://example.org/clinical#Encounter"/>
+        <dcterms:source>Healthcare record conventions (FHIR-style)</dcterms:source>
+    </owl:Axiom>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/clinical#OutpatientEncounter"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget rdf:resource="https://example.org/clinical#Encounter"/>
+        <dcterms:source>Healthcare record conventions (FHIR-style)</dcterms:source>
+    </owl:Axiom>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/clinical#EmergencyEncounter"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget rdf:resource="https://example.org/clinical#Encounter"/>
+        <dcterms:source>Healthcare record conventions (FHIR-style)</dcterms:source>
+    </owl:Axiom>
+
+</rdf:RDF>

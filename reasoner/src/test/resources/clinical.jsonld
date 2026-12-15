@@ -1,0 +1,3809 @@
+{
+  "@context": {
+    "care": "https://example.org/clinical#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "dcterms": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@id": "_:n3-1000",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Patient"
+      },
+      "owl:onProperty": {
+        "@id": "care:encounterFor"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1001",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Practitioner"
+      },
+      "owl:onProperty": {
+        "@id": "care:attendedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1002",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Organization"
+      },
+      "owl:onProperty": {
+        "@id": "care:providedBy"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1004",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:admissionReason"
+      }
+    },
+    {
+      "@id": "_:n3-1005",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:dischargedOn"
+      }
+    },
+    {
+      "@id": "_:n3-1006",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:takesPlaceAt"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:Ward"
+      }
+    },
+    {
+      "@id": "_:n3-1007",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:appointmentType"
+      }
+    },
+    {
+      "@id": "_:n3-1008",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:triageLevel"
+      }
+    },
+    {
+      "@id": "_:n3-1009",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "care:Hospital"
+      },
+      "owl:onProperty": {
+        "@id": "care:providedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1010",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:code"
+      }
+    },
+    {
+      "@id": "_:n3-1011",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:onsetDate"
+      }
+    },
+    {
+      "@id": "_:n3-1012",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:severity"
+      }
+    },
+    {
+      "@id": "_:n3-1013",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:clinicalStatus"
+      }
+    },
+    {
+      "@id": "_:n3-1014",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Patient"
+      },
+      "owl:onProperty": {
+        "@id": "care:conditionOf"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1015",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Encounter"
+      },
+      "owl:onProperty": {
+        "@id": "care:diagnosedDuring"
+      }
+    },
+    {
+      "@id": "_:n3-1016",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "care:Condition"
+          },
+          {
+            "@id": "_:n3-1019"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1019",
+      "@type": "owl:Restriction",
+      "owl:hasValue": "severe",
+      "owl:onProperty": {
+        "@id": "care:severity"
+      }
+    },
+    {
+      "@id": "_:n3-1020",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "care:Patient"
+          },
+          {
+            "@id": "_:n3-1023"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1023",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:hasCondition"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:SevereCondition"
+      }
+    },
+    {
+      "@id": "_:n3-1024",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "care:Patient"
+          },
+          {
+            "@id": "_:n3-1027"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1027",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "5"
+      },
+      "owl:onClass": {
+        "@id": "care:MedicationRequest"
+      },
+      "owl:onProperty": {
+        "@id": "care:hasPrescription"
+      }
+    },
+    {
+      "@id": "_:n3-1028",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:code"
+      }
+    },
+    {
+      "@id": "_:n3-1029",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:value"
+      }
+    },
+    {
+      "@id": "_:n3-1030",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:unit"
+      }
+    },
+    {
+      "@id": "_:n3-1031",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:effective"
+      }
+    },
+    {
+      "@id": "_:n3-1032",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Patient"
+      },
+      "owl:onProperty": {
+        "@id": "care:observationOf"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1033",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Encounter"
+      },
+      "owl:onProperty": {
+        "@id": "care:recordedDuring"
+      }
+    },
+    {
+      "@id": "_:n3-1034",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Practitioner"
+      },
+      "owl:onProperty": {
+        "@id": "care:performedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1035",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:bodySite"
+      }
+    },
+    {
+      "@id": "_:n3-1036",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:specimen"
+      }
+    },
+    {
+      "@id": "_:n3-1037",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:referenceRange"
+      }
+    },
+    {
+      "@id": "_:n3-1038",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:code"
+      }
+    },
+    {
+      "@id": "_:n3-1039",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:performedAt"
+      }
+    },
+    {
+      "@id": "_:n3-1040",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Patient"
+      },
+      "owl:onProperty": {
+        "@id": "care:performedOn"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1041",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Practitioner"
+      },
+      "owl:onProperty": {
+        "@id": "care:performedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1042",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:substance"
+      }
+    },
+    {
+      "@id": "_:n3-1043",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:criticality"
+      }
+    },
+    {
+      "@id": "_:n3-1044",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:recordedOn"
+      }
+    },
+    {
+      "@id": "_:n3-1045",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Medication"
+      },
+      "owl:onProperty": {
+        "@id": "care:causedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1046",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:rxNormCode"
+      }
+    },
+    {
+      "@id": "_:n3-1047",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:name"
+      }
+    },
+    {
+      "@id": "_:n3-1048",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:form"
+      }
+    },
+    {
+      "@id": "_:n3-1050",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:authoredOn"
+      }
+    },
+    {
+      "@id": "_:n3-1051",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:dosageInstruction"
+      }
+    },
+    {
+      "@id": "_:n3-1052",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:quantity"
+      }
+    },
+    {
+      "@id": "_:n3-1053",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Medication"
+      },
+      "owl:onProperty": {
+        "@id": "care:prescribes"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1054",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Patient"
+      },
+      "owl:onProperty": {
+        "@id": "care:prescribedFor"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1055",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Physician"
+      },
+      "owl:onProperty": {
+        "@id": "care:requestedBy"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1056",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:policyNumber"
+      }
+    },
+    {
+      "@id": "_:n3-1057",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:validFrom"
+      }
+    },
+    {
+      "@id": "_:n3-1058",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:validTo"
+      }
+    },
+    {
+      "@id": "_:n3-1059",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:InsuranceProvider"
+      },
+      "owl:onProperty": {
+        "@id": "care:issuedBy"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1061",
+      "@type": "owl:AllDisjointClasses",
+      "owl:members": {
+        "@list": [
+          {
+            "@id": "care:Physician"
+          },
+          {
+            "@id": "care:Nurse"
+          },
+          {
+            "@id": "care:Pharmacist"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1065",
+      "@type": "owl:AllDisjointClasses",
+      "owl:members": {
+        "@list": [
+          {
+            "@id": "care:Hospital"
+          },
+          {
+            "@id": "care:Clinic"
+          },
+          {
+            "@id": "care:InsuranceProvider"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1075",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "female",
+          "male",
+          "other",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1080",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-",
+          "O+",
+          "O-"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1089",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "cardiology",
+          "dermatology",
+          "emergencyMedicine",
+          "generalPractice",
+          "neurology",
+          "oncology",
+          "pediatrics",
+          "surgery"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1098",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "planned",
+          "inProgress",
+          "finished",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1103",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "mild",
+          "moderate",
+          "severe"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1107",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "active",
+          "recurrence",
+          "remission",
+          "resolved"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1112",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "low",
+          "high",
+          "unableToAssess"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1116",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "tablet",
+          "capsule",
+          "injection",
+          "oralSolution",
+          "cream",
+          "inhaler"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1123",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "care:Observation"
+          },
+          {
+            "@id": "care:Procedure"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1126",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "care:Procedure"
+          },
+          {
+            "@id": "care:MedicationRequest"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1131",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "care:Person"
+          },
+          {
+            "@id": "care:Organization"
+          },
+          {
+            "@id": "care:Department"
+          },
+          {
+            "@id": "care:Location"
+          },
+          {
+            "@id": "care:Medication"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1137",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "care:Hospital"
+          },
+          {
+            "@id": "care:Ward"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1140",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "care:Condition"
+          },
+          {
+            "@id": "care:Observation"
+          },
+          {
+            "@id": "care:Procedure"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1144",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:hasAllergy"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:AllergyIntolerance"
+      }
+    },
+    {
+      "@id": "_:n3-1145",
+      "@type": "owl:NegativePropertyAssertion",
+      "owl:assertionProperty": {
+        "@id": "care:familyName"
+      },
+      "owl:sourceIndividual": {
+        "@id": "care:MariaOkafor"
+      },
+      "owl:targetValue": "Okafor-Smith"
+    },
+    {
+      "@id": "_:n3-1146",
+      "@type": "owl:AllDifferent",
+      "owl:distinctMembers": {
+        "@list": [
+          {
+            "@id": "care:StMarysHospital"
+          },
+          {
+            "@id": "care:CardiologyDept"
+          },
+          {
+            "@id": "care:MainBuilding"
+          },
+          {
+            "@id": "care:CardiacWard"
+          },
+          {
+            "@id": "care:DrAmaraOkoye"
+          },
+          {
+            "@id": "care:MariaOkafor"
+          },
+          {
+            "@id": "care:MariasHeartFailure"
+          },
+          {
+            "@id": "care:Admission2024"
+          },
+          {
+            "@id": "care:Warfarin"
+          },
+          {
+            "@id": "care:Aspirin"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1157",
+      "@type": "owl:Axiom",
+      "dcterms:source": "Healthcare record conventions (FHIR-style)",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "care:InpatientEncounter"
+      },
+      "owl:annotatedTarget": {
+        "@id": "care:Encounter"
+      }
+    },
+    {
+      "@id": "_:n3-1158",
+      "@type": "owl:Axiom",
+      "dcterms:source": "Healthcare record conventions (FHIR-style)",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "care:OutpatientEncounter"
+      },
+      "owl:annotatedTarget": {
+        "@id": "care:Encounter"
+      }
+    },
+    {
+      "@id": "_:n3-1159",
+      "@type": "owl:Axiom",
+      "dcterms:source": "Healthcare record conventions (FHIR-style)",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "care:EmergencyEncounter"
+      },
+      "owl:annotatedTarget": {
+        "@id": "care:Encounter"
+      }
+    },
+    {
+      "@id": "_:n3-956",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:personId"
+      }
+    },
+    {
+      "@id": "_:n3-957",
+      "@type": "owl:Restriction",
+      "owl:minCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:givenName"
+      }
+    },
+    {
+      "@id": "_:n3-958",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:familyName"
+      }
+    },
+    {
+      "@id": "_:n3-959",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:birthDate"
+      }
+    },
+    {
+      "@id": "_:n3-960",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:gender"
+      }
+    },
+    {
+      "@id": "_:n3-962",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:medicalRecordNumber"
+      }
+    },
+    {
+      "@id": "_:n3-963",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:bloodType"
+      }
+    },
+    {
+      "@id": "_:n3-964",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:deceased"
+      }
+    },
+    {
+      "@id": "_:n3-965",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:socialSecurityNumber"
+      }
+    },
+    {
+      "@id": "_:n3-966",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "0"
+      },
+      "owl:onClass": {
+        "@id": "care:Practitioner"
+      },
+      "owl:onProperty": {
+        "@id": "care:hasCareProvider"
+      }
+    },
+    {
+      "@id": "_:n3-967",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Physician"
+      },
+      "owl:onProperty": {
+        "@id": "care:hasPrimaryPhysician"
+      }
+    },
+    {
+      "@id": "_:n3-969",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:licenseNumber"
+      }
+    },
+    {
+      "@id": "_:n3-970",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:qualifiedOn"
+      }
+    },
+    {
+      "@id": "_:n3-971",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "care:Department"
+      },
+      "owl:onProperty": {
+        "@id": "care:worksIn"
+      }
+    },
+    {
+      "@id": "_:n3-973",
+      "@type": "owl:Restriction",
+      "owl:minCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:specialty"
+      }
+    },
+    {
+      "@id": "_:n3-974",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:operatingPrivileges"
+      }
+    },
+    {
+      "@id": "_:n3-975",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:worksIn"
+      },
+      "owl:someValuesFrom": {
+        "@id": "_:n3-976"
+      }
+    },
+    {
+      "@id": "_:n3-976",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:departmentOf"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:Hospital"
+      }
+    },
+    {
+      "@id": "_:n3-977",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:nursingGrade"
+      }
+    },
+    {
+      "@id": "_:n3-978",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:organizationId"
+      }
+    },
+    {
+      "@id": "_:n3-979",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:name"
+      }
+    },
+    {
+      "@id": "_:n3-980",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:website"
+      }
+    },
+    {
+      "@id": "_:n3-982",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:bedCount"
+      }
+    },
+    {
+      "@id": "_:n3-983",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:hasDepartment"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:Department"
+      }
+    },
+    {
+      "@id": "_:n3-984",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-985"
+      },
+      "owl:onProperty": {
+        "@id": "care:operates"
+      }
+    },
+    {
+      "@id": "_:n3-985",
+      "@type": "owl:Class",
+      "owl:complementOf": {
+        "@id": "care:Ward"
+      }
+    },
+    {
+      "@id": "_:n3-986",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:payerId"
+      }
+    },
+    {
+      "@id": "_:n3-987",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:name"
+      }
+    },
+    {
+      "@id": "_:n3-988",
+      "@type": "owl:Restriction",
+      "owl:onClass": {
+        "@id": "care:Hospital"
+      },
+      "owl:onProperty": {
+        "@id": "care:departmentOf"
+      },
+      "owl:qualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-989",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:locationCode"
+      }
+    },
+    {
+      "@id": "_:n3-990",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:name"
+      }
+    },
+    {
+      "@id": "_:n3-992",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:address"
+      }
+    },
+    {
+      "@id": "_:n3-993",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:bedCount"
+      }
+    },
+    {
+      "@id": "_:n3-994",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "care:partOf"
+      },
+      "owl:someValuesFrom": {
+        "@id": "care:Building"
+      }
+    },
+    {
+      "@id": "_:n3-995",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:isolation"
+      }
+    },
+    {
+      "@id": "_:n3-996",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:encounterId"
+      }
+    },
+    {
+      "@id": "_:n3-997",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:start"
+      }
+    },
+    {
+      "@id": "_:n3-998",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:end"
+      }
+    },
+    {
+      "@id": "_:n3-999",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "care:status"
+      }
+    },
+    {
+      "@id": "dcterms:creator",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "dcterms:description",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "dcterms:license",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "dcterms:source",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:altLabel",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:changeNote",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:definition",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:editorialNote",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:example",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:prefLabel",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:scopeNote",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "https://example.org/clinical",
+      "@type": "owl:Ontology",
+      "dcterms:creator": "Clinical Informatics",
+      "dcterms:description": {
+        "@language": "en",
+        "@value": "Patients, practitioners, care settings, encounters, clinical findings and medication."
+      },
+      "dcterms:license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "rdfs:label": "Clinical Care",
+      "owl:versionInfo": "1.0.0",
+      "skos:editorialNote": {
+        "@language": "en",
+        "@value": "Sample ontology for the Ontology Modeler; not for clinical use."
+      }
+    },
+    {
+      "@id": "care:AdministrativeGender",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "AdministrativeGender",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1075"
+      },
+      "skos:definition": "Gender used for administrative purposes."
+    },
+    {
+      "@id": "care:Admission2024",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:InpatientEncounter"
+      ],
+      "rdfs:label": "Admission2024",
+      "care:admissionReason": "Shortness of breath",
+      "care:attendedBy": {
+        "@id": "care:DrAmaraOkoye"
+      },
+      "care:encounterFor": {
+        "@id": "care:MariaOkafor"
+      },
+      "care:encounterId": "ENC-9001",
+      "care:end": {
+        "@type": "xsd:dateTime",
+        "@value": "2024-05-06T11:00:00Z"
+      },
+      "care:providedBy": {
+        "@id": "care:StMarysHospital"
+      },
+      "care:start": {
+        "@type": "xsd:dateTime",
+        "@value": "2024-05-01T08:30:00Z"
+      },
+      "care:status": "finished",
+      "care:takesPlaceAt": {
+        "@id": "care:CardiacWard"
+      }
+    },
+    {
+      "@id": "care:AllergyCriticality",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "AllergyCriticality",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1112"
+      },
+      "skos:definition": "Potential harm of a future reaction."
+    },
+    {
+      "@id": "care:AllergyIntolerance",
+      "@type": "owl:Class",
+      "rdfs:label": "AllergyIntolerance",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1042"
+        },
+        {
+          "@id": "_:n3-1043"
+        },
+        {
+          "@id": "_:n3-1044"
+        },
+        {
+          "@id": "_:n3-1045"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Allergy"
+      },
+      "skos:definition": "A risk of a harmful reaction to a substance.",
+      "care:piiClassification": "sensitive"
+    },
+    {
+      "@id": "care:Aspirin",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Medication"
+      ],
+      "rdfs:label": "Aspirin",
+      "care:form": "tablet",
+      "care:name": "Aspirin",
+      "care:rxNormCode": "1191"
+    },
+    {
+      "@id": "care:BloodType",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "BloodType",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1080"
+      },
+      "skos:definition": "ABO and Rh blood group."
+    },
+    {
+      "@id": "care:Building",
+      "@type": "owl:Class",
+      "rdfs:label": "Building",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Location"
+        },
+        {
+          "@id": "_:n3-992"
+        }
+      ],
+      "skos:definition": "A building on a site."
+    },
+    {
+      "@id": "care:CardiacWard",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Ward"
+      ],
+      "rdfs:label": "CardiacWard",
+      "care:bedCount": {
+        "@type": "xsd:integer",
+        "@value": "24"
+      },
+      "care:locationCode": "SM-B1-W4",
+      "care:name": "Cardiac Ward",
+      "care:partOf": {
+        "@id": "care:MainBuilding"
+      }
+    },
+    {
+      "@id": "care:CardiologyDept",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Department"
+      ],
+      "rdfs:label": "CardiologyDept",
+      "care:departmentOf": {
+        "@id": "care:StMarysHospital"
+      },
+      "care:name": "Cardiology"
+    },
+    {
+      "@id": "care:Clinic",
+      "@type": "owl:Class",
+      "rdfs:label": "Clinic",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Organization"
+        },
+        {
+          "@id": "_:n3-984"
+        }
+      ],
+      "skos:definition": "An organization that provides outpatient care only.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Clinic"
+        },
+        {
+          "@language": "fr",
+          "@value": "Clinique"
+        },
+        {
+          "@language": "de",
+          "@value": "Praxis"
+        },
+        {
+          "@language": "es",
+          "@value": "Clínica"
+        }
+      ]
+    },
+    {
+      "@id": "care:ClinicalStatus",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "ClinicalStatus",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1107"
+      },
+      "skos:definition": "Whether a condition is current."
+    },
+    {
+      "@id": "care:Condition",
+      "@type": "owl:Class",
+      "rdfs:label": "Condition",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1010"
+        },
+        {
+          "@id": "_:n3-1011"
+        },
+        {
+          "@id": "_:n3-1012"
+        },
+        {
+          "@id": "_:n3-1013"
+        },
+        {
+          "@id": "_:n3-1014"
+        },
+        {
+          "@id": "_:n3-1015"
+        }
+      ],
+      "skos:altLabel": [
+        {
+          "@language": "en",
+          "@value": "Diagnosis"
+        },
+        {
+          "@language": "en",
+          "@value": "Problem"
+        }
+      ],
+      "skos:definition": "A clinical condition, problem or diagnosis.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Condition"
+        },
+        {
+          "@language": "fr",
+          "@value": "Affection"
+        },
+        {
+          "@language": "de",
+          "@value": "Erkrankung"
+        },
+        {
+          "@language": "es",
+          "@value": "Afección"
+        }
+      ]
+    },
+    {
+      "@id": "care:ConditionSeverity",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "ConditionSeverity",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1103"
+      },
+      "skos:definition": "How severe a condition is."
+    },
+    {
+      "@id": "care:Coverage",
+      "@type": "owl:Class",
+      "rdfs:label": "Coverage",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1056"
+        },
+        {
+          "@id": "_:n3-1057"
+        },
+        {
+          "@id": "_:n3-1058"
+        },
+        {
+          "@id": "_:n3-1059"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:policyNumber"
+          }
+        ]
+      },
+      "skos:definition": "An insurance agreement that pays for some or all of a patient’s care.",
+      "care:legacyAlias": "INS_POLICY"
+    },
+    {
+      "@id": "care:Department",
+      "@type": "owl:Class",
+      "rdfs:label": "Department",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-987"
+        },
+        {
+          "@id": "_:n3-988"
+        }
+      ],
+      "skos:definition": "A unit of a hospital responsible for one area of care.",
+      "skos:example": {
+        "@language": "en",
+        "@value": "Cardiology"
+      },
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Department"
+        },
+        {
+          "@language": "fr",
+          "@value": "Service"
+        },
+        {
+          "@language": "de",
+          "@value": "Abteilung"
+        },
+        {
+          "@language": "es",
+          "@value": "Servicio"
+        }
+      ]
+    },
+    {
+      "@id": "care:DoseForm",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "DoseForm",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1116"
+      },
+      "skos:definition": "Physical form of a medication."
+    },
+    {
+      "@id": "care:DrAmaraOkoye",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Physician"
+      ],
+      "rdfs:label": "DrAmaraOkoye",
+      "care:familyName": "Okoye",
+      "care:givenName": "Amara",
+      "care:licenseNumber": "GMC-7034512",
+      "care:personId": "P-1001",
+      "care:specialty": "cardiology",
+      "care:worksIn": {
+        "@id": "care:CardiologyDept"
+      }
+    },
+    {
+      "@id": "care:EmergencyEncounter",
+      "@type": "owl:Class",
+      "rdfs:label": "EmergencyEncounter",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Encounter"
+        },
+        {
+          "@id": "_:n3-1008"
+        },
+        {
+          "@id": "_:n3-1009"
+        }
+      ],
+      "skos:definition": "An unplanned encounter in an emergency department."
+    },
+    {
+      "@id": "care:Encounter",
+      "@type": "owl:Class",
+      "rdfs:label": "Encounter",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-996"
+        },
+        {
+          "@id": "_:n3-997"
+        },
+        {
+          "@id": "_:n3-998"
+        },
+        {
+          "@id": "_:n3-999"
+        },
+        {
+          "@id": "_:n3-1000"
+        },
+        {
+          "@id": "_:n3-1001"
+        },
+        {
+          "@id": "_:n3-1002"
+        }
+      ],
+      "owl:disjointUnionOf": {
+        "@list": [
+          {
+            "@id": "care:InpatientEncounter"
+          },
+          {
+            "@id": "care:OutpatientEncounter"
+          },
+          {
+            "@id": "care:EmergencyEncounter"
+          }
+        ]
+      },
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:encounterId"
+          }
+        ]
+      },
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Visit"
+      },
+      "skos:definition": "An interaction between a patient and one or more practitioners to provide care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Encounter"
+        },
+        {
+          "@language": "fr",
+          "@value": "Rencontre"
+        },
+        {
+          "@language": "de",
+          "@value": "Behandlungsfall"
+        },
+        {
+          "@language": "es",
+          "@value": "Encuentro"
+        }
+      ]
+    },
+    {
+      "@id": "care:EncounterStatus",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "EncounterStatus",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1098"
+      },
+      "skos:definition": "Where an encounter is in its lifecycle."
+    },
+    {
+      "@id": "care:HighRiskPatient",
+      "@type": "owl:Class",
+      "rdfs:label": "HighRiskPatient",
+      "rdfs:subClassOf": {
+        "@id": "care:Patient"
+      },
+      "owl:equivalentClass": {
+        "@id": "_:n3-1020"
+      },
+      "skos:definition": "A patient with at least one severe condition."
+    },
+    {
+      "@id": "care:Hospital",
+      "@type": "owl:Class",
+      "rdfs:label": "Hospital",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Organization"
+        },
+        {
+          "@id": "_:n3-982"
+        },
+        {
+          "@id": "_:n3-983"
+        }
+      ],
+      "skos:definition": "An organization that provides inpatient and emergency care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Hospital"
+        },
+        {
+          "@language": "fr",
+          "@value": "Hôpital"
+        },
+        {
+          "@language": "de",
+          "@value": "Krankenhaus"
+        },
+        {
+          "@language": "es",
+          "@value": "Hospital"
+        }
+      ]
+    },
+    {
+      "@id": "care:InpatientEncounter",
+      "@type": "owl:Class",
+      "rdfs:label": "InpatientEncounter",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Encounter"
+        },
+        {
+          "@id": "_:n3-1004"
+        },
+        {
+          "@id": "_:n3-1005"
+        },
+        {
+          "@id": "_:n3-1006"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Admission"
+      },
+      "skos:definition": "An encounter in which the patient is admitted to a bed."
+    },
+    {
+      "@id": "care:InsuranceProvider",
+      "@type": "owl:Class",
+      "rdfs:label": "InsuranceProvider",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Organization"
+        },
+        {
+          "@id": "_:n3-986"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Payer"
+      },
+      "skos:definition": "An organization that pays for care under a coverage agreement.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Insurance provider"
+        },
+        {
+          "@language": "fr",
+          "@value": "Assureur"
+        },
+        {
+          "@language": "de",
+          "@value": "Versicherer"
+        },
+        {
+          "@language": "es",
+          "@value": "Aseguradora"
+        }
+      ]
+    },
+    {
+      "@id": "care:LabResult",
+      "@type": "owl:Class",
+      "rdfs:label": "LabResult",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Observation"
+        },
+        {
+          "@id": "_:n3-1036"
+        },
+        {
+          "@id": "_:n3-1037"
+        }
+      ],
+      "skos:definition": "The result of a laboratory test on a specimen."
+    },
+    {
+      "@id": "care:Location",
+      "@type": "owl:Class",
+      "rdfs:label": "Location",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-989"
+        },
+        {
+          "@id": "_:n3-990"
+        }
+      ],
+      "owl:disjointUnionOf": {
+        "@list": [
+          {
+            "@id": "care:Building"
+          },
+          {
+            "@id": "care:Ward"
+          },
+          {
+            "@id": "care:Room"
+          }
+        ]
+      },
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:locationCode"
+          }
+        ]
+      },
+      "skos:definition": "A physical place where care is provided.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Location"
+        },
+        {
+          "@language": "fr",
+          "@value": "Lieu"
+        },
+        {
+          "@language": "de",
+          "@value": "Standort"
+        },
+        {
+          "@language": "es",
+          "@value": "Ubicación"
+        }
+      ]
+    },
+    {
+      "@id": "care:MainBuilding",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Building"
+      ],
+      "rdfs:label": "MainBuilding",
+      "care:locationCode": "SM-B1",
+      "care:name": "Main Building"
+    },
+    {
+      "@id": "care:MariaOkafor",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Patient",
+        "_:n3-1144"
+      ],
+      "rdfs:label": "MariaOkafor",
+      "skos:definition": "A reasoner classifies her as a HighRiskPatient: she has a severe condition.",
+      "care:birthDate": {
+        "@type": "xsd:date",
+        "@value": "1984-03-02"
+      },
+      "care:bloodType": "O+",
+      "care:familyName": "Okafor",
+      "care:gender": "female",
+      "care:givenName": "Maria",
+      "care:hasPrimaryPhysician": {
+        "@id": "care:DrAmaraOkoye"
+      },
+      "care:medicalRecordNumber": "MRN-55821",
+      "care:personId": "P-2001"
+    },
+    {
+      "@id": "care:MariasHeartFailure",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Condition"
+      ],
+      "rdfs:label": "MariasHeartFailure",
+      "skos:definition": "A reasoner classifies it as a SevereCondition from its severity.",
+      "care:clinicalStatus": "active",
+      "care:code": "84114007",
+      "care:conditionOf": {
+        "@id": "care:MariaOkafor"
+      },
+      "care:onsetDate": {
+        "@type": "xsd:date",
+        "@value": "2023-11-10"
+      },
+      "care:severity": "severe"
+    },
+    {
+      "@id": "care:Medication",
+      "@type": "owl:Class",
+      "rdfs:label": "Medication",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1046"
+        },
+        {
+          "@id": "_:n3-1047"
+        },
+        {
+          "@id": "_:n3-1048"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:rxNormCode"
+          }
+        ]
+      },
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Drug"
+      },
+      "skos:definition": "A substance or product used for treatment.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Medication"
+        },
+        {
+          "@language": "fr",
+          "@value": "Médicament"
+        },
+        {
+          "@language": "de",
+          "@value": "Medikament"
+        },
+        {
+          "@language": "es",
+          "@value": "Medicamento"
+        }
+      ]
+    },
+    {
+      "@id": "care:MedicationRequest",
+      "@type": "owl:Class",
+      "rdfs:label": "MedicationRequest",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1050"
+        },
+        {
+          "@id": "_:n3-1051"
+        },
+        {
+          "@id": "_:n3-1052"
+        },
+        {
+          "@id": "_:n3-1053"
+        },
+        {
+          "@id": "_:n3-1054"
+        },
+        {
+          "@id": "_:n3-1055"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Prescription"
+      },
+      "skos:definition": "An order to supply and administer a medication to a patient.",
+      "care:abbreviation": "Rx"
+    },
+    {
+      "@id": "care:Nurse",
+      "@type": "owl:Class",
+      "rdfs:label": "Nurse",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Practitioner"
+        },
+        {
+          "@id": "_:n3-977"
+        }
+      ],
+      "skos:definition": "A practitioner who provides nursing care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Nurse"
+        },
+        {
+          "@language": "fr",
+          "@value": "Infirmier"
+        },
+        {
+          "@language": "de",
+          "@value": "Pflegekraft"
+        },
+        {
+          "@language": "es",
+          "@value": "Enfermero"
+        }
+      ]
+    },
+    {
+      "@id": "care:Observation",
+      "@type": "owl:Class",
+      "rdfs:label": "Observation",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1028"
+        },
+        {
+          "@id": "_:n3-1029"
+        },
+        {
+          "@id": "_:n3-1030"
+        },
+        {
+          "@id": "_:n3-1031"
+        },
+        {
+          "@id": "_:n3-1032"
+        },
+        {
+          "@id": "_:n3-1033"
+        },
+        {
+          "@id": "_:n3-1034"
+        }
+      ],
+      "skos:definition": "A measurement or assertion made about a patient.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Observation"
+        },
+        {
+          "@language": "fr",
+          "@value": "Observation"
+        },
+        {
+          "@language": "de",
+          "@value": "Beobachtung"
+        },
+        {
+          "@language": "es",
+          "@value": "Observación"
+        }
+      ]
+    },
+    {
+      "@id": "care:Organization",
+      "@type": "owl:Class",
+      "rdfs:label": "Organization",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-978"
+        },
+        {
+          "@id": "_:n3-979"
+        },
+        {
+          "@id": "_:n3-980"
+        }
+      ],
+      "owl:disjointWith": {
+        "@id": "care:Location"
+      },
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:organizationId"
+          }
+        ]
+      },
+      "skos:definition": "A formally recognised group that provides or pays for care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Organization"
+        },
+        {
+          "@language": "fr",
+          "@value": "Organisation"
+        },
+        {
+          "@language": "de",
+          "@value": "Organisation"
+        },
+        {
+          "@language": "es",
+          "@value": "Organización"
+        }
+      ]
+    },
+    {
+      "@id": "care:OutpatientEncounter",
+      "@type": "owl:Class",
+      "rdfs:label": "OutpatientEncounter",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Encounter"
+        },
+        {
+          "@id": "_:n3-1007"
+        }
+      ],
+      "skos:definition": "An encounter without admission, such as a clinic appointment."
+    },
+    {
+      "@id": "care:Patient",
+      "@type": "owl:Class",
+      "rdfs:label": "Patient",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Person"
+        },
+        {
+          "@id": "_:n3-962"
+        },
+        {
+          "@id": "_:n3-963"
+        },
+        {
+          "@id": "_:n3-964"
+        },
+        {
+          "@id": "_:n3-965"
+        },
+        {
+          "@id": "_:n3-966"
+        },
+        {
+          "@id": "_:n3-967"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:medicalRecordNumber"
+          }
+        ]
+      },
+      "skos:definition": "A person who receives, or is registered to receive, care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Patient"
+        },
+        {
+          "@language": "fr",
+          "@value": "Patient"
+        },
+        {
+          "@language": "de",
+          "@value": "Patient"
+        },
+        {
+          "@language": "es",
+          "@value": "Paciente"
+        }
+      ],
+      "skos:scopeNote": {
+        "@language": "en",
+        "@value": "A practitioner who is treated is also a patient; the two roles are not disjoint."
+      },
+      "care:dataSteward": "Patient Administration"
+    },
+    {
+      "@id": "care:Person",
+      "@type": "owl:Class",
+      "rdfs:label": "Person",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-956"
+        },
+        {
+          "@id": "_:n3-957"
+        },
+        {
+          "@id": "_:n3-958"
+        },
+        {
+          "@id": "_:n3-959"
+        },
+        {
+          "@id": "_:n3-960"
+        }
+      ],
+      "owl:disjointWith": [
+        {
+          "@id": "care:Organization"
+        },
+        {
+          "@id": "care:Location"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:personId"
+          }
+        ]
+      },
+      "skos:definition": "A human being, whatever role they play in care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Person"
+        },
+        {
+          "@language": "fr",
+          "@value": "Personne"
+        },
+        {
+          "@language": "de",
+          "@value": "Person"
+        },
+        {
+          "@language": "es",
+          "@value": "Persona"
+        }
+      ],
+      "care:dataSteward": "Master Data team"
+    },
+    {
+      "@id": "care:Pharmacist",
+      "@type": "owl:Class",
+      "rdfs:label": "Pharmacist",
+      "rdfs:subClassOf": {
+        "@id": "care:Practitioner"
+      },
+      "skos:definition": "A practitioner who prepares and dispenses medication.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Pharmacist"
+        },
+        {
+          "@language": "fr",
+          "@value": "Pharmacien"
+        },
+        {
+          "@language": "de",
+          "@value": "Apotheker"
+        },
+        {
+          "@language": "es",
+          "@value": "Farmacéutico"
+        }
+      ]
+    },
+    {
+      "@id": "care:Physician",
+      "@type": "owl:Class",
+      "rdfs:label": "Physician",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Practitioner"
+        },
+        {
+          "@id": "_:n3-973"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Doctor"
+      },
+      "skos:definition": "A practitioner licensed to practise medicine.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Physician"
+        },
+        {
+          "@language": "fr",
+          "@value": "Médecin"
+        },
+        {
+          "@language": "de",
+          "@value": "Arzt"
+        },
+        {
+          "@language": "es",
+          "@value": "Médico"
+        }
+      ]
+    },
+    {
+      "@id": "care:PolypharmacyPatient",
+      "@type": "owl:Class",
+      "rdfs:label": "PolypharmacyPatient",
+      "rdfs:subClassOf": {
+        "@id": "care:Patient"
+      },
+      "owl:equivalentClass": {
+        "@id": "_:n3-1024"
+      },
+      "skos:definition": "A patient with five or more prescriptions, whose medication should be reviewed."
+    },
+    {
+      "@id": "care:Practitioner",
+      "@type": "owl:Class",
+      "rdfs:label": "Practitioner",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Person"
+        },
+        {
+          "@id": "_:n3-969"
+        },
+        {
+          "@id": "_:n3-970"
+        },
+        {
+          "@id": "_:n3-971"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "care:licenseNumber"
+          }
+        ]
+      },
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Clinician"
+      },
+      "skos:definition": "A person who is qualified to provide care.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Practitioner"
+        },
+        {
+          "@language": "fr",
+          "@value": "Praticien"
+        },
+        {
+          "@language": "de",
+          "@value": "Behandler"
+        },
+        {
+          "@language": "es",
+          "@value": "Profesional sanitario"
+        }
+      ]
+    },
+    {
+      "@id": "care:Procedure",
+      "@type": "owl:Class",
+      "rdfs:label": "Procedure",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1038"
+        },
+        {
+          "@id": "_:n3-1039"
+        },
+        {
+          "@id": "_:n3-1040"
+        },
+        {
+          "@id": "_:n3-1041"
+        }
+      ],
+      "skos:definition": "An action performed on or for a patient.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Procedure"
+        },
+        {
+          "@language": "fr",
+          "@value": "Acte"
+        },
+        {
+          "@language": "de",
+          "@value": "Prozedur"
+        },
+        {
+          "@language": "es",
+          "@value": "Procedimiento"
+        }
+      ]
+    },
+    {
+      "@id": "care:Room",
+      "@type": "owl:Class",
+      "rdfs:label": "Room",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Location"
+        },
+        {
+          "@id": "_:n3-995"
+        }
+      ],
+      "skos:definition": "A single room within a ward or building."
+    },
+    {
+      "@id": "care:SevereCondition",
+      "@type": "owl:Class",
+      "rdfs:label": "SevereCondition",
+      "rdfs:subClassOf": {
+        "@id": "care:Condition"
+      },
+      "owl:equivalentClass": {
+        "@id": "_:n3-1016"
+      },
+      "skos:definition": "A condition recorded as severe."
+    },
+    {
+      "@id": "care:Specialty",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "Specialty",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1089"
+      },
+      "skos:definition": "Medical specialty."
+    },
+    {
+      "@id": "care:StMarysHospital",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Hospital"
+      ],
+      "rdfs:label": "StMarysHospital",
+      "skos:definition": "A general hospital.",
+      "care:bedCount": {
+        "@type": "xsd:integer",
+        "@value": "420"
+      },
+      "care:name": "St Mary's Hospital",
+      "care:organizationId": "ORG-0001",
+      "care:website": {
+        "@type": "xsd:anyURI",
+        "@value": "https://example.org/st-marys"
+      }
+    },
+    {
+      "@id": "care:Surgeon",
+      "@type": "owl:Class",
+      "rdfs:label": "Surgeon",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Physician"
+        },
+        {
+          "@id": "_:n3-974"
+        },
+        {
+          "@id": "_:n3-975"
+        }
+      ],
+      "skos:definition": "A physician who performs operations.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Surgeon"
+        },
+        {
+          "@language": "fr",
+          "@value": "Chirurgien"
+        },
+        {
+          "@language": "de",
+          "@value": "Chirurg"
+        },
+        {
+          "@language": "es",
+          "@value": "Cirujano"
+        }
+      ]
+    },
+    {
+      "@id": "care:VitalSign",
+      "@type": "owl:Class",
+      "rdfs:label": "VitalSign",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Observation"
+        },
+        {
+          "@id": "_:n3-1035"
+        }
+      ],
+      "owl:disjointWith": {
+        "@id": "care:LabResult"
+      },
+      "skos:definition": "A routine measurement of a basic body function.",
+      "skos:example": {
+        "@language": "en",
+        "@value": "Heart rate, blood pressure, temperature"
+      }
+    },
+    {
+      "@id": "care:Ward",
+      "@type": "owl:Class",
+      "rdfs:label": "Ward",
+      "rdfs:subClassOf": [
+        {
+          "@id": "care:Location"
+        },
+        {
+          "@id": "_:n3-993"
+        },
+        {
+          "@id": "_:n3-994"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Unit"
+      },
+      "skos:definition": "An area of a building with beds for inpatients."
+    },
+    {
+      "@id": "care:Warfarin",
+      "@type": [
+        "owl:NamedIndividual",
+        "care:Medication"
+      ],
+      "rdfs:label": "Warfarin",
+      "care:form": "tablet",
+      "care:interactsWith": {
+        "@id": "care:Aspirin"
+      },
+      "care:name": "Warfarin",
+      "care:rxNormCode": "11289"
+    },
+    {
+      "@id": "care:abbreviation",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Short form of the name, e.g. SKU",
+      "rdfs:label": "Abbreviation"
+    },
+    {
+      "@id": "care:address",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Building"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:admissionReason",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:InpatientEncounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:allergyOf",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:appointmentType",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:OutpatientEncounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:attendedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:Practitioner"
+      },
+      "owl:inverseOf": {
+        "@id": "care:attends"
+      }
+    },
+    {
+      "@id": "care:attends",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:authoredOn",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:bedCount",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "_:n3-1137"
+      },
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "care:birthDate",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      },
+      "care:piiClassification": "personal"
+    },
+    {
+      "@id": "care:bloodType",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:BloodType"
+      }
+    },
+    {
+      "@id": "care:bodySite",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:VitalSign"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:causedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:AllergyIntolerance"
+      },
+      "rdfs:range": {
+        "@id": "care:Medication"
+      }
+    },
+    {
+      "@id": "care:clinicalStatus",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Condition"
+      },
+      "rdfs:range": {
+        "@id": "care:ClinicalStatus"
+      }
+    },
+    {
+      "@id": "care:code",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "_:n3-1140"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "care:codeSystem": [
+        {
+          "@id": "http://snomed.info/sct"
+        },
+        {
+          "@id": "http://loinc.org"
+        }
+      ]
+    },
+    {
+      "@id": "care:codeSystem",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Terminology the codes in this property come from",
+      "rdfs:label": "Code system"
+    },
+    {
+      "@id": "care:conditionOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Condition"
+      },
+      "rdfs:range": {
+        "@id": "care:Patient"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasCondition"
+      }
+    },
+    {
+      "@id": "care:coveredBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:Coverage"
+      },
+      "owl:inverseOf": {
+        "@id": "care:covers"
+      }
+    },
+    {
+      "@id": "care:covers",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:criticality",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:AllergyIntolerance"
+      },
+      "rdfs:range": {
+        "@id": "care:AllergyCriticality"
+      }
+    },
+    {
+      "@id": "care:dataSteward",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Team or person accountable for this data",
+      "rdfs:label": "Data steward"
+    },
+    {
+      "@id": "care:deceased",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "xsd:boolean"
+      }
+    },
+    {
+      "@id": "care:departmentOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Department"
+      },
+      "rdfs:range": {
+        "@id": "care:Hospital"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasDepartment"
+      }
+    },
+    {
+      "@id": "care:diagnosedDuring",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Condition"
+      },
+      "rdfs:range": {
+        "@id": "care:Encounter"
+      }
+    },
+    {
+      "@id": "care:dischargedOn",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:InpatientEncounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:dosageInstruction",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:example": {
+        "@language": "en",
+        "@value": "500 mg twice daily for 7 days"
+      }
+    },
+    {
+      "@id": "care:effective",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Observation"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:emergencyContact",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:Person"
+      }
+    },
+    {
+      "@id": "care:encounterFor",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:Patient"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasEncounter"
+      },
+      "skos:definition": "The patient the encounter is about."
+    },
+    {
+      "@id": "care:encounterId",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:end",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:familyName",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "rdfs:subPropertyOf": {
+        "@id": "care:name"
+      },
+      "skos:example": "Okafor",
+      "care:piiClassification": "personal"
+    },
+    {
+      "@id": "care:form",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Medication"
+      },
+      "rdfs:range": {
+        "@id": "care:DoseForm"
+      }
+    },
+    {
+      "@id": "care:gender",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "care:AdministrativeGender"
+      }
+    },
+    {
+      "@id": "care:givenName",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "rdfs:subPropertyOf": {
+        "@id": "care:name"
+      },
+      "skos:example": "Maria",
+      "care:piiClassification": "personal"
+    },
+    {
+      "@id": "care:hasAllergy",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:InverseFunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:AllergyIntolerance"
+      },
+      "owl:inverseOf": {
+        "@id": "care:allergyOf"
+      },
+      "skos:definition": "Each recorded allergy belongs to exactly one patient."
+    },
+    {
+      "@id": "care:hasCareProvider",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "care:Practitioner"
+      },
+      "skos:definition": "A practitioner involved in the patient’s care."
+    },
+    {
+      "@id": "care:hasCondition",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasDepartment",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasEncounter",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasObservation",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasPart",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasPrescription",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:hasPrimaryPhysician",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:Physician"
+      },
+      "rdfs:subPropertyOf": {
+        "@id": "care:hasCareProvider"
+      }
+    },
+    {
+      "@id": "care:hasSubEncounter",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:interactsWith",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:SymmetricProperty",
+        "owl:IrreflexiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Medication"
+      },
+      "rdfs:range": {
+        "@id": "care:Medication"
+      },
+      "skos:definition": "Two medications that should not be taken together without review.",
+      "skos:example": {
+        "@language": "en",
+        "@value": "warfarin interactsWith aspirin"
+      }
+    },
+    {
+      "@id": "care:isolation",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Room"
+      },
+      "rdfs:range": {
+        "@id": "xsd:boolean"
+      }
+    },
+    {
+      "@id": "care:issuedBy",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Coverage"
+      },
+      "rdfs:range": {
+        "@id": "care:InsuranceProvider"
+      }
+    },
+    {
+      "@id": "care:legacyAlias",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Name used in an older system or model",
+      "rdfs:label": "Legacy alias"
+    },
+    {
+      "@id": "care:licenseNumber",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Practitioner"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:example": "GMC-7034512"
+    },
+    {
+      "@id": "care:locatedIn",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Department"
+      },
+      "rdfs:range": {
+        "@id": "care:Location"
+      }
+    },
+    {
+      "@id": "care:locationCode",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Location"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:medicalRecordNumber",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "care:abbreviation": "MRN",
+      "care:piiClassification": "sensitive"
+    },
+    {
+      "@id": "care:name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "_:n3-1131"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:definition": "Any name the person is known by; givenName and familyName are kinds of name."
+    },
+    {
+      "@id": "care:nursingGrade",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Nurse"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:observationOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Observation"
+      },
+      "rdfs:range": {
+        "@id": "care:Patient"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasObservation"
+      }
+    },
+    {
+      "@id": "care:onsetDate",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Condition"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "care:operatedBy",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:operates",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Organization"
+      },
+      "rdfs:range": {
+        "@id": "care:Location"
+      },
+      "owl:inverseOf": {
+        "@id": "care:operatedBy"
+      }
+    },
+    {
+      "@id": "care:operatingPrivileges",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Surgeon"
+      },
+      "rdfs:range": {
+        "@id": "xsd:boolean"
+      }
+    },
+    {
+      "@id": "care:organizationId",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Organization"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:partOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:TransitiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Location"
+      },
+      "rdfs:range": {
+        "@id": "care:Location"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasPart"
+      },
+      "skos:definition": "A room is part of a ward, which is part of a building; parts of parts are parts."
+    },
+    {
+      "@id": "care:partOfEncounter",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:TransitiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:Encounter"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasSubEncounter"
+      },
+      "skos:definition": "A smaller encounter within a larger one, e.g. a ward stay within an admission."
+    },
+    {
+      "@id": "care:payerId",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:InsuranceProvider"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:performedAt",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Procedure"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:performedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "_:n3-1123"
+      },
+      "rdfs:range": {
+        "@id": "care:Practitioner"
+      }
+    },
+    {
+      "@id": "care:performedOn",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Procedure"
+      },
+      "rdfs:range": {
+        "@id": "care:Patient"
+      }
+    },
+    {
+      "@id": "care:personId",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:definition": "Identifies the person across all roles."
+    },
+    {
+      "@id": "care:piiClassification",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "none, personal or sensitive",
+      "rdfs:label": "PII classification"
+    },
+    {
+      "@id": "care:policyNumber",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Coverage"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:prescribedFor",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "care:Patient"
+      },
+      "owl:inverseOf": {
+        "@id": "care:hasPrescription"
+      }
+    },
+    {
+      "@id": "care:prescribes",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "care:Medication"
+      }
+    },
+    {
+      "@id": "care:providedBy",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:Organization"
+      },
+      "owl:inverseOf": {
+        "@id": "care:provides"
+      }
+    },
+    {
+      "@id": "care:provides",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:qualifiedOn",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Practitioner"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "care:quantity",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "care:receivedCareFrom",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "care:Organization"
+      },
+      "owl:propertyChainAxiom": {
+        "@list": [
+          {
+            "@id": "care:hasEncounter"
+          },
+          {
+            "@id": "care:providedBy"
+          }
+        ]
+      },
+      "skos:definition": "An organization that provided one of the patient’s encounters."
+    },
+    {
+      "@id": "care:recordedDuring",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Observation"
+      },
+      "rdfs:range": {
+        "@id": "care:Encounter"
+      }
+    },
+    {
+      "@id": "care:recordedOn",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:AllergyIntolerance"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "care:referenceRange",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:LabResult"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:requestedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:MedicationRequest"
+      },
+      "rdfs:range": {
+        "@id": "care:Physician"
+      }
+    },
+    {
+      "@id": "care:rxNormCode",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Medication"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "care:codeSystem": {
+        "@id": "http://www.nlm.nih.gov/research/umls/rxnorm"
+      }
+    },
+    {
+      "@id": "care:severity",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Condition"
+      },
+      "rdfs:range": {
+        "@id": "care:ConditionSeverity"
+      }
+    },
+    {
+      "@id": "care:socialSecurityNumber",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Patient"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "owl:deprecated": {
+        "@type": "xsd:boolean",
+        "@value": "true"
+      },
+      "skos:changeNote": {
+        "@language": "en",
+        "@value": "Retired in 1.0: national identifiers are no longer stored on the patient."
+      },
+      "care:piiClassification": "sensitive"
+    },
+    {
+      "@id": "care:specialty",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Physician"
+      },
+      "rdfs:range": {
+        "@id": "care:Specialty"
+      }
+    },
+    {
+      "@id": "care:specimen",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:LabResult"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:staffedBy",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:start",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "care:status",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:EncounterStatus"
+      }
+    },
+    {
+      "@id": "care:substance",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:AllergyIntolerance"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "care:supervisedBy",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "care:supervises",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:AsymmetricProperty",
+        "owl:IrreflexiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "care:Practitioner"
+      },
+      "rdfs:range": {
+        "@id": "care:Practitioner"
+      },
+      "owl:inverseOf": {
+        "@id": "care:supervisedBy"
+      },
+      "skos:definition": "Clinical supervision: if A supervises B, B does not supervise A."
+    },
+    {
+      "@id": "care:takesPlaceAt",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Encounter"
+      },
+      "rdfs:range": {
+        "@id": "care:Location"
+      }
+    },
+    {
+      "@id": "care:treats",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "_:n3-1126"
+      },
+      "rdfs:range": {
+        "@id": "care:Condition"
+      }
+    },
+    {
+      "@id": "care:triageLevel",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:EmergencyEncounter"
+      },
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "skos:scopeNote": {
+        "@language": "en",
+        "@value": "1 (immediate) to 5 (non-urgent)."
+      }
+    },
+    {
+      "@id": "care:unit",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Observation"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:example": "mmol/L"
+    },
+    {
+      "@id": "care:validFrom",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Coverage"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "care:validTo",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Coverage"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "care:value",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Observation"
+      },
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "care:website",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "care:Organization"
+      },
+      "rdfs:range": {
+        "@id": "xsd:anyURI"
+      }
+    },
+    {
+      "@id": "care:worksIn",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "care:Practitioner"
+      },
+      "rdfs:range": {
+        "@id": "care:Department"
+      },
+      "owl:inverseOf": {
+        "@id": "care:staffedBy"
+      }
+    }
+  ]
+}

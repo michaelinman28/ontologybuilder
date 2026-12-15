@@ -1,0 +1,640 @@
+{
+  "@context": {
+    "ex": "https://example.org/features#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "_:n3-1384",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:integer"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1386"
+          },
+          {
+            "@id": "_:n3-1388"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1386",
+      "xsd:minInclusive": {
+        "@type": "xsd:integer",
+        "@value": "0"
+      }
+    },
+    {
+      "@id": "_:n3-1388",
+      "xsd:maxExclusive": {
+        "@type": "xsd:integer",
+        "@value": "100"
+      }
+    },
+    {
+      "@id": "_:n3-1389",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:string"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1391"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1391",
+      "xsd:pattern": "[A-Z]{3}"
+    },
+    {
+      "@id": "_:n3-1392",
+      "@type": "rdfs:Datatype",
+      "owl:datatypeComplementOf": {
+        "@id": "ex:Score"
+      }
+    },
+    {
+      "@id": "_:n3-1395",
+      "@type": "owl:Restriction",
+      "owl:hasSelf": {
+        "@type": "xsd:boolean",
+        "@value": "true"
+      },
+      "owl:onProperty": {
+        "@id": "ex:knows"
+      }
+    },
+    {
+      "@id": "_:n3-1396",
+      "@type": "owl:Restriction",
+      "owl:maxQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "2"
+      },
+      "owl:onClass": {
+        "@id": "ex:Person"
+      },
+      "owl:onProperty": {
+        "@id": "_:n3-1397"
+      }
+    },
+    {
+      "@id": "_:n3-1397",
+      "owl:inverseOf": {
+        "@id": "ex:parentOf"
+      }
+    },
+    {
+      "@id": "_:n3-1398",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:score"
+      },
+      "owl:someValuesFrom": {
+        "@id": "_:n3-1399"
+      }
+    },
+    {
+      "@id": "_:n3-1399",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          {
+            "@type": "xsd:integer",
+            "@value": "1"
+          },
+          {
+            "@type": "xsd:integer",
+            "@value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1402",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onDataRange": {
+        "@id": "ex:Score"
+      },
+      "owl:onProperty": {
+        "@id": "ex:score"
+      }
+    },
+    {
+      "@id": "_:n3-1405",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Person"
+          },
+          {
+            "@id": "_:n3-1408"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1408",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:parentOf"
+      },
+      "owl:someValuesFrom": {
+        "@id": "_:n3-1409"
+      }
+    },
+    {
+      "@id": "_:n3-1409",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "ex:Person"
+          },
+          {
+            "@id": "_:n3-1412"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1412",
+      "@type": "owl:Class",
+      "owl:complementOf": {
+        "@id": "ex:Robot"
+      }
+    },
+    {
+      "@id": "_:n3-1413",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-1414"
+      },
+      "owl:onProperty": {
+        "@id": "ex:likes"
+      }
+    },
+    {
+      "@id": "_:n3-1414",
+      "@type": "owl:Class",
+      "owl:oneOf": {
+        "@list": [
+          {
+            "@id": "ex:ann"
+          },
+          {
+            "@id": "ex:bob"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1417",
+      "@type": "owl:Restriction",
+      "owl:hasValue": {
+        "@id": "ex:ann"
+      },
+      "owl:onProperty": {
+        "@id": "ex:likes"
+      }
+    },
+    {
+      "@id": "_:n3-1418",
+      "@type": "owl:Restriction",
+      "owl:hasValue": "R2",
+      "owl:onProperty": {
+        "@id": "ex:name"
+      }
+    },
+    {
+      "@id": "_:n3-1419",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:likes"
+      },
+      "owl:someValuesFrom": {
+        "@id": "ex:Robot"
+      }
+    },
+    {
+      "@id": "_:n3-1420",
+      "@type": "owl:Axiom",
+      "rdfs:comment": "Why fans are fans",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "ex:Fan"
+      },
+      "owl:annotatedTarget": {
+        "@id": "_:n3-1421"
+      },
+      "skos:definition": "an annotated axiom"
+    },
+    {
+      "@id": "_:n3-1421",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:likes"
+      },
+      "owl:someValuesFrom": {
+        "@id": "ex:Robot"
+      }
+    },
+    {
+      "@id": "_:n3-1422",
+      "@type": "owl:Axiom",
+      "rdfs:comment": "plain",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "ex:Fan"
+      },
+      "owl:annotatedTarget": {
+        "@id": "ex:Person"
+      }
+    },
+    {
+      "@id": "_:n3-1423",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:likes"
+      },
+      "owl:someValuesFrom": {
+        "@id": "ex:Robot"
+      }
+    },
+    {
+      "@id": "_:n3-1424",
+      "@type": "owl:NegativePropertyAssertion",
+      "owl:assertionProperty": {
+        "@id": "ex:likes"
+      },
+      "owl:sourceIndividual": {
+        "@id": "ex:bob"
+      },
+      "owl:targetIndividual": {
+        "@id": "ex:r2"
+      }
+    },
+    {
+      "@id": "_:n3-1425",
+      "@type": "owl:NegativePropertyAssertion",
+      "owl:assertionProperty": {
+        "@id": "ex:name"
+      },
+      "owl:sourceIndividual": {
+        "@id": "ex:bob"
+      },
+      "owl:targetValue": "Robert"
+    },
+    {
+      "@id": "_:n3-1426",
+      "@type": "owl:AllDifferent",
+      "owl:distinctMembers": {
+        "@list": [
+          {
+            "@id": "ex:ann"
+          },
+          {
+            "@id": "ex:bob"
+          },
+          {
+            "@id": "ex:r2"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1430",
+      "@type": "owl:AllDisjointProperties",
+      "owl:members": {
+        "@list": [
+          {
+            "@id": "ex:likes"
+          },
+          {
+            "@id": "ex:hates"
+          },
+          {
+            "@id": "ex:knows"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1434",
+      "@type": "owl:AllDisjointClasses",
+      "owl:members": {
+        "@list": [
+          {
+            "@id": "ex:Person"
+          },
+          {
+            "@id": "ex:Robot"
+          },
+          {
+            "@id": "_:n3-1438"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1438",
+      "@type": "owl:Class",
+      "owl:oneOf": {
+        "@list": [
+          {
+            "@id": "ex:r2"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "skos:definition",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "https://example.org/features",
+      "@type": "owl:Ontology",
+      "rdfs:comment": {
+        "@language": "en",
+        "@value": "Every construct the export formats must carry \"intact\"\nover two lines"
+      },
+      "owl:imports": {
+        "@id": "https://example.org/other"
+      },
+      "owl:versionIRI": {
+        "@id": "https://example.org/features/1.0"
+      }
+    },
+    {
+      "@id": "ex:Code",
+      "@type": "rdfs:Datatype",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1389"
+      }
+    },
+    {
+      "@id": "ex:Fan",
+      "@type": "owl:Class",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1419"
+        },
+        {
+          "@id": "ex:Person"
+        }
+      ]
+    },
+    {
+      "@id": "ex:NotScore",
+      "@type": "rdfs:Datatype",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1392"
+      }
+    },
+    {
+      "@id": "ex:Parent",
+      "@type": "owl:Class",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1405"
+      }
+    },
+    {
+      "@id": "ex:Person",
+      "@type": "owl:Class",
+      "rdfs:label": [
+        {
+          "@language": "en",
+          "@value": "Person"
+        },
+        {
+          "@language": "fr",
+          "@value": "Personne"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://example.org/person"
+      },
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1395"
+        },
+        {
+          "@id": "_:n3-1396"
+        },
+        {
+          "@id": "_:n3-1398"
+        },
+        {
+          "@id": "_:n3-1402"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "ex:code"
+          },
+          {
+            "@id": "ex:knows"
+          }
+        ]
+      },
+      "ex:note": "a note"
+    },
+    {
+      "@id": "ex:Robot",
+      "@type": "owl:Class",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1413"
+        },
+        {
+          "@id": "_:n3-1417"
+        },
+        {
+          "@id": "_:n3-1418"
+        }
+      ],
+      "owl:disjointWith": {
+        "@id": "ex:Person"
+      }
+    },
+    {
+      "@id": "ex:Score",
+      "@type": "rdfs:Datatype",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1384"
+      }
+    },
+    {
+      "@id": "ex:ancestorOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:TransitiveProperty"
+      ],
+      "owl:propertyChainAxiom": {
+        "@list": [
+          {
+            "@id": "ex:parentOf"
+          },
+          {
+            "@id": "ex:ancestorOf"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "ex:ann",
+      "@type": [
+        "owl:NamedIndividual",
+        "ex:Person"
+      ],
+      "owl:sameAs": {
+        "@id": "ex:annie"
+      },
+      "ex:knows": {
+        "@id": "ex:bob"
+      },
+      "ex:name": "Ann \"the first\"",
+      "ex:score": {
+        "@type": "xsd:integer",
+        "@value": "42"
+      }
+    },
+    {
+      "@id": "ex:annie",
+      "@type": "owl:NamedIndividual"
+    },
+    {
+      "@id": "ex:bob",
+      "@type": [
+        "owl:NamedIndividual",
+        "_:n3-1423"
+      ],
+      "owl:differentFrom": {
+        "@id": "ex:ann"
+      }
+    },
+    {
+      "@id": "ex:childOf",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "ex:code",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:range": {
+        "@id": "ex:Code"
+      }
+    },
+    {
+      "@id": "ex:fondOf",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "ex:hates",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "ex:knows",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:SymmetricProperty",
+        "owl:ReflexiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "ex:Person"
+      },
+      "rdfs:range": {
+        "@id": "ex:Person"
+      }
+    },
+    {
+      "@id": "ex:likes",
+      "@type": "owl:ObjectProperty",
+      "owl:equivalentProperty": {
+        "@id": "ex:fondOf"
+      },
+      "owl:propertyDisjointWith": {
+        "@id": "ex:hates"
+      }
+    },
+    {
+      "@id": "ex:name",
+      "@type": "owl:DatatypeProperty"
+    },
+    {
+      "@id": "ex:nickname",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:subPropertyOf": {
+        "@id": "ex:name"
+      },
+      "owl:propertyDisjointWith": {
+        "@id": "ex:code"
+      }
+    },
+    {
+      "@id": "ex:note",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "rdfs:subPropertyOf": {
+        "@id": "rdfs:comment"
+      }
+    },
+    {
+      "@id": "ex:parentOf",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:AsymmetricProperty",
+        "owl:IrreflexiveProperty"
+      ],
+      "owl:inverseOf": {
+        "@id": "ex:childOf"
+      }
+    },
+    {
+      "@id": "ex:points",
+      "@type": "owl:DatatypeProperty"
+    },
+    {
+      "@id": "ex:r2",
+      "@type": [
+        "owl:NamedIndividual",
+        "ex:Robot"
+      ]
+    },
+    {
+      "@id": "ex:score",
+      "@type": [
+        "owl:DatatypeProperty",
+        "owl:FunctionalProperty"
+      ],
+      "rdfs:range": {
+        "@id": "ex:Score"
+      },
+      "owl:equivalentProperty": {
+        "@id": "ex:points"
+      }
+    }
+  ]
+}

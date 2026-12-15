@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:ord="https://example.org/order#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:dcterms="http://purl.org/dc/terms/">
+
+    <owl:Ontology rdf:about="https://example.org/order">
+        <rdfs:label>Order Domain</rdfs:label>
+        <owl:versionInfo>0.1.0</owl:versionInfo>
+        <dcterms:creator>Data Architecture</dcterms:creator>
+        <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    </owl:Ontology>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/creator"/>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/license"/>
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/order#abbreviation">
+        <rdfs:label>Abbreviation</rdfs:label>
+        <rdfs:comment>Short form of the name, e.g. SKU</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/order#dataSteward">
+        <rdfs:label>Data steward</rdfs:label>
+        <rdfs:comment>Team or person accountable for this data</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/order#legacyAlias">
+        <rdfs:label>Legacy alias</rdfs:label>
+        <rdfs:comment>Name used in an older system or model</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="https://example.org/order#piiClassification">
+        <rdfs:label>PII classification</rdfs:label>
+        <rdfs:comment>none, personal or sensitive</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#definition"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#example"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel"/>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#scopeNote"/>
+
+    <owl:Class rdf:about="https://example.org/order#Party">
+        <rdfs:label>Party</rdfs:label>
+        <skos:definition>Any person or organization that buys or supplies products.</skos:definition>
+        <skos:altLabel xml:lang="en">Counterparty</skos:altLabel>
+        <ord:dataSteward>Customer Data team</ord:dataSteward>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#partyId"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/order#partyId"/>
+        </owl:hasKey>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/order#Customer"/>
+                    <rdf:Description rdf:about="https://example.org/order#Supplier"/>
+                </owl:unionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <owl:disjointWith rdf:resource="https://example.org/order#Order"/>
+        <owl:disjointWith rdf:resource="https://example.org/order#Product"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/order#Customer">
+        <rdfs:label>Customer</rdfs:label>
+        <skos:definition>A party that buys products.</skos:definition>
+        <skos:prefLabel xml:lang="en">Customer</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Client</skos:prefLabel>
+        <skos:altLabel xml:lang="en">Buyer</skos:altLabel>
+        <ord:dataSteward>Customer Data team</ord:dataSteward>
+        <rdfs:subClassOf rdf:resource="https://example.org/order#Party"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#tier"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#since"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/order#Order">
+        <rdfs:label>Order</rdfs:label>
+        <skos:definition>A request from a customer to buy products.</skos:definition>
+        <skos:prefLabel xml:lang="en">Order</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Commande</skos:prefLabel>
+        <skos:scopeNote xml:lang="en">Excludes quotes and returns.</skos:scopeNote>
+        <ord:legacyAlias>SALES_ORDER_HDR</ord:legacyAlias>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#orderNumber"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#total"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#status"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#placedAt"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#contains"/>
+                <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="https://example.org/order#Product"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/order#orderNumber"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/order#Product">
+        <rdfs:label>Product</rdfs:label>
+        <skos:definition>Something that is offered for sale.</skos:definition>
+        <skos:prefLabel xml:lang="en">Product</skos:prefLabel>
+        <skos:prefLabel xml:lang="fr">Produit</skos:prefLabel>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#sku"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#price"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="https://example.org/order#sku"/>
+        </owl:hasKey>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/order#Supplier">
+        <rdfs:label>Supplier</rdfs:label>
+        <skos:definition>A party that supplies products. A party can be both a supplier and a customer.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/order#Party"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/order#leadTimeDays"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <rdfs:Datatype rdf:about="https://example.org/order#CustomerTier">
+        <rdfs:label>CustomerTier</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>bronze</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>silver</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>gold</rdf:first>
+                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+        <skos:definition>Loyalty tier</skos:definition>
+    </rdfs:Datatype>
+
+    <rdfs:Datatype rdf:about="https://example.org/order#OrderStatus">
+        <rdfs:label>OrderStatus</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>pending</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>paid</rdf:first>
+                                <rdf:rest>
+                                    <rdf:Description>
+                                        <rdf:first>shipped</rdf:first>
+                                        <rdf:rest>
+                                            <rdf:Description>
+                                                <rdf:first>cancelled</rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </rdf:Description>
+                                        </rdf:rest>
+                                    </rdf:Description>
+                                </rdf:rest>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+    </rdfs:Datatype>
+
+    <owl:ObjectProperty rdf:about="https://example.org/order#places">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/order#Customer"/>
+        <rdfs:range rdf:resource="https://example.org/order#Order"/>
+        <owl:inverseOf rdf:resource="https://example.org/order#placedBy"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/order#placedBy"/>
+
+    <owl:ObjectProperty rdf:about="https://example.org/order#contains">
+        <rdfs:domain rdf:resource="https://example.org/order#Order"/>
+        <rdfs:range rdf:resource="https://example.org/order#Product"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/order#compatibleWith">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+        <rdfs:domain rdf:resource="https://example.org/order#Product"/>
+        <rdfs:range rdf:resource="https://example.org/order#Product"/>
+        <skos:definition>Products that work together, e.g. a printer and its cartridges.</skos:definition>
+    </owl:ObjectProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#partyId">
+        <rdfs:domain rdf:resource="https://example.org/order#Party"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:definition>Identifies the party</skos:definition>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#name">
+        <rdfs:domain rdf:resource="https://example.org/order#Party"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#email">
+        <rdfs:domain rdf:resource="https://example.org/order#Party"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <ord:piiClassification>personal</ord:piiClassification>
+        <skos:example>jane@example.com</skos:example>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#tier">
+        <rdfs:domain rdf:resource="https://example.org/order#Customer"/>
+        <rdfs:range rdf:resource="https://example.org/order#CustomerTier"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#since">
+        <rdfs:domain rdf:resource="https://example.org/order#Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#orderNumber">
+        <rdfs:domain rdf:resource="https://example.org/order#Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#total">
+        <rdfs:domain rdf:resource="https://example.org/order#Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#status">
+        <rdfs:domain rdf:resource="https://example.org/order#Order"/>
+        <rdfs:range rdf:resource="https://example.org/order#OrderStatus"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#placedAt">
+        <rdfs:domain rdf:resource="https://example.org/order#Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#sku">
+        <rdfs:domain rdf:resource="https://example.org/order#Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <skos:example>AB-1234</skos:example>
+        <skos:altLabel xml:lang="en">product code</skos:altLabel>
+        <ord:abbreviation>SKU</ord:abbreviation>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#price">
+        <rdfs:domain rdf:resource="https://example.org/order#Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/order#leadTimeDays">
+        <rdfs:domain rdf:resource="https://example.org/order#Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:Axiom>
+        <owl:annotatedSource rdf:resource="https://example.org/order#Customer"/>
+        <owl:annotatedProperty rdf:resource="http://www.w3.org/2000/01/rdf-schema#subClassOf"/>
+        <owl:annotatedTarget rdf:resource="https://example.org/order#Party"/>
+        <dcterms:source>CRM data model v2</dcterms:source>
+    </owl:Axiom>
+
+</rdf:RDF>

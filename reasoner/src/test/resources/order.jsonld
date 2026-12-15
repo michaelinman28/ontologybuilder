@@ -1,0 +1,615 @@
+{
+  "@context": {
+    "ord": "https://example.org/order#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "dcterms": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@id": "_:n3-112",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:partyId"
+      }
+    },
+    {
+      "@id": "_:n3-113",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:name"
+      }
+    },
+    {
+      "@id": "_:n3-115",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:tier"
+      }
+    },
+    {
+      "@id": "_:n3-116",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:since"
+      }
+    },
+    {
+      "@id": "_:n3-117",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:orderNumber"
+      }
+    },
+    {
+      "@id": "_:n3-118",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:total"
+      }
+    },
+    {
+      "@id": "_:n3-119",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:status"
+      }
+    },
+    {
+      "@id": "_:n3-120",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:placedAt"
+      }
+    },
+    {
+      "@id": "_:n3-121",
+      "@type": "owl:Restriction",
+      "owl:minQualifiedCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onClass": {
+        "@id": "ord:Product"
+      },
+      "owl:onProperty": {
+        "@id": "ord:contains"
+      }
+    },
+    {
+      "@id": "_:n3-123",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:sku"
+      }
+    },
+    {
+      "@id": "_:n3-124",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:price"
+      }
+    },
+    {
+      "@id": "_:n3-126",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ord:leadTimeDays"
+      }
+    },
+    {
+      "@id": "_:n3-127",
+      "@type": "owl:Class",
+      "owl:unionOf": {
+        "@list": [
+          {
+            "@id": "ord:Customer"
+          },
+          {
+            "@id": "ord:Supplier"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-130",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "bronze",
+          "silver",
+          "gold"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-134",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "pending",
+          "paid",
+          "shipped",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-139",
+      "@type": "owl:Axiom",
+      "dcterms:source": "CRM data model v2",
+      "owl:annotatedProperty": {
+        "@id": "rdfs:subClassOf"
+      },
+      "owl:annotatedSource": {
+        "@id": "ord:Customer"
+      },
+      "owl:annotatedTarget": {
+        "@id": "ord:Party"
+      }
+    },
+    {
+      "@id": "dcterms:creator",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "dcterms:license",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "dcterms:source",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:altLabel",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:definition",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:example",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:prefLabel",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "skos:scopeNote",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "https://example.org/order",
+      "@type": "owl:Ontology",
+      "dcterms:creator": "Data Architecture",
+      "dcterms:license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "rdfs:label": "Order Domain",
+      "owl:versionInfo": "0.1.0"
+    },
+    {
+      "@id": "ord:Customer",
+      "@type": "owl:Class",
+      "rdfs:label": "Customer",
+      "rdfs:subClassOf": [
+        {
+          "@id": "ord:Party"
+        },
+        {
+          "@id": "_:n3-115"
+        },
+        {
+          "@id": "_:n3-116"
+        }
+      ],
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Buyer"
+      },
+      "skos:definition": "A party that buys products.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Customer"
+        },
+        {
+          "@language": "fr",
+          "@value": "Client"
+        }
+      ],
+      "ord:dataSteward": "Customer Data team"
+    },
+    {
+      "@id": "ord:CustomerTier",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "CustomerTier",
+      "owl:equivalentClass": {
+        "@id": "_:n3-130"
+      },
+      "skos:definition": "Loyalty tier"
+    },
+    {
+      "@id": "ord:Order",
+      "@type": "owl:Class",
+      "rdfs:label": "Order",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-117"
+        },
+        {
+          "@id": "_:n3-118"
+        },
+        {
+          "@id": "_:n3-119"
+        },
+        {
+          "@id": "_:n3-120"
+        },
+        {
+          "@id": "_:n3-121"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "ord:orderNumber"
+          }
+        ]
+      },
+      "skos:definition": "A request from a customer to buy products.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Order"
+        },
+        {
+          "@language": "fr",
+          "@value": "Commande"
+        }
+      ],
+      "skos:scopeNote": {
+        "@language": "en",
+        "@value": "Excludes quotes and returns."
+      },
+      "ord:legacyAlias": "SALES_ORDER_HDR"
+    },
+    {
+      "@id": "ord:OrderStatus",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "OrderStatus",
+      "owl:equivalentClass": {
+        "@id": "_:n3-134"
+      }
+    },
+    {
+      "@id": "ord:Party",
+      "@type": "owl:Class",
+      "rdfs:label": "Party",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-112"
+        },
+        {
+          "@id": "_:n3-113"
+        }
+      ],
+      "owl:disjointWith": [
+        {
+          "@id": "ord:Order"
+        },
+        {
+          "@id": "ord:Product"
+        }
+      ],
+      "owl:equivalentClass": {
+        "@id": "_:n3-127"
+      },
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "ord:partyId"
+          }
+        ]
+      },
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "Counterparty"
+      },
+      "skos:definition": "Any person or organization that buys or supplies products.",
+      "ord:dataSteward": "Customer Data team"
+    },
+    {
+      "@id": "ord:Product",
+      "@type": "owl:Class",
+      "rdfs:label": "Product",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-123"
+        },
+        {
+          "@id": "_:n3-124"
+        }
+      ],
+      "owl:hasKey": {
+        "@list": [
+          {
+            "@id": "ord:sku"
+          }
+        ]
+      },
+      "skos:definition": "Something that is offered for sale.",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Product"
+        },
+        {
+          "@language": "fr",
+          "@value": "Produit"
+        }
+      ]
+    },
+    {
+      "@id": "ord:Supplier",
+      "@type": "owl:Class",
+      "rdfs:label": "Supplier",
+      "rdfs:subClassOf": [
+        {
+          "@id": "ord:Party"
+        },
+        {
+          "@id": "_:n3-126"
+        }
+      ],
+      "skos:definition": "A party that supplies products. A party can be both a supplier and a customer."
+    },
+    {
+      "@id": "ord:abbreviation",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Short form of the name, e.g. SKU",
+      "rdfs:label": "Abbreviation"
+    },
+    {
+      "@id": "ord:compatibleWith",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:SymmetricProperty",
+        "owl:IrreflexiveProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "ord:Product"
+      },
+      "rdfs:range": {
+        "@id": "ord:Product"
+      },
+      "skos:definition": "Products that work together, e.g. a printer and its cartridges."
+    },
+    {
+      "@id": "ord:contains",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ord:Order"
+      },
+      "rdfs:range": {
+        "@id": "ord:Product"
+      }
+    },
+    {
+      "@id": "ord:dataSteward",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Team or person accountable for this data",
+      "rdfs:label": "Data steward"
+    },
+    {
+      "@id": "ord:email",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Party"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:example": "jane@example.com",
+      "ord:piiClassification": "personal"
+    },
+    {
+      "@id": "ord:leadTimeDays",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Supplier"
+      },
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "ord:legacyAlias",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "Name used in an older system or model",
+      "rdfs:label": "Legacy alias"
+    },
+    {
+      "@id": "ord:name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Party"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "ord:orderNumber",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Order"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "ord:partyId",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Party"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:definition": "Identifies the party"
+    },
+    {
+      "@id": "ord:piiClassification",
+      "@type": "owl:AnnotationProperty",
+      "rdfs:comment": "none, personal or sensitive",
+      "rdfs:label": "PII classification"
+    },
+    {
+      "@id": "ord:placedAt",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Order"
+      },
+      "rdfs:range": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "ord:placedBy",
+      "@type": "owl:ObjectProperty"
+    },
+    {
+      "@id": "ord:places",
+      "@type": [
+        "owl:ObjectProperty",
+        "owl:InverseFunctionalProperty"
+      ],
+      "rdfs:domain": {
+        "@id": "ord:Customer"
+      },
+      "rdfs:range": {
+        "@id": "ord:Order"
+      },
+      "owl:inverseOf": {
+        "@id": "ord:placedBy"
+      }
+    },
+    {
+      "@id": "ord:price",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Product"
+      },
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "ord:since",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Customer"
+      },
+      "rdfs:range": {
+        "@id": "xsd:date"
+      }
+    },
+    {
+      "@id": "ord:sku",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Product"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "skos:altLabel": {
+        "@language": "en",
+        "@value": "product code"
+      },
+      "skos:example": "AB-1234",
+      "ord:abbreviation": "SKU"
+    },
+    {
+      "@id": "ord:status",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Order"
+      },
+      "rdfs:range": {
+        "@id": "ord:OrderStatus"
+      }
+    },
+    {
+      "@id": "ord:tier",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Customer"
+      },
+      "rdfs:range": {
+        "@id": "ord:CustomerTier"
+      }
+    },
+    {
+      "@id": "ord:total",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ord:Order"
+      },
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      }
+    }
+  ]
+}
