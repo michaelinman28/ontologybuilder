@@ -66,8 +66,10 @@ export function rangeLabel(range: Range, enumLabels: Record<string, string>): st
   return isEnumRange(range) ? (enumLabels[enumIdOf(range)] ?? '?enum') : range
 }
 
-export function ClassNode({ data, selected }: NodeProps<ClassNodeT>) {
+export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
   const enumLabels = useEnumLabels()
+  // the reasoner found that nothing can be a member of this class
+  const unsat = useStore((s) => !!s.inference?.consistent && s.inference.unsatisfiable.includes(id))
   const lang = useStore((s) => s.meta.displayLang)
   const disjointNames = useStore(
     useShallow((s) => (data.disjointWith ?? []).map((id) => s.nodes.find((n) => n.id === id)?.data.label ?? '?')),
@@ -141,9 +143,10 @@ export function ClassNode({ data, selected }: NodeProps<ClassNodeT>) {
     const name = displayLabel(data.label, data.annotations, lang) || 'Unnamed'
     return (
       <div
-        className={`class-circle ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''}`}
+        className={`class-circle ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''}`}
         title={[
           name,
+          unsat ? 'The reasoner found that nothing can be a member of this class' : '',
           disjointNames.length ? `Disjoint with ${disjointNames.join(', ')}` : '',
           rules.length ? `Subclasses: ${rules.join(', ')}` : '',
           ...restrictions,
@@ -164,7 +167,7 @@ export function ClassNode({ data, selected }: NodeProps<ClassNodeT>) {
       </div>
     )
   }
-  const cls = `class-node ${attached ? 'attached' : ''} ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''}`
+  const cls = `class-node ${attached ? 'attached' : ''} ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''}`
 
   if (attached) {
     // the class and its data properties as two boxes joined by a short connector; they move as one node
@@ -251,6 +254,14 @@ export function IndividualNode({ id, data, selected }: NodeProps<IndividualNodeT
     ),
   )
   const values = data.values.filter((v) => v.property.trim() && v.value.trim())
+  // classes the reasoner found it belongs to
+  const inferred = useStore(
+    useShallow((s) =>
+      s.inference?.consistent && s.showInferred
+        ? s.inference.types.filter((t) => t.individual === id).map((t) => s.nodes.find((n) => n.id === t.cls)?.data.label ?? '?')
+        : [],
+    ),
+  )
   return (
     <div className={`individual-node ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''}`}>
       <Handles />
@@ -280,6 +291,12 @@ export function IndividualNode({ id, data, selected }: NodeProps<IndividualNodeT
       </div>
       <div className="individual-types" title="Instance of">
         {types.length ? types.join(', ') : 'no class'}
+        {inferred.length > 0 && (
+          <span className="inferred-types" title="Inferred by the reasoner">
+            {' '}
+            → {inferred.join(', ')}
+          </span>
+        )}
       </div>
       {values.length > 0 && (
         <ul className="individual-values">

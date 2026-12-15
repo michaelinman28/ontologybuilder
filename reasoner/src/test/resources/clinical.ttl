@@ -1,0 +1,929 @@
+@prefix care: <https://example.org/clinical#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/clinical> a owl:Ontology ;
+    rdfs:label "Clinical Care" ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:creator "Clinical Informatics" ;
+    dcterms:description "Patients, practitioners, care settings, encounters, clinical findings and medication."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    skos:editorialNote "Sample ontology for the Ontology Modeler; not for clinical use."@en .
+
+# ---------- Annotation properties ----------
+care:abbreviation a owl:AnnotationProperty ;
+    rdfs:label "Abbreviation" ;
+    rdfs:comment "Short form of the name, e.g. SKU" .
+care:codeSystem a owl:AnnotationProperty ;
+    rdfs:label "Code system" ;
+    rdfs:comment "Terminology the codes in this property come from" .
+care:dataSteward a owl:AnnotationProperty ;
+    rdfs:label "Data steward" ;
+    rdfs:comment "Team or person accountable for this data" .
+care:legacyAlias a owl:AnnotationProperty ;
+    rdfs:label "Legacy alias" ;
+    rdfs:comment "Name used in an older system or model" .
+care:piiClassification a owl:AnnotationProperty ;
+    rdfs:label "PII classification" ;
+    rdfs:comment "none, personal or sensitive" .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
+skos:changeNote a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:editorialNote a owl:AnnotationProperty .
+skos:example a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+
+# ---------- Classes ----------
+care:Person a owl:Class ;
+    rdfs:label "Person" ;
+    skos:definition "A human being, whatever role they play in care." ;
+    skos:prefLabel "Person"@en ;
+    skos:prefLabel "Personne"@fr ;
+    skos:prefLabel "Person"@de ;
+    skos:prefLabel "Persona"@es ;
+    care:dataSteward "Master Data team" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:personId ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:givenName ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:familyName ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:birthDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:gender ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( care:personId ) .
+
+care:Patient a owl:Class ;
+    rdfs:label "Patient" ;
+    skos:definition "A person who receives, or is registered to receive, care." ;
+    skos:prefLabel "Patient"@en ;
+    skos:prefLabel "Patient"@fr ;
+    skos:prefLabel "Patient"@de ;
+    skos:prefLabel "Paciente"@es ;
+    skos:scopeNote "A practitioner who is treated is also a patient; the two roles are not disjoint."@en ;
+    care:dataSteward "Patient Administration" ;
+    rdfs:subClassOf care:Person ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:medicalRecordNumber ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:bloodType ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:deceased ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:socialSecurityNumber ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:hasCareProvider ; owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ; owl:onClass care:Practitioner ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:hasPrimaryPhysician ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Physician ] ;
+    owl:hasKey ( care:medicalRecordNumber ) .
+
+care:Practitioner a owl:Class ;
+    rdfs:label "Practitioner" ;
+    skos:definition "A person who is qualified to provide care." ;
+    skos:prefLabel "Practitioner"@en ;
+    skos:prefLabel "Praticien"@fr ;
+    skos:prefLabel "Behandler"@de ;
+    skos:prefLabel "Profesional sanitario"@es ;
+    skos:altLabel "Clinician"@en ;
+    rdfs:subClassOf care:Person ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:licenseNumber ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:qualifiedOn ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:worksIn ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Department ] ;
+    owl:hasKey ( care:licenseNumber ) .
+
+care:Physician a owl:Class ;
+    rdfs:label "Physician" ;
+    skos:definition "A practitioner licensed to practise medicine." ;
+    skos:prefLabel "Physician"@en ;
+    skos:prefLabel "Médecin"@fr ;
+    skos:prefLabel "Arzt"@de ;
+    skos:prefLabel "Médico"@es ;
+    skos:altLabel "Doctor"@en ;
+    rdfs:subClassOf care:Practitioner ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:specialty ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Surgeon a owl:Class ;
+    rdfs:label "Surgeon" ;
+    skos:definition "A physician who performs operations." ;
+    skos:prefLabel "Surgeon"@en ;
+    skos:prefLabel "Chirurgien"@fr ;
+    skos:prefLabel "Chirurg"@de ;
+    skos:prefLabel "Cirujano"@es ;
+    rdfs:subClassOf care:Physician ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:operatingPrivileges ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:worksIn ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty care:departmentOf ; owl:someValuesFrom care:Hospital ] ] .
+
+care:Nurse a owl:Class ;
+    rdfs:label "Nurse" ;
+    skos:definition "A practitioner who provides nursing care." ;
+    skos:prefLabel "Nurse"@en ;
+    skos:prefLabel "Infirmier"@fr ;
+    skos:prefLabel "Pflegekraft"@de ;
+    skos:prefLabel "Enfermero"@es ;
+    rdfs:subClassOf care:Practitioner ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:nursingGrade ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Pharmacist a owl:Class ;
+    rdfs:label "Pharmacist" ;
+    skos:definition "A practitioner who prepares and dispenses medication." ;
+    skos:prefLabel "Pharmacist"@en ;
+    skos:prefLabel "Pharmacien"@fr ;
+    skos:prefLabel "Apotheker"@de ;
+    skos:prefLabel "Farmacéutico"@es ;
+    rdfs:subClassOf care:Practitioner .
+
+care:Organization a owl:Class ;
+    rdfs:label "Organization" ;
+    skos:definition "A formally recognised group that provides or pays for care." ;
+    skos:prefLabel "Organization"@en ;
+    skos:prefLabel "Organisation"@fr ;
+    skos:prefLabel "Organisation"@de ;
+    skos:prefLabel "Organización"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:organizationId ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:website ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( care:organizationId ) .
+
+care:Hospital a owl:Class ;
+    rdfs:label "Hospital" ;
+    skos:definition "An organization that provides inpatient and emergency care." ;
+    skos:prefLabel "Hospital"@en ;
+    skos:prefLabel "Hôpital"@fr ;
+    skos:prefLabel "Krankenhaus"@de ;
+    skos:prefLabel "Hospital"@es ;
+    rdfs:subClassOf care:Organization ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:bedCount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:hasDepartment ; owl:someValuesFrom care:Department ] .
+
+care:Clinic a owl:Class ;
+    rdfs:label "Clinic" ;
+    skos:definition "An organization that provides outpatient care only." ;
+    skos:prefLabel "Clinic"@en ;
+    skos:prefLabel "Clinique"@fr ;
+    skos:prefLabel "Praxis"@de ;
+    skos:prefLabel "Clínica"@es ;
+    rdfs:subClassOf care:Organization ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:operates ; owl:allValuesFrom [ a owl:Class ; owl:complementOf care:Ward ] ] .
+
+care:InsuranceProvider a owl:Class ;
+    rdfs:label "InsuranceProvider" ;
+    skos:definition "An organization that pays for care under a coverage agreement." ;
+    skos:prefLabel "Insurance provider"@en ;
+    skos:prefLabel "Assureur"@fr ;
+    skos:prefLabel "Versicherer"@de ;
+    skos:prefLabel "Aseguradora"@es ;
+    skos:altLabel "Payer"@en ;
+    rdfs:subClassOf care:Organization ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:payerId ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Department a owl:Class ;
+    rdfs:label "Department" ;
+    skos:definition "A unit of a hospital responsible for one area of care." ;
+    skos:prefLabel "Department"@en ;
+    skos:prefLabel "Service"@fr ;
+    skos:prefLabel "Abteilung"@de ;
+    skos:prefLabel "Servicio"@es ;
+    skos:example "Cardiology"@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:departmentOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Hospital ] .
+
+care:Location a owl:Class ;
+    rdfs:label "Location" ;
+    skos:definition "A physical place where care is provided." ;
+    skos:prefLabel "Location"@en ;
+    skos:prefLabel "Lieu"@fr ;
+    skos:prefLabel "Standort"@de ;
+    skos:prefLabel "Ubicación"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:locationCode ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( care:locationCode ) .
+
+care:Building a owl:Class ;
+    rdfs:label "Building" ;
+    skos:definition "A building on a site." ;
+    rdfs:subClassOf care:Location ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:address ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Ward a owl:Class ;
+    rdfs:label "Ward" ;
+    skos:definition "An area of a building with beds for inpatients." ;
+    skos:altLabel "Unit"@en ;
+    rdfs:subClassOf care:Location ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:bedCount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:partOf ; owl:someValuesFrom care:Building ] .
+
+care:Room a owl:Class ;
+    rdfs:label "Room" ;
+    skos:definition "A single room within a ward or building." ;
+    rdfs:subClassOf care:Location ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:isolation ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Encounter a owl:Class ;
+    rdfs:label "Encounter" ;
+    skos:definition "An interaction between a patient and one or more practitioners to provide care." ;
+    skos:prefLabel "Encounter"@en ;
+    skos:prefLabel "Rencontre"@fr ;
+    skos:prefLabel "Behandlungsfall"@de ;
+    skos:prefLabel "Encuentro"@es ;
+    skos:altLabel "Visit"@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:encounterId ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:start ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:end ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:status ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:encounterFor ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Patient ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:attendedBy ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Practitioner ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:providedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Organization ] ;
+    owl:hasKey ( care:encounterId ) .
+
+care:InpatientEncounter a owl:Class ;
+    rdfs:label "InpatientEncounter" ;
+    skos:definition "An encounter in which the patient is admitted to a bed." ;
+    skos:altLabel "Admission"@en ;
+    rdfs:subClassOf care:Encounter ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:admissionReason ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:dischargedOn ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:takesPlaceAt ; owl:someValuesFrom care:Ward ] .
+
+care:OutpatientEncounter a owl:Class ;
+    rdfs:label "OutpatientEncounter" ;
+    skos:definition "An encounter without admission, such as a clinic appointment." ;
+    rdfs:subClassOf care:Encounter ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:appointmentType ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:EmergencyEncounter a owl:Class ;
+    rdfs:label "EmergencyEncounter" ;
+    skos:definition "An unplanned encounter in an emergency department." ;
+    rdfs:subClassOf care:Encounter ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:triageLevel ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:providedBy ; owl:allValuesFrom care:Hospital ] .
+
+care:Condition a owl:Class ;
+    rdfs:label "Condition" ;
+    skos:definition "A clinical condition, problem or diagnosis." ;
+    skos:prefLabel "Condition"@en ;
+    skos:prefLabel "Affection"@fr ;
+    skos:prefLabel "Erkrankung"@de ;
+    skos:prefLabel "Afección"@es ;
+    skos:altLabel "Diagnosis"@en ;
+    skos:altLabel "Problem"@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:code ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:onsetDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:severity ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:clinicalStatus ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:conditionOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Patient ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:diagnosedDuring ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Encounter ] .
+
+care:SevereCondition a owl:Class ;
+    rdfs:label "SevereCondition" ;
+    skos:definition "A condition recorded as severe." ;
+    rdfs:subClassOf care:Condition ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( care:Condition [ a owl:Restriction ; owl:onProperty care:severity ; owl:hasValue "severe" ] ) ] .
+
+care:HighRiskPatient a owl:Class ;
+    rdfs:label "HighRiskPatient" ;
+    skos:definition "A patient with at least one severe condition." ;
+    rdfs:subClassOf care:Patient ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( care:Patient [ a owl:Restriction ; owl:onProperty care:hasCondition ; owl:someValuesFrom care:SevereCondition ] ) ] .
+
+care:PolypharmacyPatient a owl:Class ;
+    rdfs:label "PolypharmacyPatient" ;
+    skos:definition "A patient with five or more prescriptions, whose medication should be reviewed." ;
+    rdfs:subClassOf care:Patient ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( care:Patient [ a owl:Restriction ; owl:onProperty care:hasPrescription ; owl:minQualifiedCardinality "5"^^xsd:nonNegativeInteger ; owl:onClass care:MedicationRequest ] ) ] .
+
+care:Observation a owl:Class ;
+    rdfs:label "Observation" ;
+    skos:definition "A measurement or assertion made about a patient." ;
+    skos:prefLabel "Observation"@en ;
+    skos:prefLabel "Observation"@fr ;
+    skos:prefLabel "Beobachtung"@de ;
+    skos:prefLabel "Observación"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:code ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:value ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:unit ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:effective ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:observationOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Patient ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:recordedDuring ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Encounter ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:performedBy ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Practitioner ] .
+
+care:VitalSign a owl:Class ;
+    rdfs:label "VitalSign" ;
+    skos:definition "A routine measurement of a basic body function." ;
+    skos:example "Heart rate, blood pressure, temperature"@en ;
+    rdfs:subClassOf care:Observation ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:bodySite ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:LabResult a owl:Class ;
+    rdfs:label "LabResult" ;
+    skos:definition "The result of a laboratory test on a specimen." ;
+    rdfs:subClassOf care:Observation ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:specimen ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:referenceRange ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+care:Procedure a owl:Class ;
+    rdfs:label "Procedure" ;
+    skos:definition "An action performed on or for a patient." ;
+    skos:prefLabel "Procedure"@en ;
+    skos:prefLabel "Acte"@fr ;
+    skos:prefLabel "Prozedur"@de ;
+    skos:prefLabel "Procedimiento"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:code ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:performedAt ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:performedOn ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Patient ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:performedBy ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Practitioner ] .
+
+care:AllergyIntolerance a owl:Class ;
+    rdfs:label "AllergyIntolerance" ;
+    skos:definition "A risk of a harmful reaction to a substance." ;
+    skos:altLabel "Allergy"@en ;
+    care:piiClassification "sensitive" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:substance ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:criticality ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:recordedOn ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:causedBy ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Medication ] .
+
+care:Medication a owl:Class ;
+    rdfs:label "Medication" ;
+    skos:definition "A substance or product used for treatment." ;
+    skos:prefLabel "Medication"@en ;
+    skos:prefLabel "Médicament"@fr ;
+    skos:prefLabel "Medikament"@de ;
+    skos:prefLabel "Medicamento"@es ;
+    skos:altLabel "Drug"@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:rxNormCode ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:form ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( care:rxNormCode ) .
+
+care:MedicationRequest a owl:Class ;
+    rdfs:label "MedicationRequest" ;
+    skos:definition "An order to supply and administer a medication to a patient." ;
+    skos:altLabel "Prescription"@en ;
+    care:abbreviation "Rx" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:authoredOn ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:dosageInstruction ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:quantity ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:prescribes ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Medication ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:prescribedFor ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Patient ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:requestedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:Physician ] .
+
+care:Coverage a owl:Class ;
+    rdfs:label "Coverage" ;
+    skos:definition "An insurance agreement that pays for some or all of a patient’s care." ;
+    care:legacyAlias "INS_POLICY" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:policyNumber ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:validFrom ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:validTo ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty care:issuedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass care:InsuranceProvider ] ;
+    owl:hasKey ( care:policyNumber ) .
+
+# ---------- Disjoint and covering classes ----------
+[] a owl:AllDisjointClasses ;
+    owl:members ( care:Physician care:Nurse care:Pharmacist ) .
+[] a owl:AllDisjointClasses ;
+    owl:members ( care:Hospital care:Clinic care:InsuranceProvider ) .
+care:Location owl:disjointUnionOf ( care:Building care:Ward care:Room ) .
+care:Encounter owl:disjointUnionOf ( care:InpatientEncounter care:OutpatientEncounter care:EmergencyEncounter ) .
+care:VitalSign owl:disjointWith care:LabResult .
+care:Person owl:disjointWith care:Organization .
+care:Person owl:disjointWith care:Location .
+care:Organization owl:disjointWith care:Location .
+
+# ---------- Enumerations ----------
+care:AdministrativeGender a rdfs:Datatype ;
+    rdfs:label "AdministrativeGender" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "female" "male" "other" "unknown" ) ] ;
+    skos:definition "Gender used for administrative purposes." .
+
+care:BloodType a rdfs:Datatype ;
+    rdfs:label "BloodType" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "A+" "A-" "B+" "B-" "AB+" "AB-" "O+" "O-" ) ] ;
+    skos:definition "ABO and Rh blood group." .
+
+care:Specialty a rdfs:Datatype ;
+    rdfs:label "Specialty" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "cardiology" "dermatology" "emergencyMedicine" "generalPractice" "neurology" "oncology" "pediatrics" "surgery" ) ] ;
+    skos:definition "Medical specialty." .
+
+care:EncounterStatus a rdfs:Datatype ;
+    rdfs:label "EncounterStatus" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "planned" "inProgress" "finished" "cancelled" ) ] ;
+    skos:definition "Where an encounter is in its lifecycle." .
+
+care:ConditionSeverity a rdfs:Datatype ;
+    rdfs:label "ConditionSeverity" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "mild" "moderate" "severe" ) ] ;
+    skos:definition "How severe a condition is." .
+
+care:ClinicalStatus a rdfs:Datatype ;
+    rdfs:label "ClinicalStatus" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "active" "recurrence" "remission" "resolved" ) ] ;
+    skos:definition "Whether a condition is current." .
+
+care:AllergyCriticality a rdfs:Datatype ;
+    rdfs:label "AllergyCriticality" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "low" "high" "unableToAssess" ) ] ;
+    skos:definition "Potential harm of a future reaction." .
+
+care:DoseForm a rdfs:Datatype ;
+    rdfs:label "DoseForm" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "tablet" "capsule" "injection" "oralSolution" "cream" "inhaler" ) ] ;
+    skos:definition "Physical form of a medication." .
+
+# ---------- Object properties ----------
+care:encounterFor a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:Patient ;
+    owl:inverseOf care:hasEncounter ;
+    skos:definition "The patient the encounter is about." .
+
+care:hasEncounter a owl:ObjectProperty .
+
+care:attendedBy a owl:ObjectProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:Practitioner ;
+    owl:inverseOf care:attends .
+
+care:attends a owl:ObjectProperty .
+
+care:takesPlaceAt a owl:ObjectProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:Location .
+
+care:providedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:Organization ;
+    owl:inverseOf care:provides .
+
+care:provides a owl:ObjectProperty .
+
+care:partOfEncounter a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:Encounter ;
+    owl:inverseOf care:hasSubEncounter ;
+    skos:definition "A smaller encounter within a larger one, e.g. a ward stay within an admission." .
+
+care:hasSubEncounter a owl:ObjectProperty .
+
+care:conditionOf a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Condition ;
+    rdfs:range care:Patient ;
+    owl:inverseOf care:hasCondition .
+
+care:hasCondition a owl:ObjectProperty .
+
+care:diagnosedDuring a owl:ObjectProperty ;
+    rdfs:domain care:Condition ;
+    rdfs:range care:Encounter .
+
+care:observationOf a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Observation ;
+    rdfs:range care:Patient ;
+    owl:inverseOf care:hasObservation .
+
+care:hasObservation a owl:ObjectProperty .
+
+care:recordedDuring a owl:ObjectProperty ;
+    rdfs:domain care:Observation ;
+    rdfs:range care:Encounter .
+
+care:performedBy a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( care:Observation care:Procedure ) ] ;
+    rdfs:range care:Practitioner .
+
+care:performedOn a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Procedure ;
+    rdfs:range care:Patient .
+
+care:treats a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( care:Procedure care:MedicationRequest ) ] ;
+    rdfs:range care:Condition .
+
+care:hasAllergy a owl:ObjectProperty, owl:InverseFunctionalProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:AllergyIntolerance ;
+    owl:inverseOf care:allergyOf ;
+    skos:definition "Each recorded allergy belongs to exactly one patient." .
+
+care:allergyOf a owl:ObjectProperty .
+
+care:causedBy a owl:ObjectProperty ;
+    rdfs:domain care:AllergyIntolerance ;
+    rdfs:range care:Medication .
+
+care:prescribes a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range care:Medication .
+
+care:prescribedFor a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range care:Patient ;
+    owl:inverseOf care:hasPrescription .
+
+care:hasPrescription a owl:ObjectProperty .
+
+care:requestedBy a owl:ObjectProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range care:Physician .
+
+care:interactsWith a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ;
+    rdfs:domain care:Medication ;
+    rdfs:range care:Medication ;
+    skos:definition "Two medications that should not be taken together without review." ;
+    skos:example "warfarin interactsWith aspirin"@en .
+
+care:hasCareProvider a owl:ObjectProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range care:Practitioner ;
+    skos:definition "A practitioner involved in the patient’s care." .
+
+care:receivedCareFrom a owl:ObjectProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:Organization ;
+    owl:propertyChainAxiom ( care:hasEncounter care:providedBy ) ;
+    skos:definition "An organization that provided one of the patient’s encounters." .
+
+care:hasPrimaryPhysician a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:Physician ;
+    rdfs:subPropertyOf care:hasCareProvider .
+
+care:emergencyContact a owl:ObjectProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:Person .
+
+care:coveredBy a owl:ObjectProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:Coverage ;
+    owl:inverseOf care:covers .
+
+care:covers a owl:ObjectProperty .
+
+care:issuedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Coverage ;
+    rdfs:range care:InsuranceProvider .
+
+care:supervises a owl:ObjectProperty, owl:AsymmetricProperty, owl:IrreflexiveProperty ;
+    rdfs:domain care:Practitioner ;
+    rdfs:range care:Practitioner ;
+    owl:inverseOf care:supervisedBy ;
+    skos:definition "Clinical supervision: if A supervises B, B does not supervise A." .
+
+care:supervisedBy a owl:ObjectProperty .
+
+care:worksIn a owl:ObjectProperty ;
+    rdfs:domain care:Practitioner ;
+    rdfs:range care:Department ;
+    owl:inverseOf care:staffedBy .
+
+care:staffedBy a owl:ObjectProperty .
+
+care:departmentOf a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain care:Department ;
+    rdfs:range care:Hospital ;
+    owl:inverseOf care:hasDepartment .
+
+care:hasDepartment a owl:ObjectProperty .
+
+care:locatedIn a owl:ObjectProperty ;
+    rdfs:domain care:Department ;
+    rdfs:range care:Location .
+
+care:operates a owl:ObjectProperty ;
+    rdfs:domain care:Organization ;
+    rdfs:range care:Location ;
+    owl:inverseOf care:operatedBy .
+
+care:operatedBy a owl:ObjectProperty .
+
+care:partOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain care:Location ;
+    rdfs:range care:Location ;
+    owl:inverseOf care:hasPart ;
+    skos:definition "A room is part of a ward, which is part of a building; parts of parts are parts." .
+
+care:hasPart a owl:ObjectProperty .
+
+# ---------- Data properties ----------
+care:personId a owl:DatatypeProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifies the person across all roles." .
+
+care:name a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( care:Person care:Organization care:Department care:Location care:Medication ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "Any name the person is known by; givenName and familyName are kinds of name." .
+
+care:givenName a owl:DatatypeProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf care:name ;
+    care:piiClassification "personal" ;
+    skos:example "Maria" .
+
+care:familyName a owl:DatatypeProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf care:name ;
+    care:piiClassification "personal" ;
+    skos:example "Okafor" .
+
+care:birthDate a owl:DatatypeProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range xsd:date ;
+    care:piiClassification "personal" .
+
+care:gender a owl:DatatypeProperty ;
+    rdfs:domain care:Person ;
+    rdfs:range care:AdministrativeGender .
+
+care:medicalRecordNumber a owl:DatatypeProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range xsd:string ;
+    care:abbreviation "MRN" ;
+    care:piiClassification "sensitive" .
+
+care:bloodType a owl:DatatypeProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range care:BloodType .
+
+care:deceased a owl:DatatypeProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range xsd:boolean .
+
+care:socialSecurityNumber a owl:DatatypeProperty ;
+    rdfs:domain care:Patient ;
+    rdfs:range xsd:string ;
+    owl:deprecated "true"^^xsd:boolean ;
+    skos:changeNote "Retired in 1.0: national identifiers are no longer stored on the patient."@en ;
+    care:piiClassification "sensitive" .
+
+care:licenseNumber a owl:DatatypeProperty ;
+    rdfs:domain care:Practitioner ;
+    rdfs:range xsd:string ;
+    skos:example "GMC-7034512" .
+
+care:qualifiedOn a owl:DatatypeProperty ;
+    rdfs:domain care:Practitioner ;
+    rdfs:range xsd:date .
+
+care:specialty a owl:DatatypeProperty ;
+    rdfs:domain care:Physician ;
+    rdfs:range care:Specialty .
+
+care:operatingPrivileges a owl:DatatypeProperty ;
+    rdfs:domain care:Surgeon ;
+    rdfs:range xsd:boolean .
+
+care:nursingGrade a owl:DatatypeProperty ;
+    rdfs:domain care:Nurse ;
+    rdfs:range xsd:string .
+
+care:organizationId a owl:DatatypeProperty ;
+    rdfs:domain care:Organization ;
+    rdfs:range xsd:string .
+
+care:website a owl:DatatypeProperty ;
+    rdfs:domain care:Organization ;
+    rdfs:range xsd:anyURI .
+
+care:bedCount a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( care:Hospital care:Ward ) ] ;
+    rdfs:range xsd:integer .
+
+care:payerId a owl:DatatypeProperty ;
+    rdfs:domain care:InsuranceProvider ;
+    rdfs:range xsd:string .
+
+care:locationCode a owl:DatatypeProperty ;
+    rdfs:domain care:Location ;
+    rdfs:range xsd:string .
+
+care:address a owl:DatatypeProperty ;
+    rdfs:domain care:Building ;
+    rdfs:range xsd:string .
+
+care:isolation a owl:DatatypeProperty ;
+    rdfs:domain care:Room ;
+    rdfs:range xsd:boolean .
+
+care:encounterId a owl:DatatypeProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range xsd:string .
+
+care:start a owl:DatatypeProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range xsd:dateTime .
+
+care:end a owl:DatatypeProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range xsd:dateTime .
+
+care:status a owl:DatatypeProperty ;
+    rdfs:domain care:Encounter ;
+    rdfs:range care:EncounterStatus .
+
+care:admissionReason a owl:DatatypeProperty ;
+    rdfs:domain care:InpatientEncounter ;
+    rdfs:range xsd:string .
+
+care:dischargedOn a owl:DatatypeProperty ;
+    rdfs:domain care:InpatientEncounter ;
+    rdfs:range xsd:dateTime .
+
+care:appointmentType a owl:DatatypeProperty ;
+    rdfs:domain care:OutpatientEncounter ;
+    rdfs:range xsd:string .
+
+care:triageLevel a owl:DatatypeProperty ;
+    rdfs:domain care:EmergencyEncounter ;
+    rdfs:range xsd:integer ;
+    skos:scopeNote "1 (immediate) to 5 (non-urgent)."@en .
+
+care:code a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( care:Condition care:Observation care:Procedure ) ] ;
+    rdfs:range xsd:string ;
+    care:codeSystem <http://snomed.info/sct> ;
+    care:codeSystem <http://loinc.org> .
+
+care:onsetDate a owl:DatatypeProperty ;
+    rdfs:domain care:Condition ;
+    rdfs:range xsd:date .
+
+care:severity a owl:DatatypeProperty ;
+    rdfs:domain care:Condition ;
+    rdfs:range care:ConditionSeverity .
+
+care:clinicalStatus a owl:DatatypeProperty ;
+    rdfs:domain care:Condition ;
+    rdfs:range care:ClinicalStatus .
+
+care:value a owl:DatatypeProperty ;
+    rdfs:domain care:Observation ;
+    rdfs:range xsd:decimal .
+
+care:unit a owl:DatatypeProperty ;
+    rdfs:domain care:Observation ;
+    rdfs:range xsd:string ;
+    skos:example "mmol/L" .
+
+care:effective a owl:DatatypeProperty ;
+    rdfs:domain care:Observation ;
+    rdfs:range xsd:dateTime .
+
+care:bodySite a owl:DatatypeProperty ;
+    rdfs:domain care:VitalSign ;
+    rdfs:range xsd:string .
+
+care:specimen a owl:DatatypeProperty ;
+    rdfs:domain care:LabResult ;
+    rdfs:range xsd:string .
+
+care:referenceRange a owl:DatatypeProperty ;
+    rdfs:domain care:LabResult ;
+    rdfs:range xsd:string .
+
+care:performedAt a owl:DatatypeProperty ;
+    rdfs:domain care:Procedure ;
+    rdfs:range xsd:dateTime .
+
+care:substance a owl:DatatypeProperty ;
+    rdfs:domain care:AllergyIntolerance ;
+    rdfs:range xsd:string .
+
+care:criticality a owl:DatatypeProperty ;
+    rdfs:domain care:AllergyIntolerance ;
+    rdfs:range care:AllergyCriticality .
+
+care:recordedOn a owl:DatatypeProperty ;
+    rdfs:domain care:AllergyIntolerance ;
+    rdfs:range xsd:date .
+
+care:rxNormCode a owl:DatatypeProperty ;
+    rdfs:domain care:Medication ;
+    rdfs:range xsd:string ;
+    care:codeSystem <http://www.nlm.nih.gov/research/umls/rxnorm> .
+
+care:form a owl:DatatypeProperty ;
+    rdfs:domain care:Medication ;
+    rdfs:range care:DoseForm .
+
+care:authoredOn a owl:DatatypeProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range xsd:dateTime .
+
+care:dosageInstruction a owl:DatatypeProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range xsd:string ;
+    skos:example "500 mg twice daily for 7 days"@en .
+
+care:quantity a owl:DatatypeProperty ;
+    rdfs:domain care:MedicationRequest ;
+    rdfs:range xsd:integer .
+
+care:policyNumber a owl:DatatypeProperty ;
+    rdfs:domain care:Coverage ;
+    rdfs:range xsd:string .
+
+care:validFrom a owl:DatatypeProperty ;
+    rdfs:domain care:Coverage ;
+    rdfs:range xsd:date .
+
+care:validTo a owl:DatatypeProperty ;
+    rdfs:domain care:Coverage ;
+    rdfs:range xsd:date .
+
+# ---------- Individuals ----------
+care:StMarysHospital a owl:NamedIndividual, care:Hospital ;
+    rdfs:label "StMarysHospital" ;
+    skos:definition "A general hospital." ;
+    care:name "St Mary's Hospital" ;
+    care:bedCount "420"^^xsd:integer ;
+    care:website "https://example.org/st-marys"^^xsd:anyURI .
+
+care:CardiologyDept a owl:NamedIndividual, care:Department ;
+    rdfs:label "CardiologyDept" ;
+    care:name "Cardiology" ;
+    care:departmentOf care:StMarysHospital .
+
+care:DrAmaraOkoye a owl:NamedIndividual, care:Physician ;
+    rdfs:label "DrAmaraOkoye" ;
+    care:personId "P-1001" ;
+    care:givenName "Amara" ;
+    care:familyName "Okoye" ;
+    care:licenseNumber "GMC-7034512" ;
+    care:specialty "cardiology" ;
+    care:worksIn care:CardiologyDept .
+
+care:MariaOkafor a owl:NamedIndividual, care:Patient ;
+    rdfs:label "MariaOkafor" ;
+    skos:definition "A reasoner classifies her as a HighRiskPatient: she has a severe condition." ;
+    care:personId "P-2001" ;
+    care:givenName "Maria" ;
+    care:familyName "Okafor" ;
+    care:birthDate "1984-03-02"^^xsd:date ;
+    care:gender "female" ;
+    care:medicalRecordNumber "MRN-55821" ;
+    care:bloodType "O+" ;
+    care:hasPrimaryPhysician care:DrAmaraOkoye ;
+    rdf:type [ a owl:Restriction ; owl:onProperty care:hasAllergy ; owl:someValuesFrom care:AllergyIntolerance ] .
+
+[] a owl:NegativePropertyAssertion ;
+    owl:sourceIndividual care:MariaOkafor ;
+    owl:assertionProperty care:familyName ;
+    owl:targetValue "Okafor-Smith" .
+
+care:MariasHeartFailure a owl:NamedIndividual, care:Condition ;
+    rdfs:label "MariasHeartFailure" ;
+    skos:definition "A reasoner classifies it as a SevereCondition from its severity." ;
+    care:code "84114007" ;
+    care:severity "severe" ;
+    care:clinicalStatus "active" ;
+    care:onsetDate "2023-11-10"^^xsd:date ;
+    care:conditionOf care:MariaOkafor .
+
+care:Admission2024 a owl:NamedIndividual, care:InpatientEncounter ;
+    rdfs:label "Admission2024" ;
+    care:encounterId "ENC-9001" ;
+    care:start "2024-05-01T08:30:00Z"^^xsd:dateTime ;
+    care:end "2024-05-06T11:00:00Z"^^xsd:dateTime ;
+    care:status "finished" ;
+    care:admissionReason "Shortness of breath" ;
+    care:encounterFor care:MariaOkafor ;
+    care:attendedBy care:DrAmaraOkoye ;
+    care:providedBy care:StMarysHospital .
+
+care:Warfarin a owl:NamedIndividual, care:Medication ;
+    rdfs:label "Warfarin" ;
+    care:rxNormCode "11289" ;
+    care:name "Warfarin" ;
+    care:form "tablet" ;
+    care:interactsWith care:Aspirin .
+
+care:Aspirin a owl:NamedIndividual, care:Medication ;
+    rdfs:label "Aspirin" ;
+    care:rxNormCode "1191" ;
+    care:name "Aspirin" ;
+    care:form "tablet" .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( care:StMarysHospital care:CardiologyDept care:DrAmaraOkoye care:MariaOkafor care:MariasHeartFailure care:Admission2024 care:Warfarin care:Aspirin ) .
+
+# ---------- Annotations on statements ----------
+[] a owl:Axiom ;
+    owl:annotatedSource care:InpatientEncounter ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget care:Encounter ;
+    dcterms:source "Healthcare record conventions (FHIR-style)" .
+
+[] a owl:Axiom ;
+    owl:annotatedSource care:OutpatientEncounter ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget care:Encounter ;
+    dcterms:source "Healthcare record conventions (FHIR-style)" .
+
+[] a owl:Axiom ;
+    owl:annotatedSource care:EmergencyEncounter ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget care:Encounter ;
+    dcterms:source "Healthcare record conventions (FHIR-style)" .

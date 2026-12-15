@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ImportDialog } from './ImportDialog'
+import { ReasonButton } from './ReasonerPanel'
 import { continueStep, installUndoKeys, redo, undo, useHistory } from '../lib/history'
 import { DisplayLanguage, Search } from './Search'
 import { languagesUsed } from '../lib/annotations'
@@ -114,6 +115,7 @@ export function Toolbar() {
           Open
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+        <ReasonButton />
         <button title="Import an OWL ontology (Turtle or RDF/XML)" onClick={() => setImporting(true)}>
           Import…
         </button>

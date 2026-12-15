@@ -178,3 +178,12 @@ describe('mistake checks for earlier features', () => {
     expect(all).toMatch(/inconsistent/)
   })
 })
+
+describe('sub-property outside its parent domain', () => {
+  it('warns, as the reasoner found in an earlier version of the Clinical sample', () => {
+    const m = clinical()
+    const person = cls(m, 'Person')
+    person.data.dataProperties = person.data.dataProperties.filter((p) => p.name !== 'name')
+    expect(messages(m).join('\n')).toMatch(/Person\.givenName is a sub-property of name, which only .* have/)
+  })
+})

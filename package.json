@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "export:owl": "esbuild scripts/export-owl.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/export-owl.mjs && node node_modules/.cache/export-owl.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "fixtures": "esbuild scripts/write-fixtures.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/write-fixtures.mjs && node node_modules/.cache/write-fixtures.mjs",
+    "reasoner": "node scripts/reasoner.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.3.0",

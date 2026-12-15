@@ -70,6 +70,8 @@ const nodes: AppNode[] = [
   // ---------- people ----------
   cls('k-person', 'Person', 'A human being, whatever role they play in care.', [
     dp('personId', 'string', { required: true, key: true, description: 'Identifies the person across all roles.' }),
+    // the given and family names are kinds of name, so a person has names too: optional and many, unlike an organization's one name
+    dp('name', 'string', { multiple: true, description: 'Any name the person is known by; givenName and familyName are kinds of name.' }),
     dp('givenName', 'string', { required: true, multiple: true, superProperty: 'name', annotations: [an(`ap-pii`, 'personal'), an('skos:example', 'Maria')] }),
     dp('familyName', 'string', { required: true, superProperty: 'name', annotations: [an('ap-pii', 'personal'), an('skos:example', 'Okafor')] }),
     dp('birthDate', 'date', { annotations: [an('ap-pii', 'personal')] }),

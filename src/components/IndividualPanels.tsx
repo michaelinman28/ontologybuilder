@@ -4,6 +4,7 @@ import { uid } from '../lib/names'
 import { enumIdOf, individualLocalName, isEnumRange, membersOf, typesOf } from '../lib/model'
 import { assertionCandidates, objectProperties, propKey, valueCandidates } from '../lib/properties'
 import { RestrictionRow } from './ClassRestrictions'
+import { IndividualInferences } from './ReasonerPanel'
 import { AnnotationsEditor } from './AnnotationsEditor'
 import { SearchSelect } from './SearchSelect'
 import { DeleteButton, Field, NameInput } from './Inspector'
@@ -50,6 +51,7 @@ export function IndividualInspector({ node, nodes, edges }: { node: IndividualNo
         <textarea rows={2} value={data.description} placeholder="What this individual is" onChange={(e) => update(id, { description: e.target.value })} />
       </Field>
 
+      <IndividualInferences id={id} />
       <h3>Instance of</h3>
       <div className="chips">
         {types.map((t) => (

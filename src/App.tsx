@@ -19,13 +19,14 @@ import '@xyflow/react/dist/style.css'
 import { SIDES, useStore, type Side } from './store'
 import { nodeTypes } from './components/Nodes'
 import { EdgeMarkers, edgeTypes } from './components/LabeledEdge'
+import { inferredEdges, isInferredId, type InferredEdgeT } from './components/InferredEdge'
 import { DND_TYPE, Palette } from './components/Palette'
 import { Inspector } from './components/Inspector'
 import { Toolbar } from './components/Toolbar'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, type AppEdge, type AppNode } from './types'
 
 type CanvasNode = AppNode | DatatypeNodeT
-type CanvasEdge = AppEdge | DataPropEdgeT
+type CanvasEdge = AppEdge | DataPropEdgeT | InferredEdgeT
 
 function Canvas() {
   const nodes = useStore((s) => s.nodes)
@@ -46,7 +47,11 @@ function Canvas() {
     [propertyLayout, nodes, propPositions, derivedSizes],
   )
   const canvasNodes: CanvasNode[] = derived ? [...nodes, ...derived.nodes] : nodes
-  const canvasEdges: CanvasEdge[] = derived ? [...edges, ...derived.edges] : edges
+  // links the reasoner inferred: shown, never part of the model
+  const inference = useStore((s) => s.inference)
+  const showInferred = useStore((s) => s.showInferred)
+  const inferred = useMemo(() => (showInferred ? inferredEdges(inference, nodes) : []), [showInferred, inference, nodes])
+  const canvasEdges: CanvasEdge[] = [...edges, ...(derived?.edges ?? []), ...inferred]
   /** the class a derived box or link belongs to */
   const ownerOf = (id: string) =>
     derived?.nodes.find((n) => n.id === id)?.data.classId ?? derived?.edges.find((e) => e.id === id)?.data?.classId
@@ -69,7 +74,10 @@ function Canvas() {
     if (model.length) onModelNodesChange(model)
   }
   const onEdgesChange = (changes: EdgeChange<CanvasEdge>[]) => {
-    const model = changes.filter((c) => !isDerivedId('id' in c ? c.id : c.item.id)) as EdgeChange<AppEdge>[]
+    const model = changes.filter((c) => {
+      const id = 'id' in c ? c.id : c.item.id
+      return !isDerivedId(id) && !isInferredId(id)
+    }) as EdgeChange<AppEdge>[]
     if (model.length) onModelEdgesChange(model)
   }
   const onConnect = useStore((s) => s.onConnect)
@@ -178,7 +186,8 @@ function Canvas() {
           if (owner) select(owner)
         }}
         onEdgeClick={(_, ed) => {
-          const owner = ownerOf(ed.id)
+          // an inferred link opens its source, whose panel lists the inference with Why?
+          const owner = isInferredId(ed.id) ? ed.source : ownerOf(ed.id)
           if (owner) select(owner)
         }}
         onPaneClick={closeMenu}

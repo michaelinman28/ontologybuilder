@@ -1,0 +1,179 @@
+@prefix ord: <https://example.org/order#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/order> a owl:Ontology ;
+    rdfs:label "Order Domain" ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:creator "Data Architecture" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+# ---------- Annotation properties ----------
+dcterms:creator a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+ord:abbreviation a owl:AnnotationProperty ;
+    rdfs:label "Abbreviation" ;
+    rdfs:comment "Short form of the name, e.g. SKU" .
+ord:dataSteward a owl:AnnotationProperty ;
+    rdfs:label "Data steward" ;
+    rdfs:comment "Team or person accountable for this data" .
+ord:legacyAlias a owl:AnnotationProperty ;
+    rdfs:label "Legacy alias" ;
+    rdfs:comment "Name used in an older system or model" .
+ord:piiClassification a owl:AnnotationProperty ;
+    rdfs:label "PII classification" ;
+    rdfs:comment "none, personal or sensitive" .
+skos:altLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:example a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+
+# ---------- Classes ----------
+ord:Party a owl:Class ;
+    rdfs:label "Party" ;
+    skos:definition "Any person or organization that buys or supplies products." ;
+    skos:altLabel "Counterparty"@en ;
+    ord:dataSteward "Customer Data team" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:partyId ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( ord:partyId ) .
+
+ord:Customer a owl:Class ;
+    rdfs:label "Customer" ;
+    skos:definition "A party that buys products." ;
+    skos:prefLabel "Customer"@en ;
+    skos:prefLabel "Client"@fr ;
+    skos:altLabel "Buyer"@en ;
+    ord:dataSteward "Customer Data team" ;
+    rdfs:subClassOf ord:Party ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:tier ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:since ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+ord:Order a owl:Class ;
+    rdfs:label "Order" ;
+    skos:definition "A request from a customer to buy products." ;
+    skos:prefLabel "Order"@en ;
+    skos:prefLabel "Commande"@fr ;
+    skos:scopeNote "Excludes quotes and returns."@en ;
+    ord:legacyAlias "SALES_ORDER_HDR" ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:orderNumber ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:total ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:status ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:placedAt ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:contains ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass ord:Product ] ;
+    owl:hasKey ( ord:orderNumber ) .
+
+ord:Product a owl:Class ;
+    rdfs:label "Product" ;
+    skos:definition "Something that is offered for sale." ;
+    skos:prefLabel "Product"@en ;
+    skos:prefLabel "Produit"@fr ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:sku ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:price ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( ord:sku ) .
+
+ord:Supplier a owl:Class ;
+    rdfs:label "Supplier" ;
+    skos:definition "A party that supplies products. A party can be both a supplier and a customer." ;
+    rdfs:subClassOf ord:Party ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ord:leadTimeDays ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+# ---------- Disjoint and covering classes ----------
+ord:Party owl:equivalentClass [ a owl:Class ; owl:unionOf ( ord:Customer ord:Supplier ) ] .
+ord:Party owl:disjointWith ord:Order .
+ord:Party owl:disjointWith ord:Product .
+
+# ---------- Enumerations ----------
+ord:CustomerTier a rdfs:Datatype ;
+    rdfs:label "CustomerTier" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "bronze" "silver" "gold" ) ] ;
+    skos:definition "Loyalty tier" .
+
+ord:OrderStatus a rdfs:Datatype ;
+    rdfs:label "OrderStatus" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "pending" "paid" "shipped" "cancelled" ) ] .
+
+# ---------- Object properties ----------
+ord:places a owl:ObjectProperty, owl:InverseFunctionalProperty ;
+    rdfs:domain ord:Customer ;
+    rdfs:range ord:Order ;
+    owl:inverseOf ord:placedBy .
+
+ord:placedBy a owl:ObjectProperty .
+
+ord:contains a owl:ObjectProperty ;
+    rdfs:domain ord:Order ;
+    rdfs:range ord:Product .
+
+ord:compatibleWith a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ;
+    rdfs:domain ord:Product ;
+    rdfs:range ord:Product ;
+    skos:definition "Products that work together, e.g. a printer and its cartridges." .
+
+# ---------- Data properties ----------
+ord:partyId a owl:DatatypeProperty ;
+    rdfs:domain ord:Party ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifies the party" .
+
+ord:name a owl:DatatypeProperty ;
+    rdfs:domain ord:Party ;
+    rdfs:range xsd:string .
+
+ord:email a owl:DatatypeProperty ;
+    rdfs:domain ord:Party ;
+    rdfs:range xsd:string ;
+    ord:piiClassification "personal" ;
+    skos:example "jane@example.com" .
+
+ord:tier a owl:DatatypeProperty ;
+    rdfs:domain ord:Customer ;
+    rdfs:range ord:CustomerTier .
+
+ord:since a owl:DatatypeProperty ;
+    rdfs:domain ord:Customer ;
+    rdfs:range xsd:date .
+
+ord:orderNumber a owl:DatatypeProperty ;
+    rdfs:domain ord:Order ;
+    rdfs:range xsd:string .
+
+ord:total a owl:DatatypeProperty ;
+    rdfs:domain ord:Order ;
+    rdfs:range xsd:decimal .
+
+ord:status a owl:DatatypeProperty ;
+    rdfs:domain ord:Order ;
+    rdfs:range ord:OrderStatus .
+
+ord:placedAt a owl:DatatypeProperty ;
+    rdfs:domain ord:Order ;
+    rdfs:range xsd:dateTime .
+
+ord:sku a owl:DatatypeProperty ;
+    rdfs:domain ord:Product ;
+    rdfs:range xsd:string ;
+    skos:example "AB-1234" ;
+    skos:altLabel "product code"@en ;
+    ord:abbreviation "SKU" .
+
+ord:price a owl:DatatypeProperty ;
+    rdfs:domain ord:Product ;
+    rdfs:range xsd:decimal .
+
+ord:leadTimeDays a owl:DatatypeProperty ;
+    rdfs:domain ord:Supplier ;
+    rdfs:range xsd:integer .
+
+# ---------- Annotations on statements ----------
+[] a owl:Axiom ;
+    owl:annotatedSource ord:Customer ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedTarget ord:Party ;
+    dcterms:source "CRM data model v2" .

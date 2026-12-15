@@ -26,6 +26,8 @@ import type {
 import { toLocalName, uid } from './lib/names'
 import { assertionCandidates, propKey } from './lib/properties'
 import { SAMPLE_MODEL } from './lib/sample'
+import { mapResult, ReasonerUnavailable, runReasoner, type Inferences } from './lib/reasoner'
+import { toTurtle } from './lib/turtle'
 
 export type LinkKind = 'objectProperty' | 'subClassOf'
 export type PropertyLayout = 'attached' | 'inside' | 'graph'
@@ -86,6 +88,18 @@ type State = {
   inspectorLastFloat: { x: number; y: number; w: number; h: number } | null
   paletteCollapsed: boolean
   setPaletteCollapsed: (c: boolean) => void
+  /** the reasoner's last findings (not saved, not part of undo) */
+  inference: Inferences | null
+  /** a reasoning run is in progress */
+  reasoning: boolean
+  /** why the last run failed; unavailable = the service isn't running */
+  reasonError: { message: string; unavailable: boolean } | null
+  /** draw inferred links on the canvas */
+  showInferred: boolean
+  setShowInferred: (v: boolean) => void
+  /** send the model to the reasoner and keep what it finds */
+  reason: () => Promise<void>
+  clearInference: () => void
   /** how links are drawn unless a link sets its own line style */
   defaultLineStyle: LineStyle
   setDefaultLineStyle: (l: LineStyle) => void
@@ -687,15 +701,36 @@ export const useStore = create<State>()(
       setInspectorFloat: (r) => set(r ? { inspectorFloat: r, inspectorLastFloat: r } : { inspectorFloat: null }),
       paletteCollapsed: false,
       setPaletteCollapsed: (c) => set({ paletteCollapsed: c }),
+      inference: null,
+      reasoning: false,
+      reasonError: null,
+      showInferred: true,
+      setShowInferred: (v) => set({ showInferred: v }),
+      reason: async () => {
+        if (get().reasoning) return
+        const { meta, nodes, edges } = get()
+        const turtle = toTurtle(meta, nodes, edges)
+        set({ reasoning: true, reasonError: null })
+        try {
+          const result = await runReasoner(turtle)
+          set({ inference: mapResult(result, turtle, meta, nodes), reasoning: false })
+        } catch (e) {
+          set({
+            reasoning: false,
+            reasonError: { message: e instanceof Error ? e.message : String(e), unavailable: e instanceof ReasonerUnavailable },
+          })
+        }
+      },
+      clearInference: () => set({ inference: null, reasonError: null }),
       setDefaultLineStyle: (l) => set({ defaultLineStyle: l }),
       propNodePositions: {},
       selectNameOf: null,
       setPropNodePosition: (propId, p) => set({ propNodePositions: { ...get().propNodePositions, [propId]: p } }),
       load: (m) => {
         const o = ontologyOnly(m.meta, m.nodes, m.edges)
-        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges) })
+        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null })
       },
-      clear: () => set({ nodes: [], edges: [] }),
+      clear: () => set({ nodes: [], edges: [], inference: null }),
     }),
     {
       name: 'ontology-modeler',

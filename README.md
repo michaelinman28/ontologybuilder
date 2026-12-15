@@ -145,6 +145,41 @@ npm run dev      # http://localhost:5180
   versions are cleaned when opened: business elements and relations, API settings, abstract flags and value rules
   (defaults, read-only, min/max, length, patterns) are dropped.
 
+## Reasoning (HermiT)
+
+The checks in the side panel run as you type and catch common mistakes. For what *follows* from the model, run a
+real OWL 2 DL reasoner: [HermiT](http://www.hermit-reasoner.com/), in a small local service.
+
+1. Start it in a second terminal, in this folder (needs Java 17 or later; the first start builds it with the bundled
+   Maven wrapper, which downloads Maven and the libraries once):
+
+   ```
+   npm run reasoner
+   ```
+
+   It listens on 127.0.0.1:8095 only (`REASONER_PORT` changes that); the dev server forwards `/reasoner` to it.
+2. Press **⚙ Reason** in the toolbar. The model panel lists what the reasoner found:
+   - **individuals' classes**: *MariaOkafor is a HighRiskPatient* (she has a severe condition) — shown on the card as
+     *Patient → HighRiskPatient*;
+   - **subclasses** that follow from definitions and **classes that are the same**;
+   - **facts** implied by chains, sub-properties, inverses and symmetry: *MariaOkafor receivedCareFrom
+     StMarysHospital*;
+   - **classes that can have no members** (outlined red) and whether the whole ontology is **inconsistent**.
+
+   Inferred links are drawn grey and dashed on the canvas (*Show inferred links* turns them off). Class and individual
+   panels have an *Inferred by the reasoner* section.
+3. **Why?** next to any inference (and under an inconsistency) asks the reasoner for its justifications: the smallest
+   sets of statements it follows from, in Manchester syntax. Names in them select the element; keywords explain
+   themselves on hover.
+
+Inferences are never saved into the model, the undo history or the export. After an edit the results are marked out
+of date until you run it again. Values of datatypes outside OWL 2's datatype map (such as `xsd:date`) are treated as
+opaque, with a note.
+
+The service: `reasoner/` (Java 21, OWL API 5.5, HermiT 1.4.5, owlexplanation 5.0). `GET /health`,
+`POST /reason` (Turtle in, JSON out), `POST /explain` (`{ turtle, question }`). Its tests run on the samples:
+`npm run fixtures` exports them, then `cd reasoner` and `./mvnw test` (`mvnw.cmd test` on Windows).
+
 ## Exporting OWL in a build
 
 Write the OWL file from a saved model, no browser needed:
@@ -160,7 +195,8 @@ npm test
 ```
 
 Vitest runs `tests/`: both samples are checked for problems, exported, imported back with no notes and re-exported to
-the same OWL; each OWL feature is checked for export, import and the mistakes the checks should catch.
+the same OWL; each OWL feature is checked for export, import and the mistakes the checks should catch; the reasoner
+client is tested against a recorded answer from the service (no Java needed).
 
 ## Structure
 - `src/types.ts`: model types
@@ -173,4 +209,6 @@ the same OWL; each OWL feature is checked for export, import and the mistakes th
 - `src/components/PropertyAxioms.tsx`: equivalent property, declared domain and range, property chains
 - `src/components/IndividualPanels.tsx`: panels for individuals, their links, and a class's individuals
 - `src/lib/model.ts`: helpers (hierarchy, link names, cleaning older models); `src/lib/validate.ts`: model checks
+- `src/lib/reasoner.ts`, `src/components/ReasonerPanel.tsx`, `src/components/InferredEdge.tsx`: reasoner client, results, inferred links
+- `reasoner/`: the HermiT service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export

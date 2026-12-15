@@ -1,4 +1,5 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { InferredEdge } from './InferredEdge'
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position, type EdgeProps, getStraightPath, useInternalNode, useReactFlow } from '@xyflow/react'
 import type { AppEdge } from '../types'
 import { useStore } from '../store'
@@ -267,6 +268,12 @@ export function EdgeMarkers() {
             <path d="M0,0 L10,5 L0,10 Z" fill={STROKE[k]} />
           </marker>
         ))}
+        <marker id="m-inferred-subclass" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#94a3b8" strokeWidth="1.2" />
+        </marker>
+        <marker id="m-inferred-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8" />
+        </marker>
         <marker id="m-arrow-dataProp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 Z" fill={DATA_PROP_COLOR} />
         </marker>
@@ -320,4 +327,4 @@ export function DataPropEdge(props: EdgeProps<DataPropEdgeT>) {
   )
 }
 
-export const edgeTypes = { labeled: LabeledEdge, dataProp: DataPropEdge }
+export const edgeTypes = { labeled: LabeledEdge, dataProp: DataPropEdge, inferred: InferredEdge }

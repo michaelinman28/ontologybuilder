@@ -1,0 +1,188 @@
+import type { AppNode, OntologyMeta } from '../types'
+import { individualLocalName } from './model'
+import { toLocalName } from './names'
+import { propKey } from './properties'
+
+/**
+ * Client for the reasoner service (npm run reasoner → HermiT on 127.0.0.1:8095, proxied by Vite at /reasoner).
+ * The service answers by IRI; this module maps IRIs back to canvas elements.
+ */
+
+/** What the service returns from /reason. */
+export type ReasonerResult = {
+  reasoner: string
+  consistent: boolean
+  elapsedMs: number
+  unsatisfiable: string[]
+  subClassOf: { sub: string; sup: string }[]
+  equivalent: string[][]
+  types: { individual: string; cls: string }[]
+  facts: { subject: string; property: string; object: string }[]
+  notes: string[]
+}
+
+/** One statement of an explanation, in Manchester syntax, with the IRIs it mentions. */
+export type Statement = { text: string; iris: string[] }
+
+/** An inference to explain. */
+export type Question =
+  | { kind: 'subClassOf' | 'equivalent'; sub: string; sup: string }
+  | { kind: 'type'; individual: string; cls: string }
+  | { kind: 'fact'; subject: string; property: string; object: string }
+  | { kind: 'unsatisfiable'; cls: string }
+  | { kind: 'inconsistent' }
+
+/** The reasoner's findings, by canvas element. Kept outside the model: never saved, undone or exported. */
+export type Inferences = {
+  /** the Turtle that was reasoned over; explanations are asked about the same text */
+  turtle: string
+  reasoner: string
+  elapsedMs: number
+  consistent: boolean
+  notes: string[]
+  /** class ids that can have no members */
+  unsatisfiable: string[]
+  /** a class found to be below another one (not stated) */
+  subClassOf: { sub: string; sup: string; why: Question }[]
+  /** groups of classes found to be the same */
+  equivalent: { classes: string[]; why: Question }[]
+  /** an individual found to be a member of a class */
+  types: { individual: string; cls: string; why: Question }[]
+  /** a fact between individuals that follows (property is the model's name) */
+  facts: { subject: string; property: string; object: string; why: Question }[]
+  /** IRIs the service named that aren't on the canvas (from imports, or renamed since) */
+  unknown: number
+}
+
+export class ReasonerUnavailable extends Error {}
+
+const BASE = '/reasoner'
+
+/** The IRI of every class, enumeration and individual, and of property names, as the Turtle export writes them. */
+export function iriIndex(meta: OntologyMeta, nodes: AppNode[]) {
+  const ns = `${meta.baseIri.replace(/[#/]+$/, '')}#`
+  const byIri = new Map<string, string>()
+  const iriOf = new Map<string, string>()
+  for (const n of nodes) {
+    const local = n.type === 'individual' ? individualLocalName(n.data.label) : toLocalName(n.data.label, true)
+    byIri.set(ns + local, n.id)
+    iriOf.set(n.id, ns + local)
+  }
+  return {
+    ns,
+    /** canvas id of a class, enumeration or individual */
+    node: (iri: string) => byIri.get(iri),
+    /** IRI of a canvas element */
+    iri: (id: string) => iriOf.get(id),
+    /** a property's model name from its IRI (local names are the model's names) */
+    property: (iri: string) => (iri.startsWith(ns) ? iri.slice(ns.length) : undefined),
+    /** IRI of a property name */
+    propertyIri: (name: string) => ns + propKey(name),
+  }
+}
+
+/** Map the service's answer onto canvas elements. */
+export function mapResult(result: ReasonerResult, turtle: string, meta: OntologyMeta, nodes: AppNode[]): Inferences {
+  const idx = iriIndex(meta, nodes)
+  let unknown = 0
+  const known = <T>(x: T | undefined): x is T => {
+    if (x === undefined) unknown++
+    return x !== undefined
+  }
+  const out: Inferences = {
+    turtle,
+    reasoner: result.reasoner,
+    elapsedMs: result.elapsedMs,
+    consistent: result.consistent,
+    notes: result.notes ?? [],
+    unsatisfiable: result.unsatisfiable.map(idx.node).filter(known),
+    subClassOf: [],
+    equivalent: [],
+    types: [],
+    facts: [],
+    unknown: 0,
+  }
+  for (const r of result.subClassOf) {
+    const sub = idx.node(r.sub)
+    const sup = idx.node(r.sup)
+    if (known(sub) && known(sup)) out.subClassOf.push({ sub, sup, why: { kind: 'subClassOf', sub: r.sub, sup: r.sup } })
+  }
+  for (const g of result.equivalent) {
+    const classes = g.map(idx.node)
+    if (classes.every(known) && classes.length > 1) {
+      out.equivalent.push({ classes: classes as string[], why: { kind: 'equivalent', sub: g[0], sup: g[1] } })
+    }
+  }
+  for (const t of result.types) {
+    const individual = idx.node(t.individual)
+    const cls = idx.node(t.cls)
+    if (known(individual) && known(cls)) out.types.push({ individual, cls, why: { kind: 'type', ...t } })
+  }
+  for (const f of result.facts) {
+    const subject = idx.node(f.subject)
+    const object = idx.node(f.object)
+    const property = idx.property(f.property)
+    if (known(subject) && known(object) && known(property)) out.facts.push({ subject, property, object, why: { kind: 'fact', ...f } })
+  }
+  out.unknown = unknown
+  return out
+}
+
+async function call<T>(path: string, init: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(BASE + path, init)
+  } catch {
+    throw new ReasonerUnavailable('The reasoner service is not running.')
+  }
+  // with nothing listening on the port, the dev server's proxy answers an error status (500 in Vite) with no JSON body
+  const text = await res.text()
+  let body: unknown
+  try {
+    body = text ? JSON.parse(text) : undefined
+  } catch {
+    body = undefined
+  }
+  const error = typeof body === 'object' && body && 'error' in body ? String((body as { error: unknown }).error) : undefined
+  if (!res.ok) {
+    if (!error && (res.status >= 500 || res.status === 404)) {
+      throw new ReasonerUnavailable('The reasoner service is not running.')
+    }
+    throw new Error(error ?? `The reasoner answered ${res.status}.`)
+  }
+  if (body === undefined) throw new Error('The reasoner sent an empty answer.')
+  return body as T
+}
+
+/** Classify the ontology. */
+export function runReasoner(turtle: string): Promise<ReasonerResult> {
+  return call<ReasonerResult>('/reason', { method: 'POST', headers: { 'Content-Type': 'text/turtle' }, body: turtle })
+}
+
+/** Justifications for one inference: each is a smallest set of statements it follows from. */
+export async function explain(turtle: string, question: Question): Promise<Statement[][]> {
+  const r = await call<{ explanations: Statement[][] }>('/explain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ turtle, question }),
+  })
+  return r.explanations
+}
+
+/** Manchester keywords in plain words, for tooltips. */
+export const MANCHESTER_HELP: Record<string, string> = {
+  SubClassOf: 'every member of the first is a member of the second',
+  EquivalentTo: 'the two have exactly the same members',
+  DisjointWith: 'nothing is a member of both',
+  Type: 'the individual is a member of the class',
+  Domain: 'anything that has this property is a member of the class',
+  Range: 'every value of this property is a member of the class',
+  InverseOf: 'the same relationship read the other way round',
+  'SubPropertyOf:': 'every pair related by the first is related by the second',
+  some: 'at least one value is a member of the class',
+  only: 'every value (if there are any) is a member of the class',
+  value: 'has this particular value',
+  exactly: 'exactly this many values',
+  min: 'at least this many values',
+  max: 'at most this many values',
+}

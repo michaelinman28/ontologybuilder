@@ -321,6 +321,46 @@ function validateProperties(nodes: AppNode[], edges: AppEdge[]): Issue[] {
     }
   }
 
+  // ---- a sub-property used outside its parent's domain ----
+  const a = (word: string) => (/^[AEIOU]/i.test(word) ? `an ${word}` : `a ${word}`)
+  // every value of a sub-property is a value of its parent, so the parent's domain applies to it too: a reasoner
+  // infers that anything with the sub-property belongs to one of the parent's classes (or finds a contradiction)
+  const labelOf = (id: string) => nodes.find((n) => n.id === id)?.data.label ?? '?'
+  const inDomain = (cls: string, domain: string[]) => domain.some((d) => subsumedBy(cls, d))
+  const dataDomain = new Map<string, string[]>()
+  for (const n of nodes) {
+    if (n.type !== 'class') continue
+    for (const p of n.data.dataProperties) if (p.name.trim()) dataDomain.set(propKey(p.name), [...(dataDomain.get(propKey(p.name)) ?? []), n.id])
+  }
+  for (const n of nodes) {
+    if (n.type !== 'class') continue
+    for (const p of n.data.dataProperties) {
+      const domain = p.superProperty?.trim() ? dataDomain.get(propKey(p.superProperty)) : undefined
+      if (!domain?.length || inDomain(n.id, domain)) continue
+      issues.push({
+        level: 'warning',
+        message: `${n.data.label}.${p.name} is a sub-property of ${p.superProperty}, which only ${domain.map(labelOf).join(', ')} have: a reasoner will infer that every ${n.data.label} with ${a(p.name)} is one of those (add ${p.superProperty} to ${n.data.label} as well)`,
+        targetId: n.id,
+      })
+    }
+  }
+  const objDomain = new Map<string, string[]>()
+  for (const e of edges) {
+    if (e.data?.kind !== 'objectProperty' || !e.data.label.trim()) continue
+    const k = propKey(e.data.label)
+    objDomain.set(k, e.data.declaredDomain ? [e.data.declaredDomain] : [...(objDomain.get(k) ?? []), e.source])
+  }
+  for (const e of edges) {
+    if (e.data?.kind !== 'objectProperty' || !e.data.superProperty?.trim()) continue
+    const domain = objDomain.get(propKey(e.data.superProperty))
+    if (!domain?.length || inDomain(e.source, domain)) continue
+    issues.push({
+      level: 'warning',
+      message: `${labelOf(e.source)} ${e.data.label}: it is a sub-property of ${e.data.superProperty}, whose links start only from ${[...new Set(domain)].map(labelOf).join(', ')}, so a reasoner will infer every ${labelOf(e.source)} with this link is one of those`,
+      targetId: e.id,
+    })
+  }
+
   // ---- class restrictions (and individuals' memberships given as restrictions) ----
   for (const n of nodes) {
     const list = n.type === 'class' ? n.data.restrictions : n.type === 'individual' ? n.data.typeRestrictions : undefined
