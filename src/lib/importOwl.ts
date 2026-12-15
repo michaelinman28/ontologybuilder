@@ -1,0 +1,945 @@
+import {
+  CHARACTERISTICS,
+  type Annotation,
+  type AppEdge,
+  type AppNode,
+  type Cardinality,
+  type Characteristic,
+  type ClassNodeT,
+  type CustomAnnotationProperty,
+  type DataProperty,
+  type EdgeData,
+  type FillerExpr,
+  type NegativeFact,
+  type OntologyMeta,
+  type PropertyValue,
+  type Range,
+  type Restriction,
+  type SavedModel,
+  type XsdType,
+} from '../types'
+import { BUILTIN_ANNOTATION_PROPERTIES, DEFAULT_CUSTOM_PROPERTIES } from './annotations'
+import { CHARACTERISTIC_INFO } from './characteristics'
+import { toLocalName, uid } from './names'
+import { NS, parseRdf, type RdfFormat, type Term, type Triple } from './rdf'
+import { bestHandles } from './model'
+
+export type ImportReport = {
+  counts: { label: string; n: number }[]
+  /** things that were simplified or left out */
+  notes: string[]
+}
+
+const RDF_TYPE = `${NS.rdf}type`
+const SUBCLASS = `${NS.rdfs}subClassOf`
+const o = (local: string) => `${NS.owl}${local}`
+
+/** Local part of an IRI: after the last # or /. */
+const localOf = (iri: string) => iri.replace(/^.*[#/]/, '') || iri
+const nsOf = (iri: string) => iri.slice(0, iri.length - localOf(iri).length)
+const key = (t: Term) => (t.kind === 'bnode' ? `_:${t.value}` : t.value)
+
+const XSD_MAP: Record<string, XsdType> = {
+  string: 'string', normalizedString: 'string', token: 'string', language: 'string', Name: 'string', NCName: 'string',
+  integer: 'integer', int: 'integer', long: 'integer', short: 'integer', byte: 'integer',
+  nonNegativeInteger: 'integer', positiveInteger: 'integer', negativeInteger: 'integer', nonPositiveInteger: 'integer',
+  unsignedInt: 'integer', unsignedLong: 'integer', unsignedShort: 'integer', unsignedByte: 'integer',
+  decimal: 'decimal', float: 'decimal', double: 'decimal',
+  boolean: 'boolean', date: 'date', dateTime: 'dateTime', dateTimeStamp: 'dateTime', anyURI: 'anyURI',
+}
+
+/** "realizedBy" → "realized by" */
+const decamel = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+
+/**
+ * Reads an OWL ontology (Turtle, N-Triples or RDF/XML) into a model.
+ * Maps what the canvas can show — classes, hierarchy, data and object properties with cardinalities,
+ * keys, enumerations, characteristics, disjointness and annotations —
+ * and reports what it had to simplify or leave out.
+ */
+export function importOwl(text: string, format?: RdfFormat): { model: SavedModel; report: ImportReport } {
+  const { triples, prefixes } = parseRdf(text, format)
+  if (triples.length === 0) throw new Error('No RDF statements found in the file.')
+  const notes: string[] = []
+
+  // ---------- index ----------
+  const bySubject = new Map<string, Triple[]>()
+  for (const t of triples) {
+    const k = key(t.s)
+    const list = bySubject.get(k)
+    if (list) list.push(t)
+    else bySubject.set(k, [t])
+  }
+  const about = (s: Term | string) => bySubject.get(typeof s === 'string' ? s : key(s)) ?? []
+  const objs = (s: Term | string, p: string) => about(s).filter((t) => t.p === p).map((t) => t.o)
+  const obj = (s: Term | string, p: string) => objs(s, p)[0]
+  const typesOf = (s: Term | string) => objs(s, RDF_TYPE).filter((t) => t.kind === 'iri').map((t) => t.value)
+  const subjectsOfType = (type: string) =>
+    triples.filter((t) => t.p === RDF_TYPE && t.o.kind === 'iri' && t.o.value === type).map((t) => t.s)
+  const listItems = (head: Term | undefined): Term[] => {
+    const out: Term[] = []
+    const seen = new Set<string>()
+    let cur = head
+    while (cur && !(cur.kind === 'iri' && cur.value === `${NS.rdf}nil`) && !seen.has(key(cur))) {
+      seen.add(key(cur))
+      const first = obj(cur, `${NS.rdf}first`)
+      if (first) out.push(first)
+      cur = obj(cur, `${NS.rdf}rest`)
+    }
+    return out
+  }
+  const int = (t: Term | undefined) => (t?.kind === 'literal' && /^\d+$/.test(t.value.trim()) ? Number(t.value) : undefined)
+
+  const BUILTIN_NS = [NS.rdf, NS.rdfs, NS.owl, NS.xsd]
+  const isBuiltinIri = (iri: string) => BUILTIN_NS.some((n) => iri.startsWith(n))
+  // files exported by earlier versions of this app may carry a business-model layer in <base>/business#: skip it
+  const isBusinessNs = (ns: string) => ns.endsWith('/business#')
+  const isBusinessMeta = (iri: string) => isBusinessNs(nsOf(iri))
+
+  // ---------- what is what ----------
+  const classIris = new Set<string>()
+  for (const s of [...subjectsOfType(o('Class')), ...subjectsOfType(`${NS.rdfs}Class`)]) {
+    if (s.kind === 'iri' && !isBuiltinIri(s.value) && !isBusinessMeta(s.value)) classIris.add(s.value)
+  }
+  for (const t of triples) {
+    if (t.p !== SUBCLASS) continue
+    if (t.s.kind === 'iri' && !isBuiltinIri(t.s.value)) classIris.add(t.s.value)
+    if (t.o.kind === 'iri' && !isBuiltinIri(t.o.value) && !isBusinessMeta(t.o.value)) classIris.add(t.o.value)
+  }
+
+  /** an enumeration's values, from owl:oneOf directly or inside an equivalent datatype */
+  const enumValues = (s: Term): string[] | undefined => {
+    const direct = obj(s, o('oneOf'))
+    if (direct) return listItems(direct).filter((t) => t.kind === 'literal').map((t) => t.value)
+    for (const eq of objs(s, o('equivalentClass'))) {
+      if (eq.kind !== 'bnode') continue
+      const inner = obj(eq, o('oneOf'))
+      if (inner) return listItems(inner).filter((t) => t.kind === 'literal').map((t) => t.value)
+    }
+    return undefined
+  }
+  const enumIris = new Set<string>()
+  for (const s of subjectsOfType(`${NS.rdfs}Datatype`)) {
+    if (s.kind === 'iri' && !isBuiltinIri(s.value) && enumValues(s)) enumIris.add(s.value)
+  }
+  for (const e of enumIris) classIris.delete(e)
+
+  const dataPropIris = subjectsOfType(o('DatatypeProperty')).filter((s) => s.kind === 'iri').map((s) => s.value)
+  const objPropIris = subjectsOfType(o('ObjectProperty'))
+    .filter((s) => s.kind === 'iri' && !isBusinessNs(nsOf(s.value)))
+    .map((s) => s.value)
+  const annotationPropIris = new Set(subjectsOfType(o('AnnotationProperty')).filter((s) => s.kind === 'iri').map((s) => s.value))
+  const propertyIris = new Set([...dataPropIris, ...objPropIris])
+
+  // ---------- ontology header, namespace, prefix ----------
+  const ontology = subjectsOfType(o('Ontology')).find((s) => s.kind === 'iri')
+  const nsCount = new Map<string, number>()
+  for (const c of classIris) nsCount.set(nsOf(c), (nsCount.get(nsOf(c)) ?? 0) + 1)
+  const mainNs = [...nsCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+  const baseIri = (ontology?.value ?? mainNs ?? 'https://example.org/ontology').replace(/[#/]+$/, '')
+  const prefix =
+    Object.entries(prefixes).find(([p, ns]) => p && (ns === mainNs || ns === `${baseIri}#` || ns === `${baseIri}/`))?.[0] ??
+    (toLocalName(localOf(baseIri), false).replace(/[^a-z]/gi, '').slice(0, 6).toLowerCase() || 'ex')
+  if (mainNs && mainNs !== `${baseIri}#`) {
+    notes.push(`Classes use the namespace ${mainNs}; this app writes IRIs as ${baseIri}#Name, so exported IRIs will differ.`)
+  }
+
+  // ---------- annotations ----------
+  const builtinByIri = new Map<string, string>()
+  const expand = (curie: string) => {
+    const [p, l] = curie.split(':')
+    return ((NS as Record<string, string>)[p] ?? '') + l
+  }
+  for (const b of BUILTIN_ANNOTATION_PROPERTIES) {
+    builtinByIri.set(expand(b.curie), b.curie)
+    if (b.curie.startsWith('dcterms:')) builtinByIri.set(NS.dc + b.curie.slice(8), b.curie) // DC elements → terms
+  }
+  const customs = new Map<string, CustomAnnotationProperty>()
+  /** the annotation property key for a predicate, creating a custom property when needed */
+  const annotationKey = (p: string, sample: Term): string | undefined => {
+    const builtin = builtinByIri.get(p)
+    if (builtin) return builtin
+    if (p.startsWith(NS.rdf) || p.startsWith(NS.owl) || p.startsWith(NS.rdfs)) return undefined
+    if (propertyIris.has(p) || isBusinessNs(nsOf(p))) return undefined
+    if (!annotationPropIris.has(p) && sample.kind !== 'literal' && sample.kind !== 'iri') return undefined
+    const existing = customs.get(p)
+    if (existing) return existing.id
+    const local = localOf(p)
+    const known = DEFAULT_CUSTOM_PROPERTIES.find((d) => d.localName.toLowerCase() === toLocalName(local, false).toLowerCase())
+    const label = obj(p, `${NS.rdfs}label`)
+    const comment = obj(p, `${NS.rdfs}comment`)
+    const c: CustomAnnotationProperty = known ?? {
+      id: uid('ap'),
+      localName: toLocalName(local, false),
+      label: label?.kind === 'literal' ? label.value : decamel(local).replace(/^./, (x) => x.toUpperCase()),
+      description: comment?.kind === 'literal' ? comment.value : '',
+      kind: sample.kind === 'iri' ? 'iri' : 'text',
+    }
+    customs.set(p, c)
+    return c.id
+  }
+  let annotationCount = 0
+  /** annotations on a subject, skipping statements already used for something else */
+  const annotationsOf = (s: Term | string, skip: Set<Triple> = new Set()): Annotation[] => {
+    const out: Annotation[] = []
+    for (const t of about(s)) {
+      if (skip.has(t) || t.o.kind === 'bnode') continue
+      const k = annotationKey(t.p, t.o)
+      if (!k) continue
+      out.push({
+        id: uid('an'),
+        property: k,
+        value: t.o.value,
+        ...(t.o.kind === 'literal' && t.o.lang ? { lang: t.o.lang } : {}),
+      })
+    }
+    annotationCount += out.length
+    return out.length ? out : (undefined as unknown as Annotation[])
+  }
+  const literalPref = (ts: Triple[]) =>
+    ts.find((t) => t.o.kind === 'literal' && !t.o.lang) ?? ts.find((t) => t.o.kind === 'literal' && t.o.lang?.startsWith('en')) ?? ts[0]
+  /** name, definition and remaining annotations of an element */
+  const describe = (iri: string, upperFirst: boolean) => {
+    const local = localOf(iri)
+    const skip = new Set<Triple>()
+    const labels = about(iri).filter((t) => t.p === `${NS.rdfs}label` && t.o.kind === 'literal')
+    // use the label as the name when it produces the same IRI, so names and IRIs round-trip
+    const named = labels.find((t) => toLocalName(t.o.value, upperFirst) === local)
+    if (named) skip.add(named)
+    const defs = about(iri).filter((t) => t.p === `${NS.skos}definition` && t.o.kind === 'literal')
+    const comments = about(iri).filter((t) => t.p === `${NS.rdfs}comment` && t.o.kind === 'literal')
+    const def = literalPref(defs.length ? defs : comments)
+    if (def) skip.add(def)
+    return { label: named?.o.value ?? local, description: def?.o.value ?? '', annotations: annotationsOf(iri, skip) }
+  }
+
+  // ---------- restrictions ----------
+  // card: min/max/exact counts; some: someValuesFrom; all: allValuesFrom; value: hasValue
+  type Restr = { cls: string; prop: string; onClass?: string; filler?: Term; min: number; max?: number; kind: 'card' | 'some' | 'all' | 'value'; node: Term }
+  const restrictions: Restr[] = []
+  let complexExpressions = 0
+  /** a restriction class expression, or undefined when it is something else */
+  const parseRestriction = (cls: string, sup: Term): Restr | undefined => {
+    const prop = obj(sup, o('onProperty'))
+    if (prop?.kind !== 'iri') return undefined
+    const exact = int(obj(sup, o('cardinality'))) ?? int(obj(sup, o('qualifiedCardinality')))
+    const min = int(obj(sup, o('minCardinality'))) ?? int(obj(sup, o('minQualifiedCardinality')))
+    const max = int(obj(sup, o('maxCardinality'))) ?? int(obj(sup, o('maxQualifiedCardinality')))
+    const some = obj(sup, o('someValuesFrom'))
+    const all = obj(sup, o('allValuesFrom'))
+    const value = obj(sup, o('hasValue'))
+    const qualifier = obj(sup, o('onClass')) ?? obj(sup, o('onDataRange'))
+    const filler = some ?? all ?? value ?? qualifier
+    const kind = some ? 'some' : all ? 'all' : value ? 'value' : 'card'
+    if (kind === 'card' && exact === undefined && min === undefined && max === undefined) return undefined
+    return {
+      cls,
+      prop: prop.value,
+      onClass: (some ?? all ?? qualifier)?.kind === 'iri' ? (some ?? all ?? qualifier)!.value : undefined,
+      filler,
+      min: exact ?? min ?? 0,
+      max: exact ?? max,
+      kind,
+      node: sup,
+    }
+  }
+  for (const c of classIris) {
+    for (const sup of objs(c, SUBCLASS)) {
+      if (sup.kind !== 'bnode') continue
+      const r = parseRestriction(c, sup)
+      if (r) restrictions.push(r)
+      else complexExpressions++
+    }
+  }
+  const declares = (p: string, what: 'domain' | 'range') => objs(p, `${NS.rdfs}${what}`).length > 0
+  const restrictionFor = (cls: string, prop: string, target?: string) => {
+    const rs = restrictions.filter((r) => r.kind === 'card' && r.cls === cls && r.prop === prop && (!target || !r.onClass || r.onClass === target))
+    if (!rs.length) return undefined
+    return { min: Math.max(...rs.map((r) => r.min)), max: rs.some((r) => r.max !== undefined) ? Math.min(...rs.filter((r) => r.max !== undefined).map((r) => r.max!)) : undefined }
+  }
+  const toCardinality = (r: { min: number; max?: number } | undefined, functional: boolean): Cardinality => {
+    if (!r) return functional ? '0..1' : '0..*'
+    const one = r.max === 1 || functional
+    if (r.min >= 1) return one ? '1' : '1..*'
+    return one ? '0..1' : '0..*'
+  }
+  /** class IRIs named by a domain/range: a class or a union of classes */
+  const classMembers = (t: Term | undefined): string[] => {
+    if (!t) return []
+    if (t.kind === 'iri') return classIris.has(t.value) ? [t.value] : []
+    if (t.kind === 'bnode') return listItems(obj(t, o('unionOf'))).flatMap(classMembers)
+    return []
+  }
+
+  // ---------- nodes ----------
+  const idOf = new Map<string, string>()
+  const nodes: AppNode[] = []
+  for (const c of classIris) {
+    const d = describe(c, true)
+    const id = uid('c')
+    idOf.set(c, id)
+    nodes.push({ id, type: 'class', position: { x: 0, y: 0 }, data: { ...d, dataProperties: [] } })
+  }
+  for (const e of enumIris) {
+    const d = describe(e, true)
+    const id = uid('en')
+    idOf.set(e, id)
+    nodes.push({ id, type: 'enum', position: { x: 0, y: 0 }, data: { ...d, values: enumValues({ kind: 'iri', value: e }) ?? [] } })
+  }
+  const classNode = (iri: string) => nodes.find((n): n is ClassNodeT => n.type === 'class' && n.id === idOf.get(iri))
+
+  // the names properties got in the model, for sub-properties and class restrictions
+  const dataNameOf = new Map<string, string>()
+  const objNameOf = new Map<string, string>()
+  const superIris = new Set(triples.filter((t) => t.p === `${NS.rdfs}subPropertyOf` && t.o.kind === 'iri').map((t) => t.o.value))
+
+  // ---------- data properties ----------
+  let unknownRanges = 0
+  let noCardinality = 0
+  const noDomain: string[] = []
+  for (const p of dataPropIris) {
+    const domains = new Set(objs(p, `${NS.rdfs}domain`).flatMap(classMembers))
+    // a class restriction makes the class a domain when it counts values, or when nothing else says where the property is used
+    for (const r of restrictions) if (r.prop === p && classIris.has(r.cls) && (r.kind === 'card' || !declares(p, 'domain'))) domains.add(r.cls)
+    if (domains.size === 0) {
+      noDomain.push(localOf(p))
+      continue
+    }
+    const rangeTerm = obj(p, `${NS.rdfs}range`)
+    let range: Range = 'string'
+    if (rangeTerm?.kind === 'iri') {
+      if (enumIris.has(rangeTerm.value)) range = `enum:${idOf.get(rangeTerm.value)}`
+      else if (rangeTerm.value.startsWith(NS.xsd) && XSD_MAP[localOf(rangeTerm.value)]) range = XSD_MAP[localOf(rangeTerm.value)]
+      else if (rangeTerm.value !== `${NS.rdfs}Literal`) unknownRanges++
+    } else if (rangeTerm?.kind === 'bnode') {
+      const values = enumValues(rangeTerm)
+      if (values) {
+        // an inline list of values becomes its own enumeration
+        const id = uid('en')
+        nodes.push({ id, type: 'enum', position: { x: 0, y: 0 }, data: { label: toLocalName(`${localOf(p)} values`, true), description: '', values } })
+        range = `enum:${id}`
+      } else unknownRanges++
+    }
+    const d = describe(p, false)
+    const functional = typesOf(p).includes(o('FunctionalProperty'))
+    for (const c of domains) {
+      const r = restrictionFor(c, p)
+      // OWL's default is "any number". When a class states cardinalities for its other data properties, one
+      // without one really is 0..*; when it states none at all, single-valued is the likelier intent.
+      const classUsesRestrictions = restrictions.some((x) => x.kind === 'card' && x.cls === c && dataPropIris.includes(x.prop))
+      if (!r && !functional && !classUsesRestrictions) noCardinality++
+      const dp: DataProperty = {
+        id: uid('dp'),
+        name: d.label,
+        range,
+        required: (r?.min ?? 0) >= 1,
+        multiple: r ? r.max === undefined || r.max > 1 : !functional && classUsesRestrictions,
+        ...(d.description ? { description: d.description } : {}),
+        ...(d.annotations ? { annotations: d.annotations } : {}),
+      }
+      classNode(c)?.data.dataProperties.push(dp)
+    }
+    dataNameOf.set(p, d.label)
+  }
+  const noDomainShown = noDomain.filter((l) => ![...superIris].some((i) => localOf(i) === l))
+  noDomain.length = 0
+  noDomain.push(...noDomainShown)
+  if (noDomain.length) notes.push(`Data properties without a domain class were skipped: ${noDomain.slice(0, 8).join(', ')}${noDomain.length > 8 ? '…' : ''}.`)
+  if (unknownRanges) notes.push(`${unknownRanges} data property range(s) had no matching type here and became string.`)
+  if (noCardinality) notes.push(`${noCardinality} data property use(s) had no cardinality in the ontology; they were set to optional, single value.`)
+
+  // keys
+  for (const c of classIris) {
+    const keyProps = objs(c, o('hasKey')).flatMap((l) => listItems(l)).filter((t) => t.kind === 'iri').map((t) => localOf(t.value))
+    const n = classNode(c)
+    if (!n) continue
+    for (const dp of n.data.dataProperties) if (keyProps.includes(toLocalName(dp.name, false))) dp.key = true
+  }
+
+  // ---------- edges ----------
+  const edges: AppEdge[] = []
+  const addEdge = (source: string, target: string, data: EdgeData) => {
+    edges.push({ id: uid('e'), source, target, type: 'labeled', data })
+  }
+
+  // subclass links
+  const subPairs = new Set<string>()
+  const addSubclass = (child: string, parent: string) => {
+    const k = `${child}|${parent}`
+    if (child === parent || subPairs.has(k) || !idOf.has(child) || !idOf.has(parent)) return
+    subPairs.add(k)
+    addEdge(idOf.get(child)!, idOf.get(parent)!, { kind: 'subClassOf', label: '', cardinality: '0..*', inverse: '', description: '' })
+  }
+  for (const c of classIris) for (const sup of objs(c, SUBCLASS)) if (sup.kind === 'iri') addSubclass(c, sup.value)
+
+  // object properties
+  const consumed = new Set<string>()
+  const noEnds: string[] = []
+  let guessedPairs = 0
+  for (const p of objPropIris) {
+    if (consumed.has(p)) continue
+    const inverseTerm = obj(p, o('inverseOf'))
+    const inverse =
+      inverseTerm?.kind === 'iri'
+        ? inverseTerm.value
+        : triples.find((t) => t.p === o('inverseOf') && t.o.kind === 'iri' && t.o.value === p && t.s.kind === 'iri')?.s.value
+    const ends = (prop: string) => {
+      const doms = new Set(objs(prop, `${NS.rdfs}domain`).flatMap(classMembers))
+      const rngs = new Set(objs(prop, `${NS.rdfs}range`).flatMap(classMembers))
+      const cardDoms = new Set<string>()
+      const cardRngs = new Set<string>()
+      for (const r of restrictions) {
+        if (r.prop !== prop || !classIris.has(r.cls)) continue
+        // some/only restrictions only place a property that has no domain and range of its own
+        if (r.kind !== 'card' && (declares(prop, 'domain') || declares(prop, 'range'))) continue
+        doms.add(r.cls)
+        if (r.onClass && classIris.has(r.onClass)) rngs.add(r.onClass)
+        if (r.kind === 'card' && r.onClass && classIris.has(r.onClass)) {
+          cardDoms.add(r.cls)
+          cardRngs.add(r.onClass)
+        }
+      }
+      // a single declared domain (range) that no qualified restriction uses is a broader class stated on purpose:
+      // the links come from the restrictions, and the class is kept as the property's declared domain (range)
+      const single = (what: 'domain' | 'range') => {
+        const ts = objs(prop, `${NS.rdfs}${what}`)
+        return ts.length === 1 && ts[0].kind === 'iri' && classIris.has(ts[0].value) ? ts[0].value : undefined
+      }
+      let declaredDomain: string | undefined
+      let declaredRange: string | undefined
+      if (cardDoms.size && cardRngs.size) {
+        const dd = single('domain')
+        const dr = single('range')
+        if (dd && !cardDoms.has(dd)) {
+          doms.delete(dd)
+          declaredDomain = dd
+        }
+        if (dr && !cardRngs.has(dr)) {
+          rngs.delete(dr)
+          declaredRange = dr
+        }
+      }
+      return { doms: [...doms], rngs: [...rngs], declaredDomain, declaredRange }
+    }
+    // use whichever direction is described; the other becomes the inverse name
+    let prop = p
+    let other = inverse
+    let { doms, rngs, declaredDomain, declaredRange } = ends(p)
+    if ((!doms.length || !rngs.length) && inverse) {
+      const e = ends(inverse)
+      if (e.doms.length && e.rngs.length) {
+        prop = inverse
+        other = p
+        ;({ doms, rngs, declaredDomain, declaredRange } = e)
+      }
+    }
+    if (inverse) consumed.add(inverse)
+    if (!doms.length || !rngs.length) {
+      if (!superIris.has(p)) noEnds.push(localOf(p))
+      continue
+    }
+    const d = describe(prop, false)
+    objNameOf.set(prop, d.label)
+    if (other) objNameOf.set(other, localOf(other))
+    const types = typesOf(prop)
+    const characteristics = CHARACTERISTICS.filter((c: Characteristic) => types.includes(CHARACTERISTIC_INFO[c].owl.replace('owl:', NS.owl)))
+    const functional = characteristics.includes('functional')
+    // pair domains with ranges: qualified restrictions say exactly which; otherwise every combination
+    const pairs: [string, string][] = []
+    for (const dom of doms) {
+      const exact = restrictions
+        .filter((r) => r.cls === dom && r.prop === prop && r.onClass && rngs.includes(r.onClass) && (r.kind === 'card' || !(declares(prop, 'domain') || declares(prop, 'range'))))
+        .map((r) => r.onClass!)
+      const targets = exact.length ? [...new Set(exact)] : rngs
+      if (!exact.length && rngs.length > 1 && doms.length > 1) guessedPairs++
+      for (const t of targets) pairs.push([dom, t])
+    }
+    for (const [dom, rng] of pairs) {
+      addEdge(idOf.get(dom)!, idOf.get(rng)!, {
+        kind: 'objectProperty',
+        label: d.label,
+        cardinality: toCardinality(restrictionFor(dom, prop, rng), functional),
+        inverse: other ? localOf(other) : '',
+        description: d.description,
+        ...(d.annotations ? { annotations: d.annotations } : {}),
+        ...(characteristics.length ? { characteristics } : {}),
+        ...(declaredDomain ? { declaredDomain: idOf.get(declaredDomain) } : {}),
+        ...(declaredRange ? { declaredRange: idOf.get(declaredRange) } : {}),
+      })
+    }
+  }
+  if (noEnds.length) notes.push(`Object properties without a domain and range class were skipped: ${noEnds.slice(0, 8).join(', ')}${noEnds.length > 8 ? '…' : ''}.`)
+  // ---------- individuals ----------
+  const individualIris = new Set<string>()
+  const isNamed = (iri: string) => !isBuiltinIri(iri) && !isBusinessNs(nsOf(iri)) && !classIris.has(iri) && !enumIris.has(iri) && !propertyIris.has(iri) && !annotationPropIris.has(iri)
+  for (const t of triples) {
+    if (t.p !== RDF_TYPE || t.s.kind !== 'iri' || t.o.kind !== 'iri' || !isNamed(t.s.value)) continue
+    if (t.o.value === o('NamedIndividual') || classIris.has(t.o.value)) individualIris.add(t.s.value)
+  }
+  // members of closed classes and of AllDifferent lists are individuals too
+  for (const c of classIris) {
+    for (const eq of objs(c, o('equivalentClass'))) {
+      for (const m of listItems(obj(eq, o('oneOf')))) if (m.kind === 'iri' && isNamed(m.value)) individualIris.add(m.value)
+    }
+  }
+  let classExpressionTypes = 0
+  const pendingTypes: [string, Term][] = []
+  for (const iri of individualIris) {
+    const d = describe(iri, /^[A-Z]/.test(localOf(iri)))
+    const id = uid('in')
+    idOf.set(iri, id)
+    const values: PropertyValue[] = []
+    for (const t of about(iri)) {
+      if (!dataPropIris.includes(t.p) || t.o.kind !== 'literal') continue
+      values.push({ id: uid('pv'), property: dataNameOf.get(t.p) ?? localOf(t.p), value: t.o.value, ...(t.o.lang ? { lang: t.o.lang } : {}) })
+    }
+    nodes.push({ id, type: 'individual', position: { x: 0, y: 0 }, data: { label: d.label, description: d.description, values, ...(d.annotations ? { annotations: d.annotations } : {}) } })
+  }
+  for (const iri of individualIris) {
+    const id = idOf.get(iri)!
+    for (const t of about(iri)) {
+      if (t.p === RDF_TYPE) {
+        if (t.o.kind === 'iri' && classIris.has(t.o.value)) {
+          addEdge(id, idOf.get(t.o.value)!, { kind: 'instanceOf', label: '', cardinality: '0..*', inverse: '', description: '' })
+        } else if (t.o.kind === 'bnode') pendingTypes.push([iri, t.o])
+      } else if (objPropIris.includes(t.p) && t.o.kind === 'iri' && individualIris.has(t.o.value)) {
+        addEdge(id, idOf.get(t.o.value)!, { kind: 'assertion', label: objNameOf.get(t.p) ?? localOf(t.p), cardinality: '0..*', inverse: '', description: '' })
+      } else if ((t.p === o('sameAs') || t.p === o('differentFrom')) && t.o.kind === 'iri' && individualIris.has(t.o.value) && t.o.value !== iri) {
+        const field = t.p === o('sameAs') ? 'sameAs' : 'differentFrom'
+        for (const [a, b] of [[iri, t.o.value], [t.o.value, iri]]) {
+          const n = nodes.find((x) => x.id === idOf.get(a))
+          const other = idOf.get(b)!
+          if (n?.type === 'individual' && !n.data[field]?.includes(other)) n.data[field] = [...(n.data[field] ?? []), other]
+        }
+      }
+    }
+  }
+  // owl:AllDifferent over every individual becomes the model's "every individual is different" setting
+  let distinctIndividuals = false
+  const differentLists = subjectsOfType(o('AllDifferent')).map((s) =>
+    listItems(obj(s, o('distinctMembers')) ?? obj(s, o('members'))).filter((m) => m.kind === 'iri').map((m) => m.value),
+  )
+  if (differentLists.some((l) => individualIris.size > 1 && [...individualIris].every((i) => l.includes(i)))) distinctIndividuals = true
+  else {
+    // a partial AllDifferent list becomes pairwise "different from"
+    for (const l of differentLists) {
+      const ids = l.filter((i) => individualIris.has(i)).map((i) => idOf.get(i)!)
+      for (const a of ids) {
+        const n = nodes.find((x) => x.id === a)
+        if (n?.type !== 'individual') continue
+        const others = ids.filter((b) => b !== a && !n.data.differentFrom?.includes(b))
+        if (others.length) n.data.differentFrom = [...(n.data.differentFrom ?? []), ...others]
+      }
+    }
+  }
+  // facts known to be false
+  let negativesLeftOut = 0
+  for (const s of subjectsOfType(o('NegativePropertyAssertion'))) {
+    const src = obj(s, o('sourceIndividual'))
+    const prop = obj(s, o('assertionProperty'))
+    const ti = obj(s, o('targetIndividual'))
+    const tv = obj(s, o('targetValue'))
+    const n = src?.kind === 'iri' ? nodes.find((x) => x.id === idOf.get(src.value)) : undefined
+    if (n?.type !== 'individual' || prop?.kind !== 'iri') {
+      negativesLeftOut++
+      continue
+    }
+    const fact: NegativeFact | undefined =
+      ti?.kind === 'iri' && individualIris.has(ti.value)
+        ? { id: uid('nf'), property: objNameOf.get(prop.value) ?? localOf(prop.value), kind: 'object', target: idOf.get(ti.value) }
+        : tv?.kind === 'literal'
+          ? { id: uid('nf'), property: dataNameOf.get(prop.value) ?? localOf(prop.value), kind: 'data', value: tv.value }
+          : undefined
+    if (!fact) {
+      negativesLeftOut++
+      continue
+    }
+    n.data.negatives = [...(n.data.negatives ?? []), fact]
+  }
+  if (negativesLeftOut) notes.push(`${negativesLeftOut} negative fact(s) were left out (their individual or value isn't on the canvas).`)
+
+  if (guessedPairs) notes.push(`${guessedPairs} object property(ies) have several domains and ranges without qualified restrictions; every domain was linked to every range — check these links.`)
+
+  // ---------- disjointness and covering (and definitions) ----------
+  const definitions: Restr[] = []
+  const disjoint = new Set<string>()
+  const pairKey = (a: string, b: string) => [a, b].sort().join('|')
+  const addDisjoint = (a: string, b: string) => {
+    if (a !== b && classIris.has(a) && classIris.has(b)) disjoint.add(pairKey(a, b))
+  }
+  for (const t of triples) if (t.p === o('disjointWith') && t.s.kind === 'iri' && t.o.kind === 'iri') addDisjoint(t.s.value, t.o.value)
+  for (const s of subjectsOfType(o('AllDisjointClasses'))) {
+    const members = listItems(obj(s, o('members'))).filter((m) => m.kind === 'iri').map((m) => m.value)
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) addDisjoint(members[i], members[j])
+  }
+  for (const c of classIris) {
+    const n = classNode(c)!
+    const du = obj(c, o('disjointUnionOf'))
+    if (du) {
+      const members = listItems(du).filter((m) => m.kind === 'iri').map((m) => m.value)
+      members.forEach((m) => addSubclass(m, c))
+      n.data.disjointSubclasses = true
+      n.data.completeSubclasses = true
+    }
+    for (const eq of objs(c, o('equivalentClass'))) {
+      // a closed class: exactly these individuals
+      if (eq.kind === 'bnode' && obj(eq, o('oneOf'))) {
+        const members = listItems(obj(eq, o('oneOf'))).filter((m) => m.kind === 'iri' && individualIris.has(m.value))
+        for (const m of members) {
+          const mid = idOf.get(m.value)!
+          if (!edges.some((e) => e.data?.kind === 'instanceOf' && e.source === mid && e.target === n.id)) {
+            addEdge(mid, n.id, { kind: 'instanceOf', label: '', cardinality: '0..*', inverse: '', description: '' })
+          }
+        }
+        n.data.enumerated = true
+        continue
+      }
+      // a definition: a restriction, or an intersection of named classes and restrictions
+      if (eq.kind === 'bnode' && !obj(eq, o('unionOf')) && !obj(eq, o('oneOf'))) {
+        const r = parseRestriction(c, eq)
+        if (r) definitions.push(r)
+        else if (obj(eq, o('intersectionOf'))) {
+          for (const part of listItems(obj(eq, o('intersectionOf')))) {
+            if (part.kind === 'iri' && classIris.has(part.value)) addSubclass(c, part.value)
+            else if (part.kind === 'iri' && part.value === o('Thing')) continue
+            else {
+              const pr = part.kind === 'bnode' ? parseRestriction(c, part) : undefined
+              if (pr) definitions.push(pr)
+              else complexExpressions++
+            }
+          }
+        } else complexExpressions++
+        continue
+      }
+      const members = eq.kind === 'bnode' ? listItems(obj(eq, o('unionOf'))).filter((m) => m.kind === 'iri').map((m) => m.value) : eq.kind === 'iri' && classIris.has(eq.value) ? [eq.value] : []
+      if (!members.length) continue
+      members.forEach((m) => addSubclass(m, c)) // A ≡ B ∪ C makes B and C subclasses of A
+      n.data.completeSubclasses = true
+    }
+  }
+  // siblings that are all pairwise disjoint → the parent's "disjoint subclasses" rule
+  for (const c of classIris) {
+    const subs = [...subPairs].filter((k) => k.endsWith(`|${c}`)).map((k) => k.split('|')[0])
+    if (subs.length < 2) continue
+    const pairs: string[] = []
+    for (let i = 0; i < subs.length; i++) for (let j = i + 1; j < subs.length; j++) pairs.push(pairKey(subs[i], subs[j]))
+    if (pairs.every((k) => disjoint.has(k))) {
+      classNode(c)!.data.disjointSubclasses = true
+      pairs.forEach((k) => disjoint.delete(k))
+    }
+  }
+  for (const k of disjoint) {
+    const [a, b] = k.split('|')
+    const na = classNode(a)!
+    const nb = classNode(b)!
+    na.data.disjointWith = [...(na.data.disjointWith ?? []), nb.id]
+    nb.data.disjointWith = [...(nb.data.disjointWith ?? []), na.id]
+  }
+
+  // ---------- annotations on statements (owl:Axiom) ----------
+  for (const ax of subjectsOfType(o('Axiom'))) {
+    const src = obj(ax, o('annotatedSource'))
+    const prop = obj(ax, o('annotatedProperty'))
+    const tgt = obj(ax, o('annotatedTarget'))
+    if (src?.kind !== 'iri' || prop?.kind !== 'iri' || tgt?.kind !== 'iri') continue
+    const s = idOf.get(src.value)
+    const g = idOf.get(tgt.value)
+    const edge = edges.find(
+      (e) =>
+        e.source === s &&
+        e.target === g &&
+        prop.value === SUBCLASS && e.data?.kind === 'subClassOf',
+    )
+    if (!edge?.data) continue
+    const skip = new Set(about(ax).filter((t) => t.p.startsWith(NS.owl) || t.p === RDF_TYPE))
+    const defs = about(ax).filter((t) => t.p === `${NS.skos}definition`)
+    if (defs[0]) {
+      edge.data.description = defs[0].o.value
+      skip.add(defs[0])
+    }
+    const anns = annotationsOf(ax, skip)
+    if (anns) edge.data.annotations = anns
+  }
+
+  // ---------- class restrictions not already shown as cardinalities ----------
+  const propName = (iri: string) => dataNameOf.get(iri) ?? objNameOf.get(iri) ?? localOf(iri)
+  const toRestriction = (r: Restr, defining: boolean): Restriction | undefined => {
+    const isData = dataPropIris.includes(r.prop) || (r.filler?.kind === 'literal') || (r.filler?.kind === 'iri' && (r.filler.value.startsWith(NS.xsd) || r.filler.value === `${NS.rdfs}Literal` || enumIris.has(r.filler.value)))
+    const out: Restriction = {
+      id: uid('rs'),
+      property: propName(r.prop),
+      propertyKind: isData ? 'data' : 'object',
+      quantifier: 'some',
+      filler: '',
+      ...(defining ? { defining: true } : {}),
+    }
+    if (r.kind === 'value') {
+      if (!isData && r.filler?.kind === 'iri' && individualIris.has(r.filler.value)) return { ...out, quantifier: 'value', filler: idOf.get(r.filler.value)! }
+      if (!isData || r.filler?.kind !== 'literal') return undefined
+      return { ...out, quantifier: 'value', value: r.filler.value }
+    }
+    const f = r.filler
+    if (f && f.kind === 'bnode' && !isData) {
+      const x = parseFillerExpr(f)
+      if (!x) return undefined
+      out.fillerExpr = x
+    } else if (f) {
+      if (f.kind !== 'iri') return undefined
+      if (isData) {
+        if (enumIris.has(f.value)) out.filler = `enum:${idOf.get(f.value)}`
+        else if (f.value.startsWith(NS.xsd) && XSD_MAP[localOf(f.value)]) out.filler = XSD_MAP[localOf(f.value)]
+        else if (f.value !== `${NS.rdfs}Literal`) return undefined
+      } else if (classIris.has(f.value)) out.filler = idOf.get(f.value)!
+      else if (f.value !== o('Thing')) return undefined
+    }
+    if (r.kind === 'some' || r.kind === 'all') return { ...out, quantifier: r.kind === 'some' ? 'some' : 'only' }
+    if (r.max !== undefined && r.max === r.min) return { ...out, quantifier: 'exactly', count: r.min }
+    if (r.max !== undefined) return { ...out, quantifier: 'max', count: r.max }
+    return { ...out, quantifier: 'min', count: r.min }
+  }
+  /** a class expression as a filler: not C, C1 or C2, C1 and C2, or a nested restriction on named things */
+  const parseFillerExpr = (t: Term): FillerExpr | undefined => {
+    const named = (x: Term | undefined) => (x?.kind === 'iri' && classIris.has(x.value) ? idOf.get(x.value) : undefined)
+    const comp = obj(t, o('complementOf'))
+    if (comp) {
+      const c = named(comp)
+      return c ? { op: 'not', classes: [c] } : undefined
+    }
+    for (const [key, op] of [['unionOf', 'or'], ['intersectionOf', 'and']] as const) {
+      const list = obj(t, o(key))
+      if (!list) continue
+      const ids = listItems(list).map(named)
+      return ids.length > 1 && ids.every(Boolean) ? { op, classes: ids as string[] } : undefined
+    }
+    const prop = obj(t, o('onProperty'))
+    if (prop?.kind !== 'iri') return undefined
+    const name = objNameOf.get(prop.value) ?? localOf(prop.value)
+    const some = obj(t, o('someValuesFrom'))
+    const all = obj(t, o('allValuesFrom'))
+    const val = obj(t, o('hasValue'))
+    const target = some ?? all
+    if (target) {
+      const id = target.kind === 'iri' && target.value === o('Thing') ? '' : named(target)
+      return id === undefined ? undefined : { op: 'nested', property: name, quantifier: some ? 'some' : 'only', target: id }
+    }
+    if (val?.kind === 'iri' && individualIris.has(val.value)) return { op: 'nested', property: name, quantifier: 'value', target: idOf.get(val.value)! }
+    return undefined
+  }
+  /** a count of 0 or 1 that a data property row or a link already shows as its cardinality */
+  const shownAsCardinality = (r: Restr) => {
+    if (r.kind !== 'card' || r.min > 1 || (r.max !== undefined && r.max > 1)) return false
+    const n = classNode(r.cls)
+    if (!n) return false
+    if (dataPropIris.includes(r.prop)) {
+      const declared = obj(r.prop, `${NS.rdfs}range`)
+      const sameRange = !r.filler || (r.filler.kind === 'iri' && declared?.kind === 'iri' && r.filler.value === declared.value)
+      return sameRange && n.data.dataProperties.some((p) => p.name === dataNameOf.get(r.prop))
+    }
+    const name = objNameOf.get(r.prop)
+    return edges.some((e) => e.source === n.id && e.data?.kind === 'objectProperty' && e.data.label === name && (!r.onClass || e.target === idOf.get(r.onClass)))
+  }
+  let restrictionCount = 0
+  for (const [list, defining] of [[restrictions, false], [definitions, true]] as const) {
+    for (const r of list) {
+      if (!defining && shownAsCardinality(r)) continue
+      const n = classNode(r.cls)
+      const rs = n && toRestriction(r, defining)
+      if (!n || !rs) {
+        complexExpressions++
+        continue
+      }
+      n.data.restrictions = [...(n.data.restrictions ?? []), rs]
+      restrictionCount++
+    }
+  }
+  for (const [iri, t] of pendingTypes) {
+    const r = parseRestriction(iri, t)
+    const rs = r && toRestriction(r, false)
+    const n = nodes.find((x) => x.id === idOf.get(iri))
+    if (!rs || n?.type !== 'individual') {
+      classExpressionTypes++
+      continue
+    }
+    n.data.typeRestrictions = [...(n.data.typeRestrictions ?? []), rs]
+  }
+  if (classExpressionTypes) notes.push(`${classExpressionTypes} individual type(s) given as class expressions other than a restriction were left out.`)
+  if (complexExpressions) notes.push(`${complexExpressions} class expression(s) (e.g. unions, complements, nested restrictions or individuals) can't be shown and were left out.`)
+
+  // ---------- sub-properties ----------
+  let subPropsLeftOut = 0
+  for (const t of triples) {
+    if (t.p !== `${NS.rdfs}subPropertyOf` || t.s.kind !== 'iri' || t.o.kind !== 'iri') continue
+    const parent = propName(t.o.value)
+    let placed = false
+    if (dataPropIris.includes(t.s.value)) {
+      for (const n of nodes) {
+        if (n.type !== 'class') continue
+        for (const p of n.data.dataProperties) {
+          if (p.name !== dataNameOf.get(t.s.value) || (p.superProperty && p.superProperty !== parent)) continue
+          p.superProperty = parent
+          placed = true
+        }
+      }
+    } else {
+      for (const e of edges) {
+        if (e.data?.kind !== 'objectProperty' || e.data.label !== objNameOf.get(t.s.value)) continue
+        if (e.data.superProperty && e.data.superProperty !== parent) continue
+        e.data.superProperty = parent
+        placed = true
+      }
+    }
+    if (!placed) subPropsLeftOut++
+  }
+  // equivalent properties: stored on whichever side is on the canvas
+  let equivLeftOut = 0
+  for (const t of triples) {
+    if (t.p !== o('equivalentProperty') || t.s.kind !== 'iri' || t.o.kind !== 'iri') continue
+    const place = (a: string, b: string) => {
+      let ok = false
+      if (dataPropIris.includes(a)) {
+        for (const n of nodes) if (n.type === 'class') for (const p of n.data.dataProperties) if (p.name === dataNameOf.get(a) && !p.equivalentProperty) ((p.equivalentProperty = propName(b)), (ok = true))
+      } else {
+        for (const e of edges) if (e.data?.kind === 'objectProperty' && e.data.label === objNameOf.get(a) && !e.data.equivalentProperty) ((e.data.equivalentProperty = propName(b)), (ok = true))
+      }
+      return ok
+    }
+    if (!place(t.s.value, t.o.value) && !place(t.o.value, t.s.value)) equivLeftOut++
+  }
+  if (equivLeftOut) notes.push(`${equivLeftOut} equivalent-property statement(s) were left out (neither property is on the canvas).`)
+  // property chains
+  let chainsLeftOut = 0
+  for (const t of triples) {
+    if (t.p !== o('propertyChainAxiom') || t.s.kind !== 'iri') continue
+    const names = listItems(t.o).map((x) => (x.kind === 'iri' ? propName(x.value) : ''))
+    const targets = edges.filter((e) => e.data?.kind === 'objectProperty' && e.data.label === objNameOf.get(t.s.value))
+    if (names.length < 2 || names.some((x) => !x) || !targets.length) {
+      chainsLeftOut++
+      continue
+    }
+    for (const e of targets) e.data!.chains = [...(e.data!.chains ?? []), names]
+  }
+  if (chainsLeftOut) notes.push(`${chainsLeftOut} property chain(s) were left out (on a property not on the canvas, or using an inverse expression).`)
+  if (subPropsLeftOut) notes.push(`${subPropsLeftOut} sub-property statement(s) were left out (on an inverse name, a property not on the canvas, or a second parent).`)
+
+  // ---------- model settings ----------
+  const ontSkip = new Set<Triple>()
+  let name = localOf(baseIri)
+  let version: string | undefined
+  if (ontology) {
+    const title = literalPref(about(ontology).filter((t) => (t.p === `${NS.rdfs}label` || t.p === `${NS.dcterms}title` || t.p === `${NS.dc}title`) && t.o.kind === 'literal'))
+    if (title) {
+      name = title.o.value
+      ontSkip.add(title)
+    }
+    const v = about(ontology).find((t) => t.p === o('versionInfo') && t.o.kind === 'literal')
+    if (v) {
+      version = v.o.value
+      ontSkip.add(v)
+    }
+  }
+  const meta: OntologyMeta = {
+    name,
+    baseIri,
+    prefix,
+    ...(version ? { version } : {}),
+    ...(ontology ? { annotations: annotationsOf(ontology, ontSkip) } : {}),
+    customAnnotationProperties: [...customs.values()],
+    ...(distinctIndividuals ? { distinctIndividuals } : {}),
+  }
+
+  const foreignCustoms = [...customs.entries()].filter(([iri, c]) => nsOf(iri) !== `${baseIri}#` && !DEFAULT_CUSTOM_PROPERTIES.includes(c))
+  if (foreignCustoms.length) {
+    notes.push(`${foreignCustoms.length} annotation property(ies) from other vocabularies (e.g. ${localOf(foreignCustoms[0][0])}) became custom properties in this model's namespace.`)
+  }
+
+  const oldBusiness = triples.filter((t) => t.s.kind === 'iri' && isBusinessNs(nsOf(t.s.value))).length
+  if (oldBusiness) notes.push(`${oldBusiness} statement(s) from an old business-model layer were left out.`)
+
+  layout(nodes, edges)
+
+  const classes = nodes.filter((n) => n.type === 'class')
+  const report: ImportReport = {
+    counts: [
+      { label: 'Classes', n: classes.length },
+      { label: 'Data properties', n: classes.reduce((a, n) => a + (n.type === 'class' ? n.data.dataProperties.length : 0), 0) },
+      { label: 'Object property links', n: edges.filter((e) => e.data?.kind === 'objectProperty').length },
+      { label: 'Subclass links', n: edges.filter((e) => e.data?.kind === 'subClassOf').length },
+      { label: 'Enumerations', n: nodes.filter((n) => n.type === 'enum').length },
+      { label: 'Class restrictions', n: restrictionCount },
+      { label: 'Sub-properties', n: triples.filter((t) => t.p === `${NS.rdfs}subPropertyOf`).length - subPropsLeftOut },
+      { label: 'Individuals', n: individualIris.size },
+      { label: 'Facts about individuals', n: edges.filter((e) => e.data?.kind === 'assertion').length + nodes.reduce((a, n) => a + (n.type === 'individual' ? n.data.values.length : 0), 0) },
+      { label: 'Annotations', n: annotationCount },
+    ],
+    notes,
+  }
+  if (classes.length === 0) notes.unshift('No classes were found. Is this an OWL ontology?')
+  return { model: { version: 1, meta, nodes, edges }, report }
+}
+
+/**
+ * Places imported nodes: classes in layers by hierarchy depth (parents above children, children near
+ * their parents), enumerations in a column to the right.
+ */
+function layout(nodes: AppNode[], edges: AppEdge[]) {
+  const COL = 250
+  const PER_ROW = 6
+  const parents = new Map<string, string[]>()
+  for (const e of edges) if (e.data?.kind === 'subClassOf') parents.set(e.source, [...(parents.get(e.source) ?? []), e.target])
+  const depth = new Map<string, number>()
+  const depthOf = (id: string, seen = new Set<string>()): number => {
+    if (depth.has(id)) return depth.get(id)!
+    if (seen.has(id)) return 0
+    seen.add(id)
+    const d = Math.max(-1, ...(parents.get(id) ?? []).map((p) => depthOf(p, seen))) + 1
+    depth.set(id, d)
+    return d
+  }
+  const classes = nodes.filter((n) => n.type === 'class')
+  classes.forEach((n) => depthOf(n.id))
+  const height = (n: AppNode) => 70 + 21 * (n.type === 'class' ? Math.max(1, n.data.dataProperties.length) : n.type === 'enum' ? n.data.values.length : 1)
+
+  const xIndex = new Map<string, number>()
+  let y = 0
+  let maxX = 0
+  const maxDepth = Math.max(0, ...depth.values())
+  for (let d = 0; d <= maxDepth; d++) {
+    const layer = classes.filter((n) => depth.get(n.id) === d)
+    // children ordered under their parents
+    const score = (n: AppNode) => {
+      const ps = (parents.get(n.id) ?? []).map((p) => xIndex.get(p)).filter((x): x is number => x !== undefined)
+      return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 0
+    }
+    layer.sort((a, b) => score(a) - score(b))
+    for (let i = 0; i < layer.length; i += PER_ROW) {
+      const row = layer.slice(i, i + PER_ROW)
+      row.forEach((n, j) => {
+        n.position = { x: j * COL, y }
+        xIndex.set(n.id, j + (i / PER_ROW) * 0.01)
+        maxX = Math.max(maxX, j * COL)
+      })
+      y += Math.max(...row.map(height)) + 70
+    }
+  }
+  let ey = 0
+  for (const n of nodes.filter((n) => n.type === 'enum')) {
+    n.position = { x: maxX + COL + 60, y: ey }
+    ey += height(n) + 30
+  }
+  // individuals in rows under the classes
+  y += 40
+  nodes
+    .filter((n) => n.type === 'individual')
+    .forEach((n, i) => {
+      n.position = { x: (i % PER_ROW) * COL, y: y + Math.floor(i / PER_ROW) * 150 }
+    })
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  for (const e of edges) {
+    const s = byId.get(e.source)
+    const t = byId.get(e.target)
+    if (!s || !t) continue
+    const h = e.source === e.target ? { sourceHandle: 'r', targetHandle: 't' } : bestHandles(s, t)
+    e.sourceHandle = h.sourceHandle
+    e.targetHandle = h.targetHandle
+  }
+}
