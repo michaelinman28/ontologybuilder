@@ -7,12 +7,12 @@ import { toLocalName } from './names'
 import { enumIdOf, isEnum, isEnumRange, autoPropName, superclassesOf, individualLocalName, membersOf } from './model'
 import { dataProperties, isCounted, nonSimpleProperties, propKey } from './properties'
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')
-const lit = (s: string) => `"${esc(s)}"`
+export const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')
+export const lit = (s: string) => `"${esc(s)}"`
 const nn = (n: number) => `"${n}"^^xsd:nonNegativeInteger`
 
 /** A data value as a Turtle literal, typed by the property's range (strings may carry a language). */
-function valueLiteral(value: string, range: Range | undefined, lang?: string): string {
+export function valueLiteral(value: string, range: Range | undefined, lang?: string): string {
   const v = value.trim()
   if (!range || range === 'string' || isEnumRange(range)) return lang && (!range || range === 'string') ? `${lit(v)}@${lang}` : lit(v)
   return `${lit(v)}^^xsd:${range}`

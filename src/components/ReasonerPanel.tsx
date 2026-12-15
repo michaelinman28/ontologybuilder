@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { toTurtle } from '../lib/turtle'
-import { explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type Question, type Statement } from '../lib/reasoner'
+import { explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
+import { toShacl } from '../lib/shacl'
 
 /** The toolbar button: runs HermiT on the current model. */
 export function ReasonButton() {
@@ -372,6 +373,143 @@ export function IndividualInferences({ id }: { id: string }) {
           <Item key={f.subject + f.property} question={f.why}>
             <Name id={f.subject} /> <i>{f.property}</i> this
           </Item>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// ---------- SHACL data checks ----------
+
+/** true once the model differs from what the last data check saw */
+function useDataStale(): boolean {
+  const check = useStore((s) => s.dataCheck)
+  const meta = useStore((s) => s.meta)
+  const nodes = useStore((s) => s.nodes)
+  const edges = useStore((s) => s.edges)
+  const [stale, setStale] = useState(false)
+  useEffect(() => {
+    if (!check) return setStale(false)
+    const t = setTimeout(() => setStale(toTurtle(meta, nodes, edges) + toShacl(meta, nodes, edges) !== check.key), 400)
+    return () => clearTimeout(t)
+  }, [check, meta, nodes, edges])
+  return stale
+}
+
+function ProblemText({ p, withFocus }: { p: DataProblem; withFocus: boolean }) {
+  return (
+    <>
+      {withFocus && (p.node ? <Name id={p.node} /> : <b>{p.focus}</b>)}
+      {withFocus && p.property && ' · '}
+      {p.property && <code>{p.inverse ? `(${p.property} of)` : p.property}</code>}
+      {(p.valueNode || p.value) && (
+        <span className="muted">
+          {' '}
+          = {p.valueNode ? <Name id={p.valueNode} /> : <q>{p.value}</q>}
+        </span>
+      )}
+      <div className="problem-msg">{p.message}</div>
+    </>
+  )
+}
+
+/** The model panel's section: validate the individuals with the SHACL shapes generated from the model. */
+export function DataCheckSection() {
+  const check = useStore((s) => s.dataCheck)
+  const error = useStore((s) => s.dataCheckError)
+  const checking = useStore((s) => s.checkingData)
+  const run = useStore((s) => s.checkData)
+  const clear = useStore((s) => s.clearDataCheck)
+  const hasIndividuals = useStore((s) => s.nodes.some((n) => n.type === 'individual'))
+  const stale = useDataStale()
+
+  // group by individual, in canvas order of first appearance
+  const groups = useMemo(() => {
+    const out = new Map<string, DataProblem[]>()
+    for (const p of check?.problems ?? []) {
+      const k = p.node ?? p.focus
+      out.set(k, [...(out.get(k) ?? []), p])
+    }
+    return [...out.values()]
+  }, [check])
+
+  return (
+    <div className="reasoner">
+      <h3>Data check (SHACL)</h3>
+      {!check && !error && (
+        <p className="muted">
+          Checks the individuals against the rules the model sets — required values, how many, value types and lists,
+          keys, restrictions — taking the data exactly as stated. The same rules are in <b>Export… → SHACL shapes</b>, for
+          checking data anywhere.
+        </p>
+      )}
+      <p>
+        <button className="reason-btn" disabled={checking || !hasIndividuals} onClick={() => void run()} title={hasIndividuals ? '' : 'Add individuals to check'}>
+          {checking ? 'Checking…' : check ? 'Check again' : 'Check individuals'}
+        </button>
+        {check && (
+          <>
+            {' '}
+            <span className="muted">{check.elapsedMs} ms.</span>{' '}
+            <button className="link" onClick={clear}>
+              Clear
+            </button>
+          </>
+        )}
+      </p>
+      {error && (
+        <div className="field-msg error">
+          {error.message}
+          {error.unavailable && (
+            <>
+              {' '}
+              The check runs in the reasoner service: <code>npm run reasoner</code> in the project folder.
+            </>
+          )}
+        </div>
+      )}
+      {check && stale && <div className="field-msg warning">The model changed since this check.</div>}
+      {check &&
+        (check.conforms ? (
+          <p className="ok">Every individual meets the model's rules.</p>
+        ) : (
+          <div className="inf-group error">
+            <h4>
+              {check.problems.length} problem{check.problems.length === 1 ? '' : 's'} in {groups.length} individual{groups.length === 1 ? '' : 's'}
+            </h4>
+            <ul>
+              {groups.map((g) => (
+                <li key={g[0].node ?? g[0].focus} className="problem-group">
+                  {g[0].node ? <Name id={g[0].node} /> : <b>{g[0].focus}</b>}
+                  <ul>
+                    {g.map((p, i) => (
+                      <li key={i} className={`problem ${p.severity.toLowerCase()}`}>
+                        <ProblemText p={p} withFocus={false} />
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+    </div>
+  )
+}
+
+/** An individual's panel: its problems from the last data check. */
+export function IndividualDataProblems({ id }: { id: string }) {
+  const check = useStore((s) => s.dataCheck)
+  const mine = check?.problems.filter((p) => p.node === id) ?? []
+  if (!mine.length) return null
+  return (
+    <div className="inferred-section data-problems">
+      <h4>Data check problems</h4>
+      <ul>
+        {mine.map((p, i) => (
+          <li key={i} className={`problem ${p.severity.toLowerCase()}`}>
+            <ProblemText p={p} withFocus={false} />
+          </li>
         ))}
       </ul>
     </div>

@@ -26,7 +26,8 @@ import type {
 import { toLocalName, uid } from './lib/names'
 import { assertionCandidates, propKey } from './lib/properties'
 import { SAMPLE_MODEL } from './lib/sample'
-import { mapResult, ReasonerUnavailable, runReasoner, type Inferences } from './lib/reasoner'
+import { mapReport, mapResult, ReasonerUnavailable, runReasoner, validateData, type DataCheck, type Inferences } from './lib/reasoner'
+import { toShacl } from './lib/shacl'
 import { toTurtle } from './lib/turtle'
 
 export type LinkKind = 'objectProperty' | 'subClassOf'
@@ -100,6 +101,13 @@ type State = {
   /** send the model to the reasoner and keep what it finds */
   reason: () => Promise<void>
   clearInference: () => void
+  /** the last SHACL check of the individuals (not saved, not part of undo) */
+  dataCheck: DataCheck | null
+  checkingData: boolean
+  dataCheckError: { message: string; unavailable: boolean } | null
+  /** validate the individuals against the shapes generated from the model */
+  checkData: () => Promise<void>
+  clearDataCheck: () => void
   /** how links are drawn unless a link sets its own line style */
   defaultLineStyle: LineStyle
   setDefaultLineStyle: (l: LineStyle) => void
@@ -722,15 +730,35 @@ export const useStore = create<State>()(
         }
       },
       clearInference: () => set({ inference: null, reasonError: null }),
+      dataCheck: null,
+      checkingData: false,
+      dataCheckError: null,
+      checkData: async () => {
+        if (get().checkingData) return
+        const { meta, nodes, edges } = get()
+        const data = toTurtle(meta, nodes, edges)
+        const shapes = toShacl(meta, nodes, edges)
+        set({ checkingData: true, dataCheckError: null })
+        try {
+          const report = await validateData(data, shapes)
+          set({ dataCheck: mapReport(report, data + shapes, meta, nodes), checkingData: false })
+        } catch (e) {
+          set({
+            checkingData: false,
+            dataCheckError: { message: e instanceof Error ? e.message : String(e), unavailable: e instanceof ReasonerUnavailable },
+          })
+        }
+      },
+      clearDataCheck: () => set({ dataCheck: null, dataCheckError: null }),
       setDefaultLineStyle: (l) => set({ defaultLineStyle: l }),
       propNodePositions: {},
       selectNameOf: null,
       setPropNodePosition: (propId, p) => set({ propNodePositions: { ...get().propNodePositions, [propId]: p } }),
       load: (m) => {
         const o = ontologyOnly(m.meta, m.nodes, m.edges)
-        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null })
+        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null, dataCheck: null, dataCheckError: null })
       },
-      clear: () => set({ nodes: [], edges: [], inference: null }),
+      clear: () => set({ nodes: [], edges: [], inference: null, dataCheck: null }),
     }),
     {
       name: 'ontology-modeler',

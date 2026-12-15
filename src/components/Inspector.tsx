@@ -21,7 +21,7 @@ import { isEnum, isEnumRange, superclassesOf } from '../lib/model'
 import { ClassRestrictions } from './ClassRestrictions'
 import { ClassIndividuals, IndividualInspector, IndividualLinkInspector } from './IndividualPanels'
 import { dataProperties as dataPropertyNames, objectProperties, propKey, superCandidates } from '../lib/properties'
-import { ClassInferences, ReasonerSection } from './ReasonerPanel'
+import { ClassInferences, DataCheckSection, ReasonerSection } from './ReasonerPanel'
 import { DeclaredDomainRange, EquivalentPropertyField, PropertyChains, useUpdateProperty } from './PropertyAxioms'
 import { validate } from '../lib/validate'
 import { selfAndAncestors } from '../lib/disjoint'
@@ -775,6 +775,7 @@ function ModelInspector({ nodes, edges }: { nodes: AppNode[]; edges: AppEdge[] }
   return (
     <>
       <ReasonerSection />
+      <DataCheckSection />
       <h2>Model</h2>
       <Field label="Name">
         <input value={meta.name} onChange={(e) => setMeta({ name: e.target.value })} />

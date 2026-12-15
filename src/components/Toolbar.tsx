@@ -7,6 +7,7 @@ import { languagesUsed } from '../lib/annotations'
 import { useReactFlow } from '@xyflow/react'
 import { toSavedModel, useStore } from '../store'
 import { toTurtle } from '../lib/turtle'
+import { DEFAULT_SHACL_OPTIONS, toShacl, type ShaclOptions } from '../lib/shacl'
 import { toLocalName } from '../lib/names'
 import { SAMPLES, type SampleInfo } from '../lib/samples'
 import type { SavedModel } from '../types'
@@ -26,15 +27,22 @@ function isSavedModel(x: unknown): x is SavedModel {
   return m.version === 1 && Array.isArray(m.nodes) && Array.isArray(m.edges) && typeof m.meta === 'object'
 }
 
-type OutputId = 'owl'
+type OutputId = 'owl' | 'shacl'
 
-const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string }[] = [
-  { id: 'owl', label: 'OWL 2 (Turtle)', ext: 'ttl', mime: 'text/turtle' },
+const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string; title: string }[] = [
+  { id: 'owl', label: 'OWL 2 (Turtle)', ext: 'ttl', mime: 'text/turtle', title: 'The ontology: what the classes and properties mean' },
+  {
+    id: 'shacl',
+    label: 'SHACL shapes',
+    ext: 'shapes.ttl',
+    mime: 'text/turtle',
+    title: 'Rules for checking data against the model: required values, types, counts, keys',
+  },
 ]
 
-function render(_id: OutputId): string {
+function render(id: OutputId, shacl: ShaclOptions): string {
   const { meta, nodes, edges } = useStore.getState()
-  return toTurtle(meta, nodes, edges)
+  return id === 'shacl' ? toShacl(meta, nodes, edges, shacl) : toTurtle(meta, nodes, edges)
 }
 
 export function Toolbar() {
@@ -69,7 +77,14 @@ export function Toolbar() {
   const edges = useStore((s) => s.edges)
   const languages = useMemo(() => languagesUsed(meta, nodes, edges), [meta, nodes, edges])
   const current = OUTPUTS.find((o) => o.id === tab)
-  const text = tab ? render(tab) : ''
+  const [shaclOptions, setShaclOptions] = useState<ShaclOptions>(DEFAULT_SHACL_OPTIONS)
+  const text = tab ? render(tab, shaclOptions) : ''
+  const shaclOption = (key: keyof ShaclOptions, label: string, title: string) => (
+    <label className="check" title={title}>
+      <input type="checkbox" checked={shaclOptions[key]} onChange={(e) => setShaclOptions({ ...shaclOptions, [key]: e.target.checked })} />
+      {label}
+    </label>
+  )
 
   const onImport = async (f: File | undefined) => {
     if (!f) return
@@ -148,7 +163,7 @@ export function Toolbar() {
             <div className="modal-head">
               <div className="tabs">
                 {OUTPUTS.map((o) => (
-                  <button key={o.id} className={o.id === tab ? 'tab active' : 'tab'} onClick={() => setTab(o.id)}>
+                  <button key={o.id} title={o.title} className={o.id === tab ? 'tab active' : 'tab'} onClick={() => setTab(o.id)}>
                     {o.label}
                   </button>
                 ))}
@@ -167,6 +182,17 @@ export function Toolbar() {
                 <button onClick={() => setTab(null)}>Close</button>
               </div>
             </div>
+            {tab === 'shacl' && (
+              <div className="export-options">
+                <span className="muted">
+                  SHACL checks data as it is stated (closed world). Validate it together with the OWL file, whose subclass
+                  statements decide which shapes apply.
+                </span>
+                {shaclOption('restrictions', 'Check class restrictions', 'Every Ward partOf some Building: a Ward with no partOf value is reported')}
+                {shaclOption('keys', 'Check keys are unique', 'Uses SPARQL constraints (SHACL-SPARQL), which most validators support')}
+                {shaclOption('closed', 'Closed: no other properties', 'Members may use only the properties their classes name (plus labels and annotations)')}
+              </div>
+            )}
             <pre>{text}</pre>
           </div>
         </div>

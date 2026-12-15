@@ -597,3 +597,14 @@ body.dragging-link-part, body.dragging-link-part * { cursor: grabbing !important
 .edge-inferred { color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 10.5px; cursor: pointer; pointer-events: all; }
 .inferred-types { color: #4338ca; font-style: italic; }
 .class-node.unsat .class-box, .class-node.unsat:not(.attached), .class-circle.unsat { outline: 3px solid #dc2626; outline-offset: 2px; }
+
+.export-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+.export-options .muted { flex-basis: 100%; }
+
+.problem-group { margin: 4px 0; }
+.problem-group > ul { margin: 2px 0 6px 14px; padding: 0; }
+.problem { list-style: none; margin: 3px 0; padding-left: 8px; border-left: 2px solid #dc2626; }
+.problem.warning { border-left-color: #d97706; }
+.problem.info { border-left-color: #64748b; }
+.problem-msg { color: #475569; font-size: 12px; }
+.data-problems h4 { color: #b91c1c; }

@@ -28,6 +28,7 @@ import org.semanticweb.owlapi.model.OWLOntologyCreationException;
  * GET  /health   → { ok, reasoner }
  * POST /reason   body: Turtle               → OntologyReasoner.Result
  * POST /explain  body: { turtle, question }  → { explanations: [[{ text, iris }]] }
+ * POST /validate body: { data, shapes }     → ShaclValidation.Report (SHACL)
  * </pre>
  *
  * Port: the first argument, else REASONER_PORT, else 8095.
@@ -48,6 +49,10 @@ public final class ReasonerServer {
     private ReasonerServer() {
     }
 
+    /** The body of a /validate request: Turtle data (with the ontology) and Turtle shapes. */
+    public record ValidateRequest(String data, String shapes) {
+    }
+
     /** The body of an /explain request. */
     public record ExplainRequest(String turtle, OntologyReasoner.Question question) {
     }
@@ -62,7 +67,7 @@ public final class ReasonerServer {
         // anything else, including a browser opening the address: say what this is
         server.createContext("/", ex -> send(ex, ex.getRequestURI().getPath().equals("/") ? 200 : 404, Map.of(
                 "service", "Ontology Modeler reasoner (" + OntologyReasoner.version() + ")",
-                "endpoints", List.of("GET /health", "POST /reason (Turtle)", "POST /explain ({ turtle, question })"))));
+                "endpoints", List.of("GET /health", "POST /reason (Turtle)", "POST /explain ({ turtle, question })", "POST /validate ({ data, shapes })"))));
         server.createContext("/health", ex -> {
             if (!method(ex, "GET")) return;
             send(ex, 200, Map.of("ok", true, "reasoner", OntologyReasoner.version()));
@@ -89,6 +94,23 @@ public final class ReasonerServer {
                 return;
             }
             run(ex, () -> Map.of("explanations", OntologyReasoner.explain(req.turtle(), req.question())));
+        });
+        server.createContext("/validate", ex -> {
+            if (!method(ex, "POST")) return;
+            String text = body(ex);
+            if (text == null) return;
+            ValidateRequest req;
+            try {
+                req = JSON.readValue(text, ValidateRequest.class);
+            } catch (IOException e) {
+                send(ex, 400, Map.of("error", "The request isn't valid JSON: " + firstLine(e.getMessage())));
+                return;
+            }
+            if (req.data() == null || req.shapes() == null) {
+                send(ex, 400, Map.of("error", "Send { data, shapes }."));
+                return;
+            }
+            run(ex, () -> ShaclValidation.validate(req.data(), req.shapes()));
         });
         server.start();
         System.out.println("Ontology Modeler reasoner (" + OntologyReasoner.version() + ") on http://127.0.0.1:" + port);

@@ -837,6 +837,7 @@ care:validTo a owl:DatatypeProperty ;
 care:StMarysHospital a owl:NamedIndividual, care:Hospital ;
     rdfs:label "StMarysHospital" ;
     skos:definition "A general hospital." ;
+    care:organizationId "ORG-0001" ;
     care:name "St Mary's Hospital" ;
     care:bedCount "420"^^xsd:integer ;
     care:website "https://example.org/st-marys"^^xsd:anyURI .
@@ -845,6 +846,18 @@ care:CardiologyDept a owl:NamedIndividual, care:Department ;
     rdfs:label "CardiologyDept" ;
     care:name "Cardiology" ;
     care:departmentOf care:StMarysHospital .
+
+care:MainBuilding a owl:NamedIndividual, care:Building ;
+    rdfs:label "MainBuilding" ;
+    care:locationCode "SM-B1" ;
+    care:name "Main Building" .
+
+care:CardiacWard a owl:NamedIndividual, care:Ward ;
+    rdfs:label "CardiacWard" ;
+    care:locationCode "SM-B1-W4" ;
+    care:name "Cardiac Ward" ;
+    care:bedCount "24"^^xsd:integer ;
+    care:partOf care:MainBuilding .
 
 care:DrAmaraOkoye a owl:NamedIndividual, care:Physician ;
     rdfs:label "DrAmaraOkoye" ;
@@ -891,7 +904,8 @@ care:Admission2024 a owl:NamedIndividual, care:InpatientEncounter ;
     care:admissionReason "Shortness of breath" ;
     care:encounterFor care:MariaOkafor ;
     care:attendedBy care:DrAmaraOkoye ;
-    care:providedBy care:StMarysHospital .
+    care:providedBy care:StMarysHospital ;
+    care:takesPlaceAt care:CardiacWard .
 
 care:Warfarin a owl:NamedIndividual, care:Medication ;
     rdfs:label "Warfarin" ;
@@ -907,7 +921,7 @@ care:Aspirin a owl:NamedIndividual, care:Medication ;
     care:form "tablet" .
 
 [] a owl:AllDifferent ;
-    owl:distinctMembers ( care:StMarysHospital care:CardiologyDept care:DrAmaraOkoye care:MariaOkafor care:MariasHeartFailure care:Admission2024 care:Warfarin care:Aspirin ) .
+    owl:distinctMembers ( care:StMarysHospital care:CardiologyDept care:MainBuilding care:CardiacWard care:DrAmaraOkoye care:MariaOkafor care:MariasHeartFailure care:Admission2024 care:Warfarin care:Aspirin ) .
 
 # ---------- Annotations on statements ----------
 [] a owl:Axiom ;

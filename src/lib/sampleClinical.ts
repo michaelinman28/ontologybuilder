@@ -256,8 +256,10 @@ const nodes: AppNode[] = [
 
   // ---------- enumerations ----------
   // ---------- individuals: one patient's story ----------
-  individual('ki-stmarys', 'StMarysHospital', 'A general hospital.', { name: "St Mary's Hospital", bedCount: '420', website: 'https://example.org/st-marys' }),
+  individual('ki-stmarys', 'StMarysHospital', 'A general hospital.', { organizationId: 'ORG-0001', name: "St Mary's Hospital", bedCount: '420', website: 'https://example.org/st-marys' }),
   individual('ki-cardio', 'CardiologyDept', '', { name: 'Cardiology' }),
+  individual('ki-mainbldg', 'MainBuilding', '', { locationCode: 'SM-B1', name: 'Main Building' }),
+  individual('ki-cardward', 'CardiacWard', '', { locationCode: 'SM-B1-W4', name: 'Cardiac Ward', bedCount: '24' }),
   individual('ki-okoye', 'DrAmaraOkoye', '', {
     personId: 'P-1001', givenName: 'Amara', familyName: 'Okoye', licenseNumber: 'GMC-7034512', specialty: 'cardiology',
   }),
@@ -440,6 +442,8 @@ const edges: AppEdge[] = [
   // individuals
   ins('ki-stmarys', 'k-hospital'),
   ins('ki-cardio', 'k-department'),
+  ins('ki-mainbldg', 'k-building'),
+  ins('ki-cardward', 'k-ward'),
   ins('ki-okoye', 'k-physician'),
   ins('ki-maria', 'k-patient'),
   ins('ki-hf', 'k-condition'),
@@ -453,6 +457,8 @@ const edges: AppEdge[] = [
   fact('ki-adm', 'encounterFor', 'ki-maria'),
   fact('ki-adm', 'attendedBy', 'ki-okoye'),
   fact('ki-adm', 'providedBy', 'ki-stmarys'),
+  fact('ki-adm', 'takesPlaceAt', 'ki-cardward'),
+  fact('ki-cardward', 'partOf', 'ki-mainbldg'),
   fact('ki-warfarin', 'interactsWith', 'ki-aspirin'),
 ]
 

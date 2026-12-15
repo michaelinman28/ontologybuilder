@@ -186,3 +186,65 @@ export const MANCHESTER_HELP: Record<string, string> = {
   min: 'at least this many values',
   max: 'at most this many values',
 }
+
+// ---------- SHACL data checks ----------
+
+/** One SHACL result as the service reports it (IRIs; null where absent). */
+export type ShaclProblem = {
+  severity: string
+  focusNode: string | null
+  path: string | null
+  value: string | null
+  message: string | null
+  shape: string | null
+  constraint: string | null
+}
+export type ShaclReport = { conforms: boolean; elapsedMs: number; problems: ShaclProblem[] }
+
+/** A problem with the data, by canvas element. */
+export type DataProblem = {
+  severity: 'Violation' | 'Warning' | 'Info'
+  /** the individual it's about (canvas id), when it is one of the model's */
+  node?: string
+  /** its name otherwise */
+  focus: string
+  /** the property's name; inverse = read backwards (the value points at the individual) */
+  property?: string
+  inverse: boolean
+  /** the offending value: a canvas id when it's an element, or its text */
+  valueNode?: string
+  value?: string
+  message: string
+  constraint?: string
+}
+export type DataCheck = { key: string; conforms: boolean; elapsedMs: number; problems: DataProblem[] }
+
+const shortName = (iri: string) => iri.replace(/^.*[#/]/, '')
+
+/** Map a SHACL report onto canvas elements. `key` is what was checked, to tell when it is out of date. */
+export function mapReport(report: ShaclReport, key: string, meta: OntologyMeta, nodes: AppNode[]): DataCheck {
+  const idx = iriIndex(meta, nodes)
+  const problems = report.problems.map((p): DataProblem => {
+    const inverse = !!p.path?.startsWith('^')
+    const pathIri = p.path?.replace(/^\^/, '').replace(/\/…$/, '')
+    const valueNode = p.value ? idx.node(p.value) : undefined
+    const sev = p.severity === 'Warning' || p.severity === 'Info' ? p.severity : 'Violation'
+    return {
+      severity: sev,
+      node: p.focusNode ? idx.node(p.focusNode) : undefined,
+      focus: p.focusNode ? shortName(p.focusNode) : '(unnamed)',
+      property: pathIri ? (idx.property(pathIri) ?? shortName(pathIri)) : undefined,
+      inverse,
+      valueNode,
+      value: valueNode ? undefined : (p.value ?? undefined),
+      message: p.message ?? `${p.constraint ?? 'A'} constraint failed`,
+      constraint: p.constraint ?? undefined,
+    }
+  })
+  return { key, conforms: report.conforms, elapsedMs: report.elapsedMs, problems }
+}
+
+/** Validate data (Turtle, with the ontology) against SHACL shapes (Turtle). */
+export function validateData(data: string, shapes: string): Promise<ShaclReport> {
+  return call<ShaclReport>('/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data, shapes }) })
+}
