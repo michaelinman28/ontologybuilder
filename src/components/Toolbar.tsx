@@ -3,7 +3,7 @@ import { ImportDialog } from './ImportDialog'
 import { CommentsList } from './Comments'
 import { HistoryDialog } from './HistoryDialog'
 import { Menu, MenuHeading, MenuItem } from './Menu'
-import { ReasonButton } from './ReasonerPanel'
+import { ReasonButton, reasonFromToolbar } from './ReasonerPanel'
 import { CollabDialogs } from './CompareDialog'
 import { openCompareChooser, openMerge } from '../lib/compareState'
 import { modelFileName, parseModelFile, toModelFile } from '../lib/modelFile'
@@ -91,9 +91,7 @@ export function Toolbar() {
   const commentsPanel = useStore((s) => s.commentsPanel)
   const setCommentsPanel = useStore((s) => s.setCommentsPanel)
   const openThreads = useStore((s) => s.comments.filter((t) => !t.resolved).length)
-  const reason = useStore((s) => s.reason)
   const reasoning = useStore((s) => s.reasoning)
-  const select = useStore((s) => s.select)
   /** the Versions menu's commands (also in ⋯ More on narrow screens) */
   const versionItems = (close: () => void) => (
     <>
@@ -255,7 +253,7 @@ export function Toolbar() {
         <Menu label="⋯" title="More commands" ariaLabel="More" className="tb-more">
           {(close) => (
             <>
-              <MenuItem className="tb-show-600" disabled={reasoning} onClick={() => (close(), select(''), void reason())}>
+              <MenuItem className="tb-show-600" disabled={reasoning} onClick={() => (close(), reasonFromToolbar())}>
                 ⚙ Reason
               </MenuItem>
               <MenuItem className="tb-show-1180" onClick={() => (close(), setDataFile('open'))}>

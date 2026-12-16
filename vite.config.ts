@@ -10,6 +10,8 @@ const reasoner = {
 }
 
 export default defineConfig({
+  // GitHub Pages serves the app from /<repo>/ (see .github/workflows/pages.yml); locally it's at /
+  base: process.env.PAGES_BASE ?? '/',
   plugins: [react()],
   server: { proxy: reasoner },
   preview: { proxy: reasoner },

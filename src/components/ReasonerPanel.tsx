@@ -3,22 +3,28 @@ import { useStore } from '../store'
 import { toTurtle } from '../lib/turtle'
 import { dataProblemTip, explanationTips, REASONER_HELP, type Fix } from '../lib/fixTips'
 import { uid } from '../lib/names'
-import { acceptable, explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type Acceptable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
+import { acceptable, explain, HOSTED, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type Acceptable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
 
 /** The toolbar button: runs HermiT on the current model. */
+/**
+ * ⚙ Reason, from the toolbar or the ⋯ menu: the results (or why it couldn't run) show in the model's details, so
+ * those are opened, also where the panel is hidden (iPad portrait, phones).
+ */
+export function reasonFromToolbar() {
+  const { select, setInspectorCollapsed, reason } = useStore.getState()
+  select('')
+  setInspectorCollapsed(false)
+  void reason()
+}
+
 export function ReasonButton() {
-  const reason = useStore((s) => s.reason)
   const reasoning = useStore((s) => s.reasoning)
-  const select = useStore((s) => s.select)
   return (
     <button
       className="reason-btn"
       disabled={reasoning}
       title="Run the HermiT OWL reasoner: finds what follows from the model (classes of individuals, hidden subclasses, chain facts) and whether anything contradicts itself"
-      onClick={() => {
-        select('')
-        void reason()
-      }}
+      onClick={reasonFromToolbar}
     >
       {reasoning ? 'Reasoning…' : '⚙ Reason'}
     </button>
@@ -75,10 +81,20 @@ export function ReasonerSection() {
       {error && (
         <div className="field-msg error">
           {error.message}
-          {error.unavailable && (
+          {error.unavailable && !HOSTED && (
             <>
               {' '}
               Start it in a terminal, in the project folder: <code>npm run reasoner</code> (Java 17 or later; the first start builds it).
+            </>
+          )}
+          {error.unavailable && HOSTED && (
+            <>
+              {' '}
+              To reason, run the app on your computer: see{' '}
+              <a href="https://github.com/michaelinman28/ontologybuilder#reasoning-hermit" target="_blank" rel="noreferrer">
+                Reasoning in the README
+              </a>
+              . Everything else, SHACL checks included, works here.
             </>
           )}
           {error.autoOff && ' Reason after each edit was turned off; turn it on again once the service is running.'}
@@ -259,7 +275,7 @@ export function Why({ question, open: startOpen = false, label: text = 'Why?' }:
       (e) =>
         setState({
           loading: false,
-          error: e instanceof ReasonerUnavailable ? 'The reasoner service stopped. Start it with npm run reasoner.' : String(e instanceof Error ? e.message : e),
+          error: e instanceof ReasonerUnavailable ? (HOSTED ? e.message : 'The reasoner service stopped. Start it with npm run reasoner.') : String(e instanceof Error ? e.message : e),
         }),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps

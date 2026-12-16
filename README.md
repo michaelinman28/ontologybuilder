@@ -2,6 +2,10 @@
 
 A visual canvas for building an ontology and exporting it as **OWL 2** (Turtle, RDF/XML, Manchester, JSON-LD or N-Triples).
 
+**Try it in your browser: <https://michaelinman28.github.io/ontologybuilder/>.** The hosted copy does everything
+except reasoning (HermiT is a Java service, which GitHub Pages can't run); models are kept in your own browser. It's
+published from `main` by `.github/workflows/pages.yml`. To reason, run it on your computer:
+
 ```
 npm install
 npm run dev      # http://localhost:5180

@@ -114,6 +114,12 @@ export function withoutAccepted(inf: Inferences, items: Acceptable[]): Inference
 
 const BASE = '/reasoner'
 
+/**
+ * This copy is the hosted one (GitHub Pages): a static site, with no reasoner service behind it. Reasoning needs the
+ * app running on your own computer (npm run dev and npm run reasoner).
+ */
+export const HOSTED = import.meta.env.VITE_HOSTED === 'true'
+
 /** The IRI of every class, enumeration and individual, and of property names, as the Turtle export writes them. */
 export function iriIndex(meta: OntologyMeta, nodes: AppNode[]) {
   const ns = ownNamespace(meta)
@@ -185,6 +191,7 @@ export function mapResult(result: ReasonerResult, turtle: string, meta: Ontology
 }
 
 async function call<T>(path: string, init: RequestInit): Promise<T> {
+  if (HOSTED) throw new ReasonerUnavailable('The reasoner needs its Java service, which this hosted copy of the app can\'t run.')
   let res: Response
   try {
     res = await fetch(BASE + path, init)

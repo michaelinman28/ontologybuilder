@@ -205,7 +205,10 @@ export function Inspector() {
   const setCollapsed = useStore((s) => s.setInspectorCollapsed)
   const selectedId = node?.id ?? edge?.id
   useEffect(() => {
-    if (window.matchMedia(NARROW).matches) setCollapsed(!selectedId)
+    if (!window.matchMedia(NARROW).matches) return
+    // ⚙ Reason clears the selection to show its results in the model's details: those stay open
+    if (!selectedId && useStore.getState().reasoning) return
+    setCollapsed(!selectedId)
   }, [selectedId, setCollapsed])
 
   const title = node?.type === 'class' ? 'Class' : node?.type === 'enum' ? 'Enumeration' : node?.type === 'individual' ? 'Individual' : edge ? 'Link' : 'Model'

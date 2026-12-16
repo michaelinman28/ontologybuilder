@@ -97,3 +97,13 @@ test('menus work from the keyboard', async ({ page }) => {
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(page.getByRole('dialog', { name: 'History' })).toBeVisible()
 })
+
+test('iPad portrait: ⚙ Reason opens the details panel, where its results show', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await fresh(page)
+  const panel = page.locator('aside.inspector')
+  await expect(panel).toHaveClass(/collapsed/)
+  await page.locator('.toolbar').getByRole('button', { name: '⚙ Reason', exact: true }).click()
+  await expect(panel).not.toHaveClass(/collapsed/)
+  await expect(panel.getByRole('heading', { name: 'Reasoner' })).toBeVisible()
+})
