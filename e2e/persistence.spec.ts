@@ -17,7 +17,7 @@ test('Save downloads the model as JSON and Open reads it back', async ({ page },
   await select(page, 'Supplier')
   await nameField(page).fill('Vendor')
   const { name, text } = await downloaded(page, () => page.getByRole('button', { name: 'Save' }).click())
-  expect(name).toBe('orderDomain.json')
+  expect(name).toBe('orderDomain.ontology.json')
   const file = info.outputPath('model.json')
   writeFileSync(file, text)
   const saved = JSON.parse(text)

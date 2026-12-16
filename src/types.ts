@@ -319,4 +319,35 @@ export type SavedModel = {
   meta: OntologyMeta
   nodes: AppNode[]
   edges: AppEdge[]
+  /** review comments (not part of the ontology: never exported to OWL or SHACL) */
+  comments?: CommentThread[]
+}
+
+// ---------- comments (review threads) ----------
+
+/** What a comment thread is about: the whole model, an element (class, enumeration, individual, link) or a data property. */
+export type CommentTarget =
+  | { type: 'model' }
+  | { type: 'element'; id: string }
+  | { type: 'dataProperty'; classId: string; propertyId: string }
+
+export type Comment = {
+  id: string
+  author: string
+  text: string
+  /** ISO time it was written */
+  time: string
+  /** ISO time of the last edit */
+  edited?: string
+}
+
+export type CommentThread = {
+  id: string
+  target: CommentTarget
+  /** what it was about when started (shown if the element is deleted later) */
+  about: string
+  comments: Comment[]
+  resolved?: boolean
+  resolvedBy?: string
+  resolvedAt?: string
 }

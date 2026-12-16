@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportDialog } from './ImportDialog'
+import { CommentsButton } from './Comments'
+import { HistoryButton } from './HistoryDialog'
 import { ReasonButton } from './ReasonerPanel'
+import { CollabDialogs } from './CompareDialog'
+import { openCompareChooser, openMerge } from '../lib/compareState'
+import { modelFileName, parseModelFile, toModelFile } from '../lib/modelFile'
 import { continueStep, installUndoKeys, redo, undo, useHistory } from '../lib/history'
 import { DisplayLanguage, Search } from './Search'
 import { languagesUsed } from '../lib/annotations'
@@ -10,7 +15,6 @@ import { toTurtle } from '../lib/turtle'
 import { DEFAULT_SHACL_OPTIONS, toShacl, type ShaclOptions } from '../lib/shacl'
 import { toLocalName } from '../lib/names'
 import { SAMPLES, type SampleInfo } from '../lib/samples'
-import type { SavedModel } from '../types'
 
 // the data check (CSV, JSON-LD and SHACL code) loads when it's first opened
 const VocabularyDialog = lazy(() => import('./VocabularyDialog').then((m) => ({ default: m.VocabularyDialog })))
@@ -23,12 +27,6 @@ function download(filename: string, text: string, type: string) {
   a.download = filename
   a.click()
   URL.revokeObjectURL(url)
-}
-
-function isSavedModel(x: unknown): x is SavedModel {
-  if (typeof x !== 'object' || x === null) return false
-  const m = x as Record<string, unknown>
-  return m.version === 1 && Array.isArray(m.nodes) && Array.isArray(m.edges) && typeof m.meta === 'object'
 }
 
 type OutputId = 'owl' | 'shacl' | 'docs'
@@ -155,9 +153,10 @@ export function Toolbar() {
   const onImport = async (f: File | undefined) => {
     if (!f) return
     try {
-      const parsed: unknown = JSON.parse(await f.text())
-      if (!isSavedModel(parsed)) throw new Error('Not an Ontology Modeler file')
+      const parsed = parseModelFile(await f.text())
       load(parsed)
+      // a file the Git merge driver couldn't fully merge: settle its conflicts
+      if (parsed.conflicts?.length) openMerge({ kind: 'conflicts', conflicts: parsed.conflicts, label: f.name })
       setTimeout(() => fitView({ padding: 0.15, duration: 200 }), 150)
     } catch (err) {
       alert(`Could not import: ${(err as Error).message}`)
@@ -189,13 +188,18 @@ export function Toolbar() {
         <button className="primary" title="The ontology as OWL 2 (Turtle)" onClick={() => setTab('owl')}>
           Export…
         </button>
-        <button title="Download the model as JSON" onClick={() => download(`${base}.json`, JSON.stringify(toSavedModel(), null, 2), 'application/json')}>
+        <button title="Download the model as JSON (written so Git can compare and merge versions)" onClick={() => download(modelFileName(base), toModelFile(toSavedModel()), 'application/json')}>
           Save
         </button>
         <button title="Open a model saved as JSON" onClick={() => fileRef.current?.click()}>
           Open
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+        <button title="Compare the canvas with another version, or merge someone else's changes in" onClick={() => openCompareChooser()}>
+          Compare…
+        </button>
+        <HistoryButton />
+        <CommentsButton />
         <ReasonButton />
         <button title="Check a data file (Turtle, RDF/XML, JSON-LD or CSV) against the model's rules" onClick={() => setDataFile('open')}>
           Check data…
@@ -306,6 +310,7 @@ export function Toolbar() {
         </div>
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
+      <CollabDialogs />
       {vocabularyDialog && (
         <Suspense fallback={null}>
           <VocabularyDialog onClose={() => setVocabularyDialog(false)} />

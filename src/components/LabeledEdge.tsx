@@ -6,6 +6,7 @@ import { useStore } from '../store'
 import { displayLabel } from '../lib/annotations'
 import { CHARACTERISTIC_INFO } from '../lib/characteristics'
 import { isOutside } from '../lib/terms'
+import { CommentBadge } from './Comments'
 import type { DataPropEdgeT } from '../lib/propertyGraph'
 
 const OUT: Record<Position, [number, number]> = {
@@ -230,6 +231,7 @@ export function LabeledEdge(props: EdgeProps<AppEdge>) {
           >
             {displayLabel(data?.label ?? '', data?.annotations, lang) || '(unnamed)'}
             {kind === 'objectProperty' && <span className="card">{data?.cardinality}</span>}
+            <CommentBadge id={id} />
             {kind === 'objectProperty' && (data?.chains?.length ?? 0) > 0 && (
               <span className="super-prop" title={`Implied by ${data!.chains!.map((c) => c.join(' then ')).join('; ')}`}>
                 ∘

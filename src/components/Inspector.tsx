@@ -29,6 +29,7 @@ import { validate } from '../lib/validate'
 import { selfAndAncestors } from '../lib/disjoint'
 import { SearchSelect } from './SearchSelect'
 import { ClassAxioms, DisjointPropertiesField, FacetsEditor } from './Expressivity'
+import { DataPropertyComments, SelectionComments } from './Comments'
 import { facetText } from '../lib/facets'
 
 const CARD_HELP: Record<Cardinality, string> = {
@@ -219,6 +220,7 @@ export function Inspector() {
         {node?.type === 'individual' && <IndividualInspector node={node} nodes={nodes} edges={edges} />}
         {edge && <EdgeInspector edge={edge} nodes={nodes} edges={edges} />}
         {!node && !edge && <ModelInspector nodes={nodes} edges={edges} />}
+        <SelectionComments />
       </div>
     </aside>
   )
@@ -435,6 +437,7 @@ function DataPropertyRow(props: {
               />
             </>
           )}
+          <DataPropertyComments propertyId={p.id} />
           {currentEnum && (
             <div className="enum-summary">
               <span className="muted">Allowed values: </span>

@@ -27,6 +27,7 @@ import { Inspector, VocabularyTermLists } from './components/Inspector'
 import { Toolbar } from './components/Toolbar'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, type AppEdge, type AppNode } from './types'
 import { adjacency, neighbourhood, type FocusDepth } from './lib/focus'
+import { ComparePanel, decorateForCompare, isGhostId, useCompareView } from './components/CompareDialog'
 
 type CanvasNode = AppNode | DatatypeNodeT
 type CanvasEdge = AppEdge | DataPropEdgeT | InferredEdgeT
@@ -67,13 +68,16 @@ function Canvas() {
   }, [focus, adj, nodes, derived])
   const allNodes: CanvasNode[] = derived ? [...nodes, ...derived.nodes] : nodes
   const allEdges: CanvasEdge[] = [...edges, ...(derived?.edges ?? []), ...inferred]
-  const canvasNodes: CanvasNode[] = shown ? allNodes.map((n) => (shown.has(n.id) === !n.hidden ? n : { ...n, hidden: !shown.has(n.id) })) : allNodes
-  const canvasEdges: CanvasEdge[] = shown
+  const focusNodes: CanvasNode[] = shown ? allNodes.map((n) => (shown.has(n.id) === !n.hidden ? n : { ...n, hidden: !shown.has(n.id) })) : allNodes
+  const focusEdges: CanvasEdge[] = shown
     ? allEdges.map((e) => {
         const hide = !(shown.has(e.source) && shown.has(e.target))
         return !!e.hidden === hide ? e : { ...e, hidden: hide }
       })
     : allEdges
+  // compare view: what changed is marked and what was removed is drawn as a ghost (a view only, like the focus view)
+  const compareView = useCompareView()
+  const { nodes: canvasNodes, edges: canvasEdges } = decorateForCompare(focusNodes, focusEdges, compareView)
   /** the class a derived box or link belongs to */
   const ownerOf = (id: string) =>
     derived?.nodes.find((n) => n.id === id)?.data.classId ?? derived?.edges.find((e) => e.id === id)?.data?.classId
@@ -83,6 +87,7 @@ function Canvas() {
     const sizes: Record<string, { width: number; height: number }> = {}
     for (const c of changes) {
       const id = 'id' in c ? c.id : c.item.id
+      if (isGhostId(id)) continue
       if (!isDerivedId(id)) {
         model.push(c as NodeChange<AppNode>)
         continue
@@ -98,7 +103,7 @@ function Canvas() {
   const onEdgesChange = (changes: EdgeChange<CanvasEdge>[]) => {
     const model = changes.filter((c) => {
       const id = 'id' in c ? c.id : c.item.id
-      return !isDerivedId(id) && !isInferredId(id)
+      return !isDerivedId(id) && !isInferredId(id) && !isGhostId(id)
     }) as EdgeChange<AppEdge>[]
     if (model.length) onModelEdgesChange(model)
   }
@@ -180,6 +185,7 @@ function Canvas() {
       <EdgeMarkers />
       {menu && <ContextMenu menu={menu} onClose={closeMenu} />}
       {focus && shown && <FocusBar shown={shown} />}
+      <ComparePanel />
       <ReactFlow<CanvasNode, CanvasEdge>
         nodes={canvasNodes}
         edges={canvasEdges}
@@ -199,8 +205,9 @@ function Canvas() {
         onPaneContextMenu={(e) =>
           openMenu(e, { kind: 'pane', flowPos: screenToFlowPosition({ x: e.clientX, y: e.clientY }) })
         }
-        onNodeContextMenu={(e, n) => openMenu(e, { kind: 'node', id: ownerOf(n.id) ?? n.id })}
+        onNodeContextMenu={(e, n) => (isGhostId(n.id) ? e.preventDefault() : openMenu(e, { kind: 'node', id: ownerOf(n.id) ?? n.id }))}
         onEdgeContextMenu={(e, ed) => {
+          if (isGhostId(ed.id)) return e.preventDefault()
           const owner = ownerOf(ed.id)
           openMenu(e, owner ? { kind: 'node', id: owner } : { kind: 'edge', id: ed.id })
         }}

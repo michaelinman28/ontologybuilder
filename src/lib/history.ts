@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { useStore } from '../store'
-import type { AppEdge, AppNode, OntologyMeta } from '../types'
+import type { AppEdge, AppNode, CommentThread, OntologyMeta } from '../types'
 
 /**
  * Undo / redo for the model (meta, nodes, edges). Watches the main store: every change to the model —
@@ -8,7 +8,7 @@ import type { AppEdge, AppNode, OntologyMeta } from '../types'
  * other quickly (typing a name, dragging a node) are grouped into one step.
  */
 
-type Snapshot = { meta: OntologyMeta; nodes: AppNode[]; edges: AppEdge[] }
+type Snapshot = { meta: OntologyMeta; nodes: AppNode[]; edges: AppEdge[]; comments: CommentThread[] }
 
 const LIMIT = 100
 /** changes closer together than this are one undo step */
@@ -23,10 +23,12 @@ let lastRecord = 0
 const clean = <T extends AppNode | AppEdge>(xs: T[]): T[] =>
   xs.map((x) => (x.selected || (x as AppNode).dragging ? ({ ...x, selected: false, dragging: false } as T) : x))
 
-const snapshot = (s: Snapshot): Snapshot => ({ meta: s.meta, nodes: clean(s.nodes), edges: clean(s.edges) })
+const snapshot = (s: Snapshot): Snapshot => ({ meta: s.meta, nodes: clean(s.nodes), edges: clean(s.edges), comments: s.comments })
 
 /** true when the model content differs (ignores selection, measured size and drag flags) */
 function modelChanged(a: Snapshot, b: Snapshot): boolean {
+  // review comments are part of the model's undo history
+  if (a.comments !== b.comments) return true
   if (a.meta !== b.meta) {
     // switching the display language is a view setting, not an edit
     const { displayLang: _a, ...ma } = a.meta
@@ -66,8 +68,13 @@ useStore.subscribe((state, prev) => {
 
 function apply(s: Snapshot) {
   applying = true
-  useStore.setState({ meta: s.meta, nodes: s.nodes, edges: s.edges })
+  useStore.setState({ meta: s.meta, nodes: s.nodes, edges: s.edges, comments: s.comments })
   applying = false
+  lastRecord = 0
+}
+
+/** Make the next change an undo step of its own, however soon it follows the last one (a comment, a restore). */
+export function newStep() {
   lastRecord = 0
 }
 

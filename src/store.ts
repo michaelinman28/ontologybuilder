@@ -21,7 +21,10 @@ import type {
   OntologyMeta,
   Restriction,
   SavedModel,
+  CommentThread,
 } from './types'
+import { cleanThreads } from './lib/comments'
+import { autoSnapshot } from './lib/versions'
 import { toLocalName, uid } from './lib/names'
 import type { FocusDepth } from './lib/focus'
 import { assertionCandidates, propKey } from './lib/properties'
@@ -114,6 +117,20 @@ type State = {
   /** the Vocabularies dialog is open */
   vocabularyDialog: boolean
   setVocabularyDialog: (open: boolean) => void
+
+  // ---------- comments and history ----------
+  /** review threads on the model and its elements: saved and undone with the model, never exported to OWL */
+  comments: CommentThread[]
+  setComments: (threads: CommentThread[]) => void
+  /** the name comments are signed with (asked once; kept in this browser only) */
+  commentAuthor: string
+  setCommentAuthor: (name: string) => void
+  /** the list of all comment threads */
+  commentsPanel: boolean
+  setCommentsPanel: (open: boolean) => void
+  /** the History dialog (named versions) */
+  historyDialog: boolean
+  setHistoryDialog: (open: boolean) => void
   /** put an outside vocabulary's class on the canvas (selects it; an existing one is selected instead) */
   addOutsideClass: (name: string) => void
   /** run the reasoner a moment after each edit */
@@ -136,7 +153,8 @@ type State = {
   /** an element just created from a menu: the panel selects its whole name so typing replaces it (not saved) */
   selectNameOf: string | null
   setPropNodePosition: (propId: string, p: XYPosition) => void
-  load: (m: SavedModel) => void
+  /** replace the canvas with `m`; the canvas as it was is kept as an automatic version (`snapshotLabel` names it) */
+  load: (m: SavedModel, snapshotLabel?: string) => void
   clear: () => void
 }
 
@@ -777,6 +795,14 @@ export const useStore = create<State>()(
       },
       vocabularyDialog: false,
       setVocabularyDialog: (open) => set({ vocabularyDialog: open }),
+      comments: [],
+      setComments: (threads) => set({ comments: threads }),
+      commentAuthor: '',
+      setCommentAuthor: (name) => set({ commentAuthor: name.trim() }),
+      commentsPanel: false,
+      setCommentsPanel: (open) => set({ commentsPanel: open }),
+      historyDialog: false,
+      setHistoryDialog: (open) => set({ historyDialog: open }),
       addOutsideClass: (name) => {
         const { nodes, edges } = get()
         const existing = nodes.find((n) => n.type === 'class' && n.data.label.trim() === name)
@@ -831,11 +857,16 @@ export const useStore = create<State>()(
       propNodePositions: {},
       selectNameOf: null,
       setPropNodePosition: (propId, p) => set({ propNodePositions: { ...get().propNodePositions, [propId]: p } }),
-      load: (m) => {
+      load: (m, snapshotLabel) => {
+        // a save point first: the canvas is about to be replaced
+        autoSnapshot(toSavedModel(), snapshotLabel ?? `Before opening “${m.meta?.name || 'a model'}”`)
         const o = ontologyOnly(m.meta, m.nodes, m.edges)
-        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null, dataCheck: null, dataCheckError: null, focus: null })
+        set({ comments: cleanThreads(m.comments), meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null, dataCheck: null, dataCheckError: null, focus: null })
       },
-      clear: () => set({ nodes: [], edges: [], inference: null, dataCheck: null, focus: null }),
+      clear: () => {
+        autoSnapshot(toSavedModel(), 'Before clearing the canvas')
+        set({ nodes: [], edges: [], comments: [], inference: null, dataCheck: null, focus: null })
+      },
     }),
     {
       name: 'ontology-modeler',
@@ -845,7 +876,7 @@ export const useStore = create<State>()(
         const p = (persisted ?? {}) as Partial<typeof current>
         // models stored before the business layer and API settings were removed are cleaned on load
         const o = ontologyOnly(p.meta ?? current.meta, p.nodes ?? current.nodes, p.edges ?? current.edges)
-        return { ...current, ...p, meta: withDefaultCustomProperties(o.meta), nodes: o.nodes, edges: o.edges }
+        return { ...current, ...p, meta: withDefaultCustomProperties(o.meta), nodes: o.nodes, edges: o.edges, comments: cleanThreads(p.comments) }
       },
       partialize: (s) => ({
         meta: s.meta,
@@ -861,15 +892,18 @@ export const useStore = create<State>()(
         propNodePositions: s.propNodePositions,
         autoReason: s.autoReason,
         checkInferred: s.checkInferred,
+        comments: s.comments,
+        commentAuthor: s.commentAuthor,
       }),
     },
   ),
 )
 
 export function toSavedModel(): SavedModel {
-  const { meta, nodes, edges } = useStore.getState()
+  const { meta, nodes, edges, comments } = useStore.getState()
   return {
     version: 1,
+    ...(comments.length ? { comments } : {}),
     meta,
     nodes: nodes.map(({ id, type, position, data }) => ({ id, type, position, data }) as AppNode),
     edges: edges.map(({ id, source, target, sourceHandle, targetHandle, type, data }) => ({

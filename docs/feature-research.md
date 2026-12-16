@@ -68,8 +68,8 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | Export formats | Turtle, RDF/XML, Manchester, JSON-LD, N-Triples, SHACL (+ JSON model) | all OWL formats | most | most | most | OWL files | some |
 | Mapping data sources (CSV, databases) | ◐ CSV columns, for checking | ◐ plugins | ✗ | ✅ | ✅ | ✅ | ✗ |
 | Querying (SPARQL, DL query) | ✗ | ✅ | ◐ | ✅ | ✅ | ✅ | ✗ |
-| Multi-user, comments, permissions | ✗ single user | ✗ | ✅ | ✅ | ✅ real time | ◐ via Stardog Cloud | ✗ |
-| Versioning and diff | ◐ undo, JSON files in Git | ◐ diff plugin | ✅ history | ✅ workflows | ✅ (6.1) | ◐ files in version control | ✗ |
+| Multi-user, comments, permissions | ◐ comment threads; no live editing or permissions | ✗ | ✅ | ✅ | ✅ real time | ◐ via Stardog Cloud | ✗ |
+| Versioning and diff | ✅ Git-friendly files, visual compare, 3-way merge and a Git merge driver, named versions | ◐ diff plugin | ✅ history | ✅ workflows | ✅ (6.1) | ◐ files in version control | ✗ |
 | Large ontologies (10k+ classes) | ◐ class tree and focus view; the canvas itself is for hundreds | ✅ | ✅ | ✅ | ◐ | ◐ | ✗ |
 | Documentation output (HTML) | ✅ one self-contained page with a diagram | ◐ via Widoco etc. | ✗ | ✅ | ✅ | ? | ◐ |
 | AI-assisted modeling | ✗ | ✗ | ✗ | ✅ copilot (9.4) | ✅ metis (6.0+) | ✅ Voicebox | ✗ |
@@ -96,9 +96,10 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 **Gaps that matter most**, in order of impact:
 
 1. **One ontology, one user.** Outside vocabularies' terms can be used and imported, but imported ontologies aren't
-   loaded or shown, so their own axioms don't take part in checks and reasoning. There is no shared
-   editing, comments, review or history beyond undo. metaphactory now has real-time collaboration and versioning,
-   and WebProtégé has had collaboration for years.
+   loaded or shown, so their own axioms don't take part in checks and reasoning. Collaboration through files is done
+   since: Git-friendly saves, a visual compare, three-way merging (also as a Git merge driver), comment threads and
+   named versions. Live multi-user editing and permissions are still missing; metaphactory has real-time
+   collaboration, and WebProtégé has had it for years.
 2. **No AI assistance.** In December 2026 it is in every commercial tool compared here: drafting classes from text,
    suggesting labels and definitions, explaining changes.
 3. **Data files are checked, not loaded.** Since this note was written, *Check data…* validates Turtle, RDF/XML,
@@ -123,7 +124,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | 3 | ~~**Reasoner follow-ups**~~: done (*Accept* inferences, reasoning after edits, inferred classes and facts in the data check) | finishes the reasoner work | small–medium |
 | 4 | ~~**`owl:imports` and external terms**~~: done (outside vocabularies: a catalog, files or by hand; `prefix:Name` terms greyed; imports kept on export and import; the reasoner doesn't fetch imports) | reuse of standard vocabularies | medium–large |
 | 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose (planned: [ai-assist-plan.md](ai-assist-plan.md)) | now standard in the commercial tools | medium |
-| 6 | **Collaboration**: a Git-friendly file format and a visual diff first; live multi-user later | teams; matches metaphactory 6.1's versioning | medium → large |
+| 6 | ~~**Collaboration**~~: done through files (Git-friendly format, Compare…, Merge… and a Git merge driver, comments, History…); live multi-user editing later | teams; matches metaphactory 6.1's versioning | medium → large |
 | 7 | ~~**HTML documentation**~~: done (Export… → HTML documentation, and `.html` from the command line: every element, an overview diagram, no scripts) | sharing with people who don't use the tool | medium |
 | 8 | ~~**Large-model views**~~: done (a class tree with filter and keys beside the canvas; focus on a class and its neighbours at depth 1–3) | ontologies beyond a few hundred classes | medium |
 | 9 | ~~**Expressivity**~~: done (limits on values, disjoint properties, a Manchester class-expression field; not `hasSelf` or GCIs) | the remaining OWL 2 DL constructs | medium |

@@ -1,4 +1,5 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
+import { CommentBadge } from './Comments'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../store'
 import type { ClassNodeT, EnumNodeT, IndividualNodeT, Range } from '../types'
@@ -108,6 +109,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
         <span className="class-name">
           {displayLabel(data.label, data.annotations, lang) || 'Unnamed'}
         </span>
+        <CommentBadge id={id} />
         {definedChip}
         {disjointNames.length > 0 && (
           <span className="disjoint-chip-node" title={`Disjoint with ${disjointNames.join(', ')}`}>
@@ -162,6 +164,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
         <Handles round />
         <span className="class-name">{breakable(name)}</span>
         <span className="circle-tags">
+          <CommentBadge id={id} />
           {definedChip}
           {restrictions.length > 0 && !defined && <span className="restr-chip">∃{restrictions.length}</span>}
           {disjointNames.length > 0 && (
@@ -208,7 +211,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
   )
 }
 
-export function EnumNode({ data, selected }: NodeProps<EnumNodeT>) {
+export function EnumNode({ id, data, selected }: NodeProps<EnumNodeT>) {
   const values = data.values.filter((v) => v.trim())
   const lang = useStore((s) => s.meta.displayLang)
   return (
@@ -217,6 +220,7 @@ export function EnumNode({ data, selected }: NodeProps<EnumNodeT>) {
       <div className="enum-header">
         <span className="badge badge-enum">E</span>
         <span className="class-name">{displayLabel(data.label, data.annotations, lang) || 'Unnamed'}</span>
+        <CommentBadge id={id} />
       </div>
       <ul className="enum-values">
         {values.length ? values.map((v, i) => <li key={i}>{v}</li>) : <li className="props-empty">No values</li>}
@@ -279,6 +283,7 @@ export function IndividualNode({ id, data, selected }: NodeProps<IndividualNodeT
       <div className="individual-header">
         <span className="badge badge-individual">I</span>
         <span className="class-name">{displayLabel(data.label, data.annotations, lang) || 'Unnamed'}</span>
+        <CommentBadge id={id} />
         {problems.length > 0 && (
           <span className="problem-chip" title={`Data check:\n${problems.map((m) => `• ${m}`).join('\n')}`}>
             ⚠ {problems.length}

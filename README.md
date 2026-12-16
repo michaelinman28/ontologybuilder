@@ -184,6 +184,17 @@ npm run dev      # http://localhost:5180
   keeps the terms it uses from other namespaces the same way, and its `owl:imports`. The reasoner doesn't load
   imported ontologies (it makes no web requests): outside terms mean what this model says about them, and the results
   say so.
+- **Comments** (review threads): select anything — a class, enumeration, individual or link, or nothing for the model
+  itself — and write a comment at the bottom of its details panel; a data property's ▸ details have their own. You're
+  asked for a name once (kept in this browser only). Threads take replies and can be resolved and reopened; the canvas
+  shows 💬 on elements with open threads, and *💬 Comments* in the toolbar lists them all (click one to go to it).
+  Comments are saved in the model file, beside the ontology, so everyone who opens it sees them; they're undone like
+  any edit and never exported to OWL or SHACL. A thread about a deleted element is kept and marked until you delete it.
+- **History…** keeps named versions of the model in this browser: *Save version* with a name and a note, then
+  *Restore* one (one undo step), *Compare with now* (what changed since, marked on the canvas), *Download* it as a
+  model file, or delete it. A snapshot is also taken automatically before the canvas is replaced (opening a file or a
+  sample, importing, clearing, restoring); the last 10 are kept, and *Keep* turns one into a named version. Versions
+  are your own save points: share the model file (in Git or a shared folder) for a shared history.
 - **Save JSON / Open JSON** round-trips the model; work also autosaves to the browser. Models saved by earlier
   versions are cleaned when opened: business elements and relations, API settings, abstract flags and value rules
   (defaults, read-only, min/max, length, patterns) are dropped.
@@ -285,6 +296,43 @@ Write the OWL file from a saved model, no browser needed; the extension picks th
 npm run export:owl -- path/to/model.json ontology.owl
 ```
 
+## Working together: files, compare and merge
+
+**The saved file is made for Git.** Save writes `<name>.ontology.json`: the same model always gives the same bytes,
+keys come in a fixed order, small things (a position, a data property, a restriction) sit on one line each, positions
+are whole pixels, and nothing from the screen (selection, sizes) is saved. Elements keep their order in the model, so
+editing one field changes one line and adding a data property adds one line. Older saves (`version: 1`) open as before.
+The Turtle export is deterministic too: the same model gives the same Turtle, before and after a save and open.
+
+**Compare…** in the toolbar compares the canvas with another version: an older save, a colleague's copy or an OWL
+file (read with the importer). Elements are matched by id, and by name when ids differ (an OWL file imported back has
+new ids). A panel lists what was added, removed and changed, with the changed fields in plain words and filters for
+each kind; the canvas marks added elements green and changed ones amber, and draws removed ones as red dashed ghosts
+where they were. Elements that only moved are counted, not listed. Click a change to select it and centre on it. The
+marks are only a view: they aren't saved or undone, and **Exit compare** (or Esc) clears them.
+
+**Merging.** Under Compare…, *Merge in someone else's version* takes their file and, optionally, the version you both
+started from. With it, what only one of you changed merges by itself, and only things you both changed differently, or
+that one deleted while the other changed it, are asked about (mine or theirs). Without it, everything either of you
+has is kept and every difference is asked about. Positions never conflict: yours win. Apply is one undo step.
+
+**Git merge driver.** So that `git merge` merges models element by element instead of line by line:
+
+```
+# .gitattributes (in the repository that holds your models)
+*.ontology.json merge=ontology
+```
+
+```
+git config merge.ontology.name "Ontology Modeler model merge"
+git config merge.ontology.driver "npm run --prefix /path/to/ontology-modeler --silent merge-model -- %O %A %B"
+```
+
+The driver writes the merged model in place. When something conflicts it keeps your values, lists the conflicts in the
+file under `conflicts`, prints them, and exits 1 so Git marks the file as conflicted; open the file in the app (Open)
+and it asks you to settle each one, then Save and `git add` it. To run it by hand:
+`npm run --silent merge-model -- base.ontology.json mine.ontology.json theirs.ontology.json`.
+
 ## Tests
 
 ```
@@ -340,6 +388,7 @@ prints a table of what passed and how long each step took. GitHub Actions runs i
 - `src/lib/terms.ts`: names and IRIs (the model's own and outside vocabularies'); `src/lib/vocabularies.ts`,
   `src/lib/vocabularyFile.ts`, `src/components/VocabularyDialog.tsx`: the vocabulary catalog, reading one from a file, the dialog
 - `src/lib/htmlDocs.ts`: the HTML documentation page
+- `src/lib/comments.ts`, `src/components/Comments.tsx`: review comments; `src/lib/versions.ts`, `src/components/HistoryDialog.tsx`: named versions
 - `src/lib/facets.ts`, `src/lib/classExpr.ts`, `src/components/Expressivity.tsx`: limits on values, the Manchester class-expression parser, their editors
 - `e2e/`, `playwright.config.ts`, `scripts/regression.mjs`: the browser tests and the regression run
 - `src/lib/classTree.ts`, `src/lib/focus.ts`, `src/components/ClassTree.tsx`: the class tree and the focus view
