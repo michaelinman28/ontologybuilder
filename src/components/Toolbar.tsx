@@ -98,8 +98,9 @@ export function Toolbar() {
     }
     // let the canvas measure the new shapes first, then lay them out as part of the same undo step
     setTimeout(async () => {
-      continueStep()
-      await autoOrganize()
+      // continue the step when the layout is ready: loading the layout code and laying out can take longer than
+      // the undo grouping window, which made the layout an undo step of its own
+      await autoOrganize(continueStep)
       // wait for the new positions to render before zooming to fit
       setTimeout(fit, 200)
     }, 120)
@@ -123,7 +124,11 @@ export function Toolbar() {
   const output = OUTPUTS.find((o) => o.id === tab)
   const owlInfo = OWL_FORMATS.find((f) => f.id === owlFormat)!
   const current = output && (tab === 'owl' ? { ...output, ext: owlInfo.ext, mime: owlInfo.mime } : output)
-  const [text, setText] = useState('')
+  // the text is kept with the output and options it was written for: just after switching to another output, the
+  // previous one's text must not be shown or downloaded as this one (the Turtle as the HTML preview, say)
+  const outputKey = JSON.stringify([tab, owlFormat, shaclOptions, docsOptions])
+  const [rendered, setRendered] = useState({ key: '', text: '' })
+  const text = rendered.key === outputKey ? rendered.text : ''
   const [renderError, setRenderError] = useState('')
   useEffect(() => {
     if (!tab) return
@@ -131,7 +136,7 @@ export function Toolbar() {
     render(tab, shaclOptions, owlFormat, docsOptions).then(
       (t) => {
         if (stale) return
-        setText(t)
+        setRendered({ key: outputKey, text: t })
         setRenderError('')
       },
       (e: Error) => !stale && setRenderError(e.message),
@@ -237,6 +242,7 @@ export function Toolbar() {
               </div>
               <div>
                 <button
+                  disabled={!text}
                   onClick={() => {
                     navigator.clipboard.writeText(text)
                     setCopied(true)
@@ -245,7 +251,9 @@ export function Toolbar() {
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
-                <button onClick={() => download(`${base}.${current.ext}`, text, current.mime)}>Download</button>
+                <button disabled={!text} onClick={() => download(`${base}.${current.ext}`, text, current.mime)}>
+                  Download
+                </button>
                 <button onClick={() => setTab(null)}>Close</button>
               </div>
             </div>

@@ -81,10 +81,13 @@ export function ontologyOnly(meta: OntologyMeta, nodes: AppNode[], edges: AppEdg
   const { serverUrl: _s, ...cleanMeta } = meta as OntologyMeta & { serverUrl?: unknown }
   const kept = nodes.filter((n) => n.type === 'class' || n.type === 'enum' || n.type === 'individual')
   const ids = new Set(kept.map((n) => n.id))
-  const prop = ({ id, name, range, required, multiple, key, superProperty, description, annotations }: DataProperty): DataProperty => ({
+  const prop = ({ id, name, range, required, multiple, key, superProperty, equivalentProperty, facets, disjointWith, description, annotations }: DataProperty): DataProperty => ({
     id, name, range, required, multiple,
     ...(key ? { key } : {}),
     ...(superProperty ? { superProperty } : {}),
+    ...(equivalentProperty ? { equivalentProperty } : {}),
+    ...(facets ? { facets } : {}),
+    ...(disjointWith?.length ? { disjointWith } : {}),
     ...(description ? { description } : {}),
     ...(annotations ? { annotations } : {}),
   })

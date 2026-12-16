@@ -6,6 +6,8 @@ import { toLocalName } from './names'
 import { termIri, termRef } from './terms'
 import { isCounted, objectProperties, propKey, restrictionText } from './properties'
 import { lit, toTurtle, valueLiteral } from './turtle'
+import { facetShacl, facetWords, hasFacets } from './facets'
+import type { XsdType } from '../types'
 
 /**
  * SHACL shapes generated from the model, for validating data (individuals, or instance data from elsewhere).
@@ -17,7 +19,10 @@ import { lit, toTurtle, valueLiteral } from './turtle'
  *    each data property's type or enumeration and how many values it has; each object property's class and count;
  *    optionally each restriction (some / only / value / min / max / exactly, class expressions too);
  *  - disjoint classes (sh:not), closed classes (sh:in), keys (unique values; SHACL-SPARQL), and optionally closed shapes;
- *  - functional and inverse functional properties, declared domains and ranges.
+ *  - functional and inverse functional properties, declared domains and ranges;
+ *  - limits on values (facets: sh:minInclusive, sh:maxLength, sh:pattern …) and disjoint properties (sh:disjoint).
+ * Class axioms written as class expressions aren't turned into shapes: SHACL checks data, and those axioms are
+ * for the reasoner (it applies them, and its inferences can feed the data check).
  */
 
 export type ShaclOptions = {
@@ -154,6 +159,8 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
     if (!vt) return null
     const min = dp.required ? 1 : undefined
     const max = dp.multiple ? undefined : 1
+    const limits = hasFacets(dp.facets) && !isEnumRange(dp.range) ? facetShacl(dp.facets, dp.range as XsdType) : []
+    const limitWords = limits.length ? `, ${facetWords(dp.facets)}` : ''
     return [
       `sh:path ${prop(dp.name)}`,
       `sh:name ${lit(dp.name)}`,
@@ -161,8 +168,10 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
       ...vt,
       ...(min ? [`sh:minCount ${min}`] : []),
       ...(max ? [`sh:maxCount ${max}`] : []),
+      ...limits,
+      ...(dp.disjointWith ?? []).filter((x) => x.trim()).map((x) => `sh:disjoint ${prop(x)}`),
       `sh:order ${order}`,
-      `sh:message ${lit(`Every ${owner.data.label} has ${howMany(min, max)} ${dp.name} (${rangeText(dp.range)})`)}`,
+      `sh:message ${lit(`Every ${owner.data.label} has ${howMany(min, max)} ${dp.name} (${rangeText(dp.range)}${limitWords})${dp.disjointWith?.length ? `, never the same as its ${dp.disjointWith.join(' or ')}` : ''}`)}`,
     ]
   }
 
@@ -205,6 +214,7 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
           `sh:class ${cls(targets[0])}`,
           ...(min ? [`sh:minCount ${min}`] : []),
           ...(max ? [`sh:maxCount ${max}`] : []),
+          ...[...new Set(group.flatMap((e) => e.data!.disjointWith ?? []))].filter((x) => x.trim()).map((x) => `sh:disjoint ${prop(x)}`),
           `sh:order ${order++}`,
           `sh:message ${lit(`Every ${c.data.label} has ${howMany(min, max)} ${name}, which must be a ${ofTargets}`)}`,
         ])

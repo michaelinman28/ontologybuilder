@@ -1,0 +1,18 @@
+@prefix lib: <https://example.org/library#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# A small ontology for the end-to-end tests: import it, then check the canvas and the export
+<https://example.org/library> a owl:Ontology ; rdfs:label "Library" ; owl:versionInfo "1.2" .
+
+lib:Item a owl:Class ; rdfs:label "Item" ; skos:definition "Anything the library lends." .
+lib:Book a owl:Class ; rdfs:subClassOf lib:Item ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lib:isbn ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:hasKey ( lib:isbn ) .
+lib:Member a owl:Class ; owl:disjointWith lib:Item .
+lib:borrows a owl:ObjectProperty ; rdfs:domain lib:Member ; rdfs:range lib:Item ; owl:inverseOf lib:borrowedBy .
+lib:borrowedBy a owl:ObjectProperty .
+lib:isbn a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain lib:Book ; rdfs:range xsd:string .
+lib:Dune a owl:NamedIndividual , lib:Book ; lib:isbn "9780441013593" .

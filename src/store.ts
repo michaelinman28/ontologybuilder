@@ -3,7 +3,6 @@ import { autoPropName, bestHandles, ontologyOnly } from './lib/model'
 import { withDefaultCustomProperties } from './lib/annotations'
 import { persist } from 'zustand/middleware'
 import {
-  addEdge,
   applyEdgeChanges,
   applyNodeChanges,
   type Connection,
@@ -68,8 +67,11 @@ type State = {
   updateEdge: (id: string, patch: Partial<EdgeData>) => void
   /** Move a link's ends to other dots (or other nodes of the same kind); refused if the link would no longer make sense. */
   reconnectEdge: (id: string, c: Connection) => boolean
-  /** Move every node to reduce overlaps and crossing links (ELK layered layout); one undo step. */
-  autoOrganize: () => Promise<void>
+  /**
+   * Move every node to reduce overlaps and crossing links (ELK layered layout); one undo step. `beforeApply` runs
+   * once the layout is worked out, just before it is applied (e.g. to make it part of the previous undo step).
+   */
+  autoOrganize: (beforeApply?: () => void) => Promise<void>
   /** Re-attach links to the sides of their nodes that face each other (all links when no ids are given). */
   tidyEdgeSides: (ids?: string[]) => void
   /** mark two classes as disjoint (or not); both classes are updated */
@@ -384,7 +386,9 @@ export const useStore = create<State>()(
         }
         set({
           nodes: selectNew ? deselectAll(nodes) : nodes,
-          edges: addEdge(edge, selectNew ? deselectAll(edges) : edges),
+          // appended, not React Flow's addEdge: that drops a link whose ends and dots match an existing one, so a
+          // second property between the same two classes (or a second link from a class to itself) was lost
+          edges: [...(selectNew ? deselectAll(edges) : edges), edge],
         })
       },
 
@@ -636,11 +640,12 @@ export const useStore = create<State>()(
         return true
       },
 
-      autoOrganize: async () => {
+      autoOrganize: async (beforeApply) => {
         const { nodes, edges, propertyLayout } = get()
         if (!nodes.length) return
         const { autoLayout } = await import('./lib/autoLayout')
         const { positions, propPositions } = await autoLayout(nodes, edges, propertyLayout === 'graph')
+        beforeApply?.()
         set({
           nodes: get().nodes.map((n) => (positions[n.id] ? { ...n, position: positions[n.id] } : n)),
           // a fresh layout starts from plain lines with their labels on them

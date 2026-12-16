@@ -52,9 +52,9 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | Edit as a diagram | ✅ the main way | ◐ view plugins | ✗ | ✅ (9.3) | ✅ | ✅ | ✅ (Chowlk via draw.io; VOWL views only) |
 | Classes, hierarchy, disjointness, keys | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ | ◐ |
 | Restrictions and defined classes | ✅ | ✅ | ✅ | ✅ | ◐ | ? | ◐ |
-| Nested class expressions | ◐ one level | ✅ Manchester editor | ✅ | ◐ | ◐ | ? | ◐ |
+| Nested class expressions | ✅ Manchester field, any depth | ✅ Manchester editor | ✅ | ◐ | ◐ | ? | ◐ |
 | Property chains, equivalent / sub-properties | ✅ | ✅ | ✅ | ◐ | ◐ | ? | ◐ |
-| Datatype facets, disjoint properties, `hasSelf`, GCIs | ✗ | ✅ | ✅ | ◐ | ◐ | ? | ✗ |
+| Datatype facets, disjoint properties, `hasSelf`, GCIs | ◐ facets and disjoint properties; no `hasSelf` or GCIs | ✅ | ✅ | ◐ | ◐ | ? | ✗ |
 | Individuals and all assertion kinds | ✅ | ✅ | ✅ | ✅ | ✅ | ◐ mapped data | ◐ |
 | Rules | ✗ | ✅ SWRL plugin | ✗ | ◐ SHACL rules | ◐ | ✅ if… then | ✗ |
 | **OWL DL reasoner** | ✅ HermiT, via a local service | ✅ HermiT, ELK, Pellet… | ◐ | ◐ | ◐ | ◐ Stardog's own inference | ✗ |
@@ -110,8 +110,8 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
    reasoner can't, so far. Classes the reasoner infers also don't feed the data check yet.
 6. **Scale: partly done since.** A class tree with filtering and a focus view (a class and its neighbours) make
    models of a few thousand classes workable. The full canvas still slows down past about a thousand classes.
-7. **Expressivity at the edges.** Missing: nested class expressions beyond one level, datatype facets, disjoint
-   properties, `hasSelf`, general class axioms, rules.
+7. **Expressivity at the edges: mostly done since.** Datatype facets, disjoint properties and nested class expressions
+   (a Manchester-syntax field) are in. Still missing: `hasSelf`, general class axioms, rules.
 8. **No querying.** It has no SPARQL or DL query. (HTML documentation output is done since.)
 
 ## 5. Suggested next steps
@@ -126,7 +126,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | 6 | **Collaboration**: a Git-friendly file format and a visual diff first; live multi-user later | teams; matches metaphactory 6.1's versioning | medium → large |
 | 7 | ~~**HTML documentation**~~: done (Export… → HTML documentation, and `.html` from the command line: every element, an overview diagram, no scripts) | sharing with people who don't use the tool | medium |
 | 8 | ~~**Large-model views**~~: done (a class tree with filter and keys beside the canvas; focus on a class and its neighbours at depth 1–3) | ontologies beyond a few hundred classes | medium |
-| 9 | **Expressivity**: datatype facets, disjoint properties, deeper class expressions (a Manchester-syntax field) | the remaining OWL 2 DL constructs | medium |
+| 9 | ~~**Expressivity**~~: done (limits on values, disjoint properties, a Manchester class-expression field; not `hasSelf` or GCIs) | the remaining OWL 2 DL constructs | medium |
 
 ## Sources
 

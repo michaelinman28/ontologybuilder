@@ -63,6 +63,39 @@ export type DataProperty = {
   equivalentProperty?: string
   description?: string
   annotations?: Annotation[]
+  /** limits on the values (an OWL datatype restriction, SHACL sh:minInclusive …) */
+  facets?: Facets
+  /** names of data properties no value can share with this one (owl:propertyDisjointWith) */
+  disjointWith?: string[]
+}
+
+/**
+ * Limits on a data property's values (XSD facets). Bounds are written in the property's type (numbers, dates);
+ * lengths and the pattern apply to text.
+ */
+export type Facets = {
+  minInclusive?: string
+  maxInclusive?: string
+  minExclusive?: string
+  maxExclusive?: string
+  minLength?: number
+  maxLength?: number
+  length?: number
+  /** a regular expression the whole value must match (XSD pattern) */
+  pattern?: string
+}
+export const FACET_KEYS = ['minInclusive', 'maxInclusive', 'minExclusive', 'maxExclusive', 'minLength', 'maxLength', 'length', 'pattern'] as const
+export type FacetKey = (typeof FACET_KEYS)[number]
+
+/**
+ * A class axiom written as a Manchester-syntax class expression, for what the restriction rows can't say (nesting,
+ * not / or, one-of, inverse properties …): "SubClassOf: hasCondition some (Condition and not MildCondition)".
+ */
+export type ClassAxiom = {
+  id: string
+  kind: 'subClassOf' | 'equivalentTo'
+  /** the class expression, in Manchester syntax, using the model's names */
+  text: string
 }
 
 /**
@@ -119,6 +152,8 @@ export type ClassData = {
   completeSubclasses?: boolean
   /** its members are exactly its individuals, no others (owl:oneOf) */
   enumerated?: boolean
+  /** further superclasses and definitions written as class expressions (Manchester syntax) */
+  axioms?: ClassAxiom[]
 }
 
 /** A data property value of an individual: "birthDate 1984-03-02". */
@@ -200,6 +235,8 @@ export type EdgeData = {
   equivalentProperty?: string
   /** chains of property names that imply this property: hasParent, hasBrother ⇒ hasUncle (owl:propertyChainAxiom) */
   chains?: string[][]
+  /** names of object properties that never link the same two things as this one (owl:propertyDisjointWith) */
+  disjointWith?: string[]
   /** a class to state as the property's domain instead of the union of its links' classes (rdfs:domain) */
   declaredDomain?: string
   /** a class to state as the property's range instead of the union of its links' targets (rdfs:range) */

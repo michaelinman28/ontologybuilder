@@ -51,6 +51,7 @@ class FormatsTest {
         "clinical, owl", "clinical, omn", "clinical, nt", "clinical, jsonld",
         "order, owl", "order, omn", "order, nt", "order, jsonld",
         "features, owl", "features, omn", "features, nt", "features, jsonld",
+        "expressivity, owl", "expressivity, omn", "expressivity, nt", "expressivity, jsonld",
     })
     void sameAxiomsAsTurtle(String sample, String ext) throws Exception {
         OWLOntology turtle = load(sample + ".ttl", new TurtleDocumentFormat());

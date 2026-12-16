@@ -6,6 +6,7 @@ import { disjointPairs, subclassesOf } from './disjoint'
 import { enumIdOf, individualLocalName, isClass, isEnum, isEnumRange, isIndividual, membersOf, superclassesOf, typesOf } from './model'
 import { toLocalName } from './names'
 import { definitionText, propKey, restrictionText } from './properties'
+import { facetText } from './facets'
 import { importsOf, outsideTerm, ownNamespace, ownPrefix, termIri, termRef } from './terms'
 
 /**
@@ -39,6 +40,7 @@ type ObjProp = {
   superProperty?: string
   equivalentProperty?: string
   chains: string[][]
+  disjointWith: Set<string>
   declaredDomain?: string
   declaredRange?: string
   description: string
@@ -52,6 +54,7 @@ type DataProp = {
   uses: { classId: string; required: boolean; multiple: boolean; key: boolean }[]
   superProperty?: string
   equivalentProperty?: string
+  disjointWith: Set<string>
   description: string
   annotations: Annotation[]
 }
@@ -90,7 +93,7 @@ export function toHtmlDocs(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[
     if (e.data?.kind !== 'objectProperty' || !e.data.label.trim() || s?.type !== 'class' || t?.type !== 'class') continue
     const key = propKey(e.data.label)
     const p = objProps.get(key) ?? {
-      key, name: e.data.label.trim(), links: [], characteristics: new Set<Characteristic>(), chains: [], description: '', annotations: [],
+      key, name: e.data.label.trim(), links: [], characteristics: new Set<Characteristic>(), chains: [], disjointWith: new Set<string>(), description: '', annotations: [],
     }
     p.links.push({ source: e.source, target: e.target, cardinality: e.data.cardinality })
     if (e.data.inverse.trim()) p.inverse ??= e.data.inverse.trim()
@@ -98,6 +101,7 @@ export function toHtmlDocs(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[
     if (e.data.superProperty?.trim()) p.superProperty ??= e.data.superProperty.trim()
     if (e.data.equivalentProperty?.trim()) p.equivalentProperty ??= e.data.equivalentProperty.trim()
     for (const ch of e.data.chains ?? []) if (ch.filter((x) => x.trim()).length > 1) p.chains.push(ch.filter((x) => x.trim()))
+    for (const d of e.data.disjointWith ?? []) if (d.trim()) p.disjointWith.add(d.trim())
     p.declaredDomain ??= e.data.declaredDomain
     p.declaredRange ??= e.data.declaredRange
     if (!p.description && e.data.description.trim()) p.description = e.data.description.trim()
@@ -109,10 +113,11 @@ export function toHtmlDocs(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[
     for (const dp of c.data.dataProperties) {
       if (!dp.name.trim()) continue
       const key = propKey(dp.name)
-      const p = dataProps.get(key) ?? { key, name: dp.name.trim(), range: dp.range, uses: [], description: '', annotations: [] }
+      const p = dataProps.get(key) ?? { key, name: dp.name.trim(), range: dp.range, uses: [], disjointWith: new Set<string>(), description: '', annotations: [] }
       p.uses.push({ classId: c.id, required: dp.required, multiple: dp.multiple, key: !!dp.key })
       if (dp.superProperty?.trim()) p.superProperty ??= dp.superProperty.trim()
       if (dp.equivalentProperty?.trim()) p.equivalentProperty ??= dp.equivalentProperty.trim()
+      for (const d of dp.disjointWith ?? []) if (d.trim()) p.disjointWith.add(d.trim())
       if (!p.description && dp.description?.trim()) p.description = dp.description.trim()
       if (!p.annotations.length && dp.annotations?.length) p.annotations = dp.annotations
       dataProps.set(key, p)
@@ -200,7 +205,7 @@ export function toHtmlDocs(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[
       ? `<table class="props"><thead><tr><th>Data property</th><th>Type</th><th>Required</th><th>Many</th><th>Key</th><th>Definition</th></tr></thead><tbody>${props
           .map(
             (p) =>
-              `<tr${isDeprecated(p.annotations) ? ' class="deprecated"' : ''}><td>${propLink(p.name)}</td><td>${rangeText(p.range)}</td><td>${p.required ? 'yes' : ''}</td><td>${p.multiple ? 'yes' : ''}</td><td>${p.key ? 'key' : ''}</td><td>${esc(p.description?.trim() ?? '')}</td></tr>`,
+              `<tr${isDeprecated(p.annotations) ? ' class="deprecated"' : ''}><td>${propLink(p.name)}</td><td>${rangeText(p.range)}${p.facets && facetText(p.facets) ? ` <code>${esc(facetText(p.facets))}</code>` : ''}</td><td>${p.required ? 'yes' : ''}</td><td>${p.multiple ? 'yes' : ''}</td><td>${p.key ? 'key' : ''}</td><td>${esc(p.description?.trim() ?? '')}</td></tr>`,
           )
           .join('')}</tbody></table>`
       : ''
@@ -215,6 +220,8 @@ ${fields(
   field('Definition', defining.length ? `<code>${esc(definitionText(supers.map((s) => s.data.label), defining, nodes))}</code><div class="muted">Necessary and sufficient: anything that meets it is a ${esc(nameOf(c))}.</div>` : ''),
   field('Conditions', necessary.length ? `<ul>${necessary.map((r) => `<li><code>${esc(restrictionText(r, nodes))}</code></li>`).join('')}</ul>` : ''),
   field('Disjoint with', list(disjoint.map((d) => link(d)))),
+  field('Also is', (c.data.axioms ?? []).some((a) => a.kind === 'subClassOf' && a.text.trim()) ? `<ul>${(c.data.axioms ?? []).filter((a) => a.kind === 'subClassOf' && a.text.trim()).map((a) => `<li><code>${esc(a.text.trim())}</code></li>`).join('')}</ul>` : ''),
+  field('Is the same as', (c.data.axioms ?? []).some((a) => a.kind === 'equivalentTo' && a.text.trim()) ? `<ul>${(c.data.axioms ?? []).filter((a) => a.kind === 'equivalentTo' && a.text.trim()).map((a) => `<li><code>${esc(a.text.trim())}</code></li>`).join('')}</ul><div class="muted">Necessary and sufficient: anything that fits is a ${esc(nameOf(c))}.</div>` : ''),
   field('Members', c.data.enumerated ? `exactly ${list(members.map((m) => link(m.id)), 'none')}` : list(members.map((m) => link(m.id)))),
 )}
 ${propTable}
@@ -247,6 +254,7 @@ ${fields(
   field('Sub-property of', p.superProperty && !outside ? propLink(p.superProperty) : ''),
   field('Same as', p.equivalentProperty && !outside ? propLink(p.equivalentProperty) : ''),
   field('Implied by', p.chains.length && !outside ? `<ul>${p.chains.map((ch) => `<li>${ch.map(propLink).join(' then ')}</li>`).join('')}</ul>` : ''),
+  field('Never links the same things as', p.disjointWith.size && !outside ? list([...p.disjointWith].map(propLink)) : ''),
 )}
 </section>`
   }
@@ -265,6 +273,7 @@ ${fields(
   field('On', `<ul>${p.uses.map((u) => `<li>${link(u.classId)}${[u.required && 'required', u.multiple && 'many values', u.key && 'key'].filter(Boolean).map((x) => ` <span class="muted">${x}</span>`).join(',')}</li>`).join('')}</ul>`),
   field('Sub-property of', p.superProperty && !outside ? propLink(p.superProperty) : ''),
   field('Same as', p.equivalentProperty && !outside ? propLink(p.equivalentProperty) : ''),
+  field('Never has the same value as', p.disjointWith.size && !outside ? list([...p.disjointWith].map(propLink)) : ''),
 )}
 </section>`
   }

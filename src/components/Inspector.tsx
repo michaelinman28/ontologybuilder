@@ -28,6 +28,8 @@ import { DeclaredDomainRange, EquivalentPropertyField, PropertyChains, useUpdate
 import { validate } from '../lib/validate'
 import { selfAndAncestors } from '../lib/disjoint'
 import { SearchSelect } from './SearchSelect'
+import { ClassAxioms, DisjointPropertiesField, FacetsEditor } from './Expressivity'
+import { facetText } from '../lib/facets'
 
 const CARD_HELP: Record<Cardinality, string> = {
   '0..1': 'optional, at most one',
@@ -336,6 +338,7 @@ function ClassInspector({ node, nodes, edges }: { node: ClassNodeT; nodes: AppNo
 
       <ClassHierarchy node={node} nodes={nodes} edges={edges} />
       <ClassRestrictions node={node} nodes={nodes} edges={edges} superLabels={superclassesOf(node.id, nodes, edges).map((c) => c.data.label)} />
+      {!outside && <ClassAxioms node={node} nodes={nodes} edges={edges} />}
       <ClassIndividuals node={node} nodes={nodes} edges={edges} />
       <ClassInferences id={node.id} />
       <ObjectProperties node={node} nodes={nodes} edges={edges} />
@@ -373,11 +376,13 @@ function DataPropertyRow(props: {
   const outside = useStore((s) => isOutside(s.meta, props.p.name))
   const { p, enums, open, onToggle, onChange, onRemove, onNewEnum, onEditEnum, superOptions, equivOptions } = props
   const currentEnum = isEnumRange(p.range) ? enums.find((en) => `enum:${en.id}` === p.range) : undefined
-  const flags = [p.key && 'key', p.superProperty && `⊑ ${p.superProperty}`].filter(Boolean).join(', ')
+  const flags = [p.key && 'key', p.superProperty && `⊑ ${p.superProperty}`, p.facets && facetText(p.facets), p.disjointWith?.length && `disjoint with ${p.disjointWith.join(', ')}`]
+    .filter(Boolean)
+    .join(', ')
   return (
     <div className={`dp-item ${open ? 'open' : ''}`}>
       <div className="dp-row">
-        <button className="icon expand" title="More: key, definition, annotations" onClick={onToggle}>
+        <button className="icon expand" title="More: key, limits on values, definition, annotations" onClick={onToggle}>
           {open ? '▾' : '▸'}
         </button>
         <input value={p.name} placeholder="name" list="vocab-data-props" onChange={(e) => onChange({ name: e.target.value })} />
@@ -411,12 +416,14 @@ function DataPropertyRow(props: {
               Key (identifies an instance, owl:hasKey)
             </label>
           </div>
+          <FacetsEditor range={p.range} facets={p.facets} onChange={(facets) => onChange({ facets })} />
           {outside ? (
             <TermIri name={p.name} upperFirst={false} />
           ) : (
             <>
               <SubPropertyField value={p.superProperty} options={superOptions} onChange={(superProperty) => onChange({ superProperty })} />
               <EquivalentPropertyField value={p.equivalentProperty} options={equivOptions} onChange={(equivalentProperty) => onChange({ equivalentProperty })} />
+              <DisjointPropertiesField kind="data" value={p.disjointWith} options={equivOptions} onChange={(disjointWith) => onChange({ disjointWith })} />
               <Field label="Definition (skos:definition)">
                 <input value={p.description ?? ''} onChange={(e) => onChange({ description: e.target.value })} />
               </Field>
@@ -768,6 +775,12 @@ function EdgeInspector({ edge, nodes, edges }: { edge: AppEdge; nodes: AppNode[]
                     value={data.equivalentProperty}
                     options={objectProperties(edges).map((x) => x.name).filter((x) => propKey(x) !== propKey(data.label))}
                     onChange={(equivalentProperty) => updateProperty(data.label, { equivalentProperty })}
+                  />
+                  <DisjointPropertiesField
+                    kind="object"
+                    value={data.disjointWith}
+                    options={objectProperties(edges).map((x) => x.name).filter((x) => propKey(x) !== propKey(data.label))}
+                    onChange={(disjointWith) => updateProperty(data.label, { disjointWith })}
                   />
                   <DeclaredDomainRange edge={edge} nodes={nodes} edges={edges} />
                   <Characteristics edge={edge} srcLabel={src.data.label} tgtLabel={tgt.data.label} />

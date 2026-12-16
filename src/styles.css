@@ -729,3 +729,22 @@ ul.tips li { margin: 2px 0; }
 .focus-depth button.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
 .focus-btn { margin-left: auto; font-size: 12px; font-weight: normal; }
 .focus-btn.on { color: #4f46e5; font-weight: 600; }
+
+/* ---------- limits on values (facets), class expressions ---------- */
+.facets { display: flex; flex-direction: column; gap: 4px; }
+.facets-head { font-size: 12px; font-weight: 600; color: #334155; }
+.facets-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.facets-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #64748b; }
+.facets-grid label.wrong span { color: #b91c1c; }
+.facets-grid input { width: 100%; min-width: 0; }
+.facets-problem, .axiom-error { color: #b91c1c; font-size: 12px; }
+.chips .chip .icon { margin-left: 2px; padding: 0 2px; }
+.class-axioms .axiom { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
+.class-axioms .axiom.defining { border-color: #c4b5fd; background: #faf5ff; }
+.class-axioms .axiom-row { display: flex; gap: 4px; align-items: center; }
+.class-axioms .axiom-row > :first-child { flex: 1; min-width: 0; }
+.class-axioms .axiom-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.class-axioms .axiom-text.bad { border-color: #fca5a5; }
+.class-axioms .axiom-error code { display: block; white-space: pre-wrap; color: #334155; }
+.class-axioms .axiom-error mark { background: #fecaca; color: #7f1d1d; }
+.class-axioms .axiom-help ul { margin: 4px 0; padding-left: 18px; }

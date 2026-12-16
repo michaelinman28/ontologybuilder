@@ -107,6 +107,11 @@ export function ClassTree() {
 
   // selecting something on the canvas shows it in the tree
   const list = useRef<HTMLDivElement>(null)
+  // selecting opens the class in the details panel, which focuses its name field: keep the keys in the tree
+  const show = (id: string) => {
+    reveal(id)
+    requestAnimationFrame(() => list.current?.focus({ preventScroll: true }))
+  }
   const scrollToRow = (i: number) => {
     const el = list.current
     if (!el) return
@@ -199,7 +204,7 @@ export function ClassTree() {
       }
     } else if ((e.key === 'Enter' || e.key === ' ') && r) {
       if (r.kind === 'group') toggleGroup(r.group)
-      else reveal(r.id)
+      else show(r.id)
     } else if ((e.key === 'f' || e.key === 'F') && r && r.kind !== 'group') focusOn(r.id)
     else return
     e.preventDefault()
@@ -287,7 +292,7 @@ export function ClassTree() {
                 onClick={() => {
                   setCursor(i)
                   if (r.kind === 'group') toggleGroup(r.group)
-                  else reveal(r.id)
+                  else show(r.id)
                 }}
               >
                 {r.kind === 'class' || r.kind === 'group' ? (

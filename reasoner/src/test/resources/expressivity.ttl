@@ -1,0 +1,114 @@
+@prefix ex: <https://example.org/expressivity#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/expressivity> a owl:Ontology ;
+    rdfs:label "Expressivity" ;
+    owl:versionInfo "1.0" .
+
+# ---------- Annotation properties ----------
+skos:definition a owl:AnnotationProperty .
+
+# ---------- Classes ----------
+ex:Person a owl:Class ;
+    rdfs:label "Person" ;
+    skos:definition "A human being." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:name ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:name ; owl:allValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:string ; owl:withRestrictions ( [ xsd:minLength "1"^^xsd:nonNegativeInteger ] [ xsd:maxLength "100"^^xsd:nonNegativeInteger ] ) ] ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:age ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:age ; owl:allValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ; owl:withRestrictions ( [ xsd:minInclusive "0"^^xsd:integer ] [ xsd:maxInclusive "150"^^xsd:integer ] ) ] ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:staffCode ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:staffCode ; owl:allValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:string ; owl:withRestrictions ( [ xsd:pattern "[A-Z]{3}[0-9]+" ] ) ] ] .
+
+ex:Patient a owl:Class ;
+    rdfs:label "Patient" ;
+    skos:definition "A person receiving care." ;
+    rdfs:subClassOf ex:Person .
+
+ex:Practitioner a owl:Class ;
+    rdfs:label "Practitioner" ;
+    skos:definition "A person who gives care." ;
+    rdfs:subClassOf ex:Person ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf ex:treatedBy ] ; owl:someValuesFrom ex:Patient ] .
+
+ex:Condition a owl:Class ;
+    rdfs:label "Condition" ;
+    skos:definition "A health problem." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:severity ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+ex:CriticalPatient a owl:Class ;
+    rdfs:label "Critical patient" ;
+    skos:definition "A patient with a severe condition." ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ex:Patient [ a owl:Restriction ; owl:onProperty ex:hasCondition ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( ex:Condition [ a owl:Restriction ; owl:onProperty ex:severity ; owl:hasValue "Severe" ] ) ] ] ) ] .
+
+ex:Elder a owl:Class ;
+    rdfs:label "Elder" ;
+    skos:definition "A person aged 65 or more." ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ex:Person [ a owl:Restriction ; owl:onProperty ex:age ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ; owl:withRestrictions ( [ xsd:minInclusive "65"^^xsd:integer ] ) ] ] ) ] .
+
+ex:SafelyTreatedPatient a owl:Class ;
+    rdfs:label "Safely treated patient" ;
+    skos:definition "Treated only by practitioners who are not patients with a condition themselves." ;
+    rdfs:subClassOf [ a owl:Class ; owl:intersectionOf ( ex:Patient [ a owl:Restriction ; owl:onProperty ex:treatedBy ; owl:allValuesFrom [ a owl:Class ; owl:intersectionOf ( ex:Practitioner [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty ex:hasCondition ; owl:someValuesFrom ex:Condition ] ] ) ] ] ) ] .
+
+# ---------- Enumerations ----------
+ex:Severity a rdfs:Datatype ;
+    rdfs:label "Severity" ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Mild" "Severe" ) ] .
+
+# ---------- Object properties ----------
+ex:hasCondition a owl:ObjectProperty ;
+    rdfs:domain ex:Patient ;
+    rdfs:range ex:Condition .
+
+ex:treatedBy a owl:ObjectProperty ;
+    rdfs:domain ex:Patient ;
+    rdfs:range ex:Practitioner ;
+    owl:propertyDisjointWith ex:referredBy .
+
+ex:referredBy a owl:ObjectProperty ;
+    rdfs:domain ex:Patient ;
+    rdfs:range ex:Practitioner .
+
+# ---------- Data properties ----------
+ex:name a owl:DatatypeProperty ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:nickname a owl:DatatypeProperty ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string ;
+    owl:propertyDisjointWith ex:name .
+
+ex:age a owl:DatatypeProperty ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:integer .
+
+ex:staffCode a owl:DatatypeProperty ;
+    rdfs:domain ex:Person ;
+    rdfs:range xsd:string .
+
+ex:severity a owl:DatatypeProperty ;
+    rdfs:domain ex:Condition ;
+    rdfs:range ex:Severity .
+
+# ---------- Individuals ----------
+ex:Ann a owl:NamedIndividual, ex:Patient ;
+    rdfs:label "Ann" ;
+    ex:name "Ann Smith" ;
+    ex:age "70"^^xsd:integer ;
+    ex:hasCondition ex:Flu ;
+    ex:treatedBy ex:Bob .
+
+ex:Bob a owl:NamedIndividual, ex:Practitioner ;
+    rdfs:label "Bob" ;
+    ex:name "Bob Jones" ;
+    ex:staffCode "DOC42" .
+
+ex:Flu a owl:NamedIndividual, ex:Condition ;
+    rdfs:label "Flu" ;
+    ex:severity "Severe" .

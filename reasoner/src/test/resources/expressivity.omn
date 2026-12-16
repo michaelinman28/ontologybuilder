@@ -1,0 +1,201 @@
+# OWL 2 Manchester syntax, written by Ontology Modeler
+
+Prefix: ex: <https://example.org/expressivity#>
+Prefix: owl: <http://www.w3.org/2002/07/owl#>
+Prefix: rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+Prefix: rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+Prefix: skos: <http://www.w3.org/2004/02/skos/core#>
+Prefix: dcterms: <http://purl.org/dc/terms/>
+
+Ontology: <https://example.org/expressivity>
+
+    Annotations:
+        rdfs:label "Expressivity",
+        owl:versionInfo "1.0"
+
+AnnotationProperty: skos:definition
+
+Datatype: ex:Severity
+
+    Annotations:
+        rdfs:label "Severity"
+
+    EquivalentTo:
+        {"Mild" , "Severe"}
+
+ObjectProperty: ex:hasCondition
+
+    Domain:
+        ex:Patient
+
+    Range:
+        ex:Condition
+
+ObjectProperty: ex:treatedBy
+
+    Domain:
+        ex:Patient
+
+    Range:
+        ex:Practitioner
+
+    DisjointWith:
+        ex:referredBy
+
+ObjectProperty: ex:referredBy
+
+    Domain:
+        ex:Patient
+
+    Range:
+        ex:Practitioner
+
+DataProperty: ex:name
+
+    Domain:
+        ex:Person
+
+    Range:
+        xsd:string
+
+DataProperty: ex:nickname
+
+    Domain:
+        ex:Person
+
+    Range:
+        xsd:string
+
+    DisjointWith:
+        ex:name
+
+DataProperty: ex:age
+
+    Domain:
+        ex:Person
+
+    Range:
+        xsd:integer
+
+DataProperty: ex:staffCode
+
+    Domain:
+        ex:Person
+
+    Range:
+        xsd:string
+
+DataProperty: ex:severity
+
+    Domain:
+        ex:Condition
+
+    Range:
+        ex:Severity
+
+Class: ex:Person
+
+    Annotations:
+        rdfs:label "Person",
+        skos:definition "A human being."
+
+    SubClassOf:
+        ex:name exactly 1,
+        ex:name only xsd:string[minLength "1"^^xsd:nonNegativeInteger , maxLength "100"^^xsd:nonNegativeInteger],
+        ex:age max 1,
+        ex:age only xsd:integer[>= "0"^^xsd:integer , <= "150"^^xsd:integer],
+        ex:staffCode max 1,
+        ex:staffCode only xsd:string[pattern "[A-Z]{3}[0-9]+"]
+
+Class: ex:Patient
+
+    Annotations:
+        rdfs:label "Patient",
+        skos:definition "A person receiving care."
+
+    SubClassOf:
+        ex:Person
+
+Class: ex:Practitioner
+
+    Annotations:
+        rdfs:label "Practitioner",
+        skos:definition "A person who gives care."
+
+    SubClassOf:
+        ex:Person,
+        inverse ex:treatedBy some ex:Patient
+
+Class: ex:Condition
+
+    Annotations:
+        rdfs:label "Condition",
+        skos:definition "A health problem."
+
+    SubClassOf:
+        ex:severity max 1
+
+Class: ex:CriticalPatient
+
+    Annotations:
+        rdfs:label "Critical patient",
+        skos:definition "A patient with a severe condition."
+
+    EquivalentTo:
+        ex:Patient and ex:hasCondition some (ex:Condition and ex:severity value "Severe")
+
+Class: ex:Elder
+
+    Annotations:
+        rdfs:label "Elder",
+        skos:definition "A person aged 65 or more."
+
+    EquivalentTo:
+        ex:Person and ex:age some xsd:integer[>= "65"^^xsd:integer]
+
+Class: ex:SafelyTreatedPatient
+
+    Annotations:
+        rdfs:label "Safely treated patient",
+        skos:definition "Treated only by practitioners who are not patients with a condition themselves."
+
+    SubClassOf:
+        ex:Patient and ex:treatedBy only (ex:Practitioner and not (ex:hasCondition some ex:Condition))
+
+Individual: ex:Ann
+
+    Annotations:
+        rdfs:label "Ann"
+
+    Types:
+        ex:Patient
+
+    Facts:
+        ex:name "Ann Smith",
+        ex:age "70"^^xsd:integer,
+        ex:treatedBy ex:Bob,
+        ex:hasCondition ex:Flu
+
+Individual: ex:Bob
+
+    Annotations:
+        rdfs:label "Bob"
+
+    Types:
+        ex:Practitioner
+
+    Facts:
+        ex:name "Bob Jones",
+        ex:staffCode "DOC42"
+
+Individual: ex:Flu
+
+    Annotations:
+        rdfs:label "Flu"
+
+    Types:
+        ex:Condition
+
+    Facts:
+        ex:severity "Severe"

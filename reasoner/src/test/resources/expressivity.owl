@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:ex="https://example.org/expressivity#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:dcterms="http://purl.org/dc/terms/">
+
+    <owl:Ontology rdf:about="https://example.org/expressivity">
+        <rdfs:label>Expressivity</rdfs:label>
+        <owl:versionInfo>1.0</owl:versionInfo>
+    </owl:Ontology>
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#definition"/>
+
+    <owl:Class rdf:about="https://example.org/expressivity#Person">
+        <rdfs:label>Person</rdfs:label>
+        <skos:definition>A human being.</skos:definition>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#name"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#name"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</xsd:minLength>
+                            </rdf:Description>
+                            <rdf:Description>
+                                <xsd:maxLength rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">100</xsd:maxLength>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#age"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#age"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</xsd:minInclusive>
+                            </rdf:Description>
+                            <rdf:Description>
+                                <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">150</xsd:maxInclusive>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#staffCode"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#staffCode"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:pattern>[A-Z]{3}[0-9]+</xsd:pattern>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#Patient">
+        <rdfs:label>Patient</rdfs:label>
+        <skos:definition>A person receiving care.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/expressivity#Person"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#Practitioner">
+        <rdfs:label>Practitioner</rdfs:label>
+        <skos:definition>A person who gives care.</skos:definition>
+        <rdfs:subClassOf rdf:resource="https://example.org/expressivity#Person"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty>
+                    <rdf:Description>
+                        <owl:inverseOf rdf:resource="https://example.org/expressivity#treatedBy"/>
+                    </rdf:Description>
+                </owl:onProperty>
+                <owl:someValuesFrom rdf:resource="https://example.org/expressivity#Patient"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#Condition">
+        <rdfs:label>Condition</rdfs:label>
+        <skos:definition>A health problem.</skos:definition>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="https://example.org/expressivity#severity"/>
+                <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#CriticalPatient">
+        <rdfs:label>Critical patient</rdfs:label>
+        <skos:definition>A patient with a severe condition.</skos:definition>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/expressivity#Patient"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/expressivity#hasCondition"/>
+                        <owl:someValuesFrom>
+                            <owl:Class>
+                                <owl:intersectionOf rdf:parseType="Collection">
+                                    <rdf:Description rdf:about="https://example.org/expressivity#Condition"/>
+                                    <owl:Restriction>
+                                        <owl:onProperty rdf:resource="https://example.org/expressivity#severity"/>
+                                        <owl:hasValue>Severe</owl:hasValue>
+                                    </owl:Restriction>
+                                </owl:intersectionOf>
+                            </owl:Class>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#Elder">
+        <rdfs:label>Elder</rdfs:label>
+        <skos:definition>A person aged 65 or more.</skos:definition>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/expressivity#Person"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/expressivity#age"/>
+                        <owl:someValuesFrom>
+                            <rdfs:Datatype>
+                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                                <owl:withRestrictions rdf:parseType="Collection">
+                                    <rdf:Description>
+                                        <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">65</xsd:minInclusive>
+                                    </rdf:Description>
+                                </owl:withRestrictions>
+                            </rdfs:Datatype>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:Class rdf:about="https://example.org/expressivity#SafelyTreatedPatient">
+        <rdfs:label>Safely treated patient</rdfs:label>
+        <skos:definition>Treated only by practitioners who are not patients with a condition themselves.</skos:definition>
+        <rdfs:subClassOf>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="https://example.org/expressivity#Patient"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="https://example.org/expressivity#treatedBy"/>
+                        <owl:allValuesFrom>
+                            <owl:Class>
+                                <owl:intersectionOf rdf:parseType="Collection">
+                                    <rdf:Description rdf:about="https://example.org/expressivity#Practitioner"/>
+                                    <owl:Class>
+                                        <owl:complementOf>
+                                            <owl:Restriction>
+                                                <owl:onProperty rdf:resource="https://example.org/expressivity#hasCondition"/>
+                                                <owl:someValuesFrom rdf:resource="https://example.org/expressivity#Condition"/>
+                                            </owl:Restriction>
+                                        </owl:complementOf>
+                                    </owl:Class>
+                                </owl:intersectionOf>
+                            </owl:Class>
+                        </owl:allValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <rdfs:Datatype rdf:about="https://example.org/expressivity#Severity">
+        <rdfs:label>Severity</rdfs:label>
+        <owl:equivalentClass>
+            <rdfs:Datatype>
+                <owl:oneOf>
+                    <rdf:Description>
+                        <rdf:first>Mild</rdf:first>
+                        <rdf:rest>
+                            <rdf:Description>
+                                <rdf:first>Severe</rdf:first>
+                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:Description>
+                        </rdf:rest>
+                    </rdf:Description>
+                </owl:oneOf>
+            </rdfs:Datatype>
+        </owl:equivalentClass>
+    </rdfs:Datatype>
+
+    <owl:ObjectProperty rdf:about="https://example.org/expressivity#hasCondition">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/expressivity#Condition"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/expressivity#treatedBy">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/expressivity#Practitioner"/>
+        <owl:propertyDisjointWith rdf:resource="https://example.org/expressivity#referredBy"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="https://example.org/expressivity#referredBy">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Patient"/>
+        <rdfs:range rdf:resource="https://example.org/expressivity#Practitioner"/>
+    </owl:ObjectProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/expressivity#name">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/expressivity#nickname">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <owl:propertyDisjointWith rdf:resource="https://example.org/expressivity#name"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/expressivity#age">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/expressivity#staffCode">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Person"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="https://example.org/expressivity#severity">
+        <rdfs:domain rdf:resource="https://example.org/expressivity#Condition"/>
+        <rdfs:range rdf:resource="https://example.org/expressivity#Severity"/>
+    </owl:DatatypeProperty>
+
+    <owl:NamedIndividual rdf:about="https://example.org/expressivity#Ann">
+        <rdf:type rdf:resource="https://example.org/expressivity#Patient"/>
+        <rdfs:label>Ann</rdfs:label>
+        <ex:name>Ann Smith</ex:name>
+        <ex:age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">70</ex:age>
+        <ex:hasCondition rdf:resource="https://example.org/expressivity#Flu"/>
+        <ex:treatedBy rdf:resource="https://example.org/expressivity#Bob"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/expressivity#Bob">
+        <rdf:type rdf:resource="https://example.org/expressivity#Practitioner"/>
+        <rdfs:label>Bob</rdfs:label>
+        <ex:name>Bob Jones</ex:name>
+        <ex:staffCode>DOC42</ex:staffCode>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="https://example.org/expressivity#Flu">
+        <rdf:type rdf:resource="https://example.org/expressivity#Condition"/>
+        <rdfs:label>Flu</rdfs:label>
+        <ex:severity>Severe</ex:severity>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

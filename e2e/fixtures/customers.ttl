@@ -1,0 +1,5 @@
+@prefix ord: <https://example.org/order#> .
+
+# Order domain data: c1 is fine; c2 has no partyId (required) and a tier that isn't in CustomerTier
+ord:c1 a ord:Customer ; ord:partyId "C1" ; ord:name "Ann" ; ord:tier "gold" .
+ord:c2 a ord:Customer ; ord:name "Bob" ; ord:tier "platinum" .

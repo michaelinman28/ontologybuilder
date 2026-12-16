@@ -6,6 +6,8 @@ import { CHARACTERISTICS, type Characteristic } from '../types'
 import { importsOf, isOutside, termRef, vocabularyPrefixes } from './terms'
 import { enumIdOf, isEnum, isEnumRange, autoPropName, superclassesOf, individualLocalName, membersOf } from './model'
 import { dataProperties, isCounted, nonSimpleProperties, propKey } from './properties'
+import { facetDatatype, hasFacets } from './facets'
+import { checkClassExpr, exprTurtle, propertiesIn, Resolver } from './classExpr'
 
 export { esc, lit } from './literals'
 import { lit } from './literals'
@@ -105,7 +107,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   }
 
   // Data properties (grouped by name; same name on several classes = one property, union domain)
-  const dataProps = new Map<string, { range: string; domains: string[]; ann: Set<string>; supers: Set<string>; equiv: Set<string> }>()
+  const dataProps = new Map<string, { range: string; domains: string[]; ann: Set<string>; supers: Set<string>; equiv: Set<string>; disjoint: Set<string> }>()
   const keys = new Map<string, string[]>()
   const rangeIri = (r: Range) => {
     if (!isEnumRange(r)) return `xsd:${r}`
@@ -117,21 +119,26 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       if (!dp.name.trim()) continue // unfinished row in the inspector
       const prop = outsideRef(dp.name, false)
       if (dp.key) keys.set(cls(c), [...(keys.get(cls(c)) ?? []), prop])
-      const entry = dataProps.get(prop) ?? { range: rangeIri(dp.range), domains: [], ann: new Set<string>(), supers: new Set<string>(), equiv: new Set<string>() }
+      const entry = dataProps.get(prop) ?? { range: rangeIri(dp.range), domains: [], ann: new Set<string>(), supers: new Set<string>(), equiv: new Set<string>(), disjoint: new Set<string>() }
       entry.domains.push(cls(c))
       if (dp.superProperty?.trim()) entry.supers.add(P(dp.superProperty))
       if (dp.equivalentProperty?.trim()) entry.equiv.add(P(dp.equivalentProperty))
+      for (const d of dp.disjointWith ?? []) if (d.trim() && propKey(d) !== propKey(dp.name)) entry.disjoint.add(P(d))
       for (const l of annLines(dp.annotations, dp.description)) entry.ann.add(l)
       dataProps.set(prop, entry)
       const card = dp.required ? (dp.multiple ? '1..*' : '1') : dp.multiple ? '0..*' : '0..1'
       addRestriction(cls(c), cardinalityRestriction(prop, card))
+      // limits on the values (facets): every value of it, on this class, is in the restricted type
+      if (hasFacets(dp.facets) && !isEnumRange(dp.range)) {
+        addRestriction(cls(c), `[ a owl:Restriction ; owl:onProperty ${prop} ; owl:allValuesFrom ${facetDatatype(dp.range as XsdType, dp.facets!)} ]`)
+      }
     }
   }
 
   // Object properties + subclass axioms
   const objProps = new Map<
     string,
-    { domains: string[]; ranges: string[]; inverse: string; ann: Set<string>; chars: Set<Characteristic>; supers: Set<string>; equiv: Set<string>; chains: Set<string>; domain?: string; range?: string }
+    { domains: string[]; ranges: string[]; inverse: string; ann: Set<string>; chars: Set<Characteristic>; supers: Set<string>; equiv: Set<string>; chains: Set<string>; disjoint: Set<string>; domain?: string; range?: string }
   >()
   const pname = P
   // OWL 2 DL: no cardinality limits on non-simple properties (transitive ones and everything above them)
@@ -153,10 +160,11 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       const prop = outsideRef(name, false)
       if (nonSimpleKeys.has(propKey(name))) nonSimple.add(prop)
       const entry = objProps.get(prop) ?? {
-        domains: [], ranges: [], inverse: '', ann: new Set<string>(), chars: new Set<Characteristic>(), supers: new Set<string>(), equiv: new Set<string>(), chains: new Set<string>(),
+        domains: [], ranges: [], inverse: '', ann: new Set<string>(), chars: new Set<Characteristic>(), supers: new Set<string>(), equiv: new Set<string>(), chains: new Set<string>(), disjoint: new Set<string>(),
       }
       if (e.data.superProperty?.trim()) entry.supers.add(P(e.data.superProperty))
       if (e.data.equivalentProperty?.trim()) entry.equiv.add(pname(e.data.equivalentProperty))
+      for (const d of e.data.disjointWith ?? []) if (d.trim() && propKey(d) !== propKey(name)) entry.disjoint.add(pname(d))
       for (const chain of e.data.chains ?? []) {
         const names = chain.filter((x) => x.trim())
         if (names.length > 1) entry.chains.add(`( ${names.map(pname).join(' ')} )`)
@@ -254,6 +262,26 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     }
   }
 
+  // class axioms written as class expressions (Manchester syntax); ones that don't parse are left out (the checks say why)
+  const axiomLines = new Map<string, string[]>()
+  if (classes.some((c) => c.data.axioms?.some((a) => a.text.trim()))) {
+    const resolver = new Resolver(meta, nodes, edges)
+    for (const c of classes) {
+      for (const ax of c.data.axioms ?? []) {
+        if (!ax.text.trim()) continue
+        const { expr } = checkClassExpr(ax.text, resolver)
+        if (!expr) continue
+        // no counting on non-simple properties in OWL 2 DL (the checks report it)
+        if (propertiesIn(expr).some((u) => u.counted && u.kind === 'object' && nonSimpleKeys.has(propKey(u.name)))) continue
+        const ttl = exprTurtle(expr, resolver, (prop, kind) => {
+          if (!restrictionProps.has(prop)) restrictionProps.set(prop, kind)
+        })
+        const line = `    ${ax.kind === 'equivalentTo' ? 'owl:equivalentClass' : 'rdfs:subClassOf'} ${ttl}`
+        axiomLines.set(cls(c), [...(axiomLines.get(cls(c)) ?? []), line])
+      }
+    }
+  }
+
   for (const c of classes) {
     const id = cls(c)
     // an outside class: only what this model says about it (its superclasses here, restrictions, keys)
@@ -264,6 +292,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     for (const r of restrictions.get(id) ?? []) lines.push(`    rdfs:subClassOf ${r}`)
     const def = definitions.get(id)
     if (def) lines.push(`    owl:equivalentClass ${def}`)
+    lines.push(...(axiomLines.get(id) ?? []))
     // a closed class: exactly its individuals
     if (c.data.enumerated) {
       const members = membersOf(c.id, nodes, edges).map(ind)
@@ -323,6 +352,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     for (const sp of o.supers) lines.push(`    rdfs:subPropertyOf ${sp}`)
     for (const eq of o.equiv) lines.push(`    owl:equivalentProperty ${eq}`)
     for (const ch of o.chains) lines.push(`    owl:propertyChainAxiom ${ch}`)
+    for (const d of o.disjoint) lines.push(`    owl:propertyDisjointWith ${d}`)
     lines.push(...o.ann)
     body.push(lines.join(' ;\n') + ' .', '')
     if (o.inverse && !objProps.has(o.inverse)) body.push(`${o.inverse} a owl:ObjectProperty .`, '')
@@ -337,6 +367,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     const lines = [`${prop} a owl:DatatypeProperty`, `    rdfs:domain ${domainExpr(d.domains)}`, `    rdfs:range ${d.range}`]
     for (const sp of d.supers) lines.push(`    rdfs:subPropertyOf ${sp}`)
     for (const eq of d.equiv) lines.push(`    owl:equivalentProperty ${eq}`)
+    for (const x of d.disjoint) lines.push(`    owl:propertyDisjointWith ${x}`)
     lines.push(...d.ann)
     body.push(lines.join(' ;\n') + ' .', '')
   }
@@ -404,9 +435,9 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   // properties named only in restrictions, individuals' facts or as a super-property still need declaring
   const declared = new Set([...objProps.keys(), ...[...objProps.values()].map((o) => o.inverse).filter(Boolean), ...dataProps.keys()])
   const supersOnly: [string, 'object' | 'data'][] = [
-    ...[...objProps.values()].flatMap((o) => [...o.supers, ...o.equiv].map((x) => [x, 'object'] as [string, 'object'])),
+    ...[...objProps.values()].flatMap((o) => [...o.supers, ...o.equiv, ...o.disjoint].map((x) => [x, 'object'] as [string, 'object'])),
     ...[...objProps.values()].flatMap((o) => [...o.chains].flatMap((c) => c.replace(/[()]/g, '').trim().split(/\s+/)).map((x) => [x, 'object'] as [string, 'object'])),
-    ...[...dataProps.values()].flatMap((d) => [...d.supers, ...d.equiv].map((x) => [x, 'data'] as [string, 'data'])),
+    ...[...dataProps.values()].flatMap((d) => [...d.supers, ...d.equiv, ...d.disjoint].map((x) => [x, 'data'] as [string, 'data'])),
   ]
   const extra = new Map<string, 'object' | 'data'>()
   for (const [prop, kind] of [...restrictionProps, ...supersOnly]) if (!declared.has(prop)) extra.set(prop, kind)

@@ -1,0 +1,566 @@
+{
+  "@context": {
+    "ex": "https://example.org/expressivity#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "dcterms": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@id": "_:n3-1636",
+      "@type": "owl:Restriction",
+      "owl:cardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ex:name"
+      }
+    },
+    {
+      "@id": "_:n3-1637",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-1638"
+      },
+      "owl:onProperty": {
+        "@id": "ex:name"
+      }
+    },
+    {
+      "@id": "_:n3-1638",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:string"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1640"
+          },
+          {
+            "@id": "_:n3-1642"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1640",
+      "xsd:minLength": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      }
+    },
+    {
+      "@id": "_:n3-1642",
+      "xsd:maxLength": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "100"
+      }
+    },
+    {
+      "@id": "_:n3-1643",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ex:age"
+      }
+    },
+    {
+      "@id": "_:n3-1644",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-1645"
+      },
+      "owl:onProperty": {
+        "@id": "ex:age"
+      }
+    },
+    {
+      "@id": "_:n3-1645",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:integer"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1647"
+          },
+          {
+            "@id": "_:n3-1649"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1647",
+      "xsd:minInclusive": {
+        "@type": "xsd:integer",
+        "@value": "0"
+      }
+    },
+    {
+      "@id": "_:n3-1649",
+      "xsd:maxInclusive": {
+        "@type": "xsd:integer",
+        "@value": "150"
+      }
+    },
+    {
+      "@id": "_:n3-1650",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ex:staffCode"
+      }
+    },
+    {
+      "@id": "_:n3-1651",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-1652"
+      },
+      "owl:onProperty": {
+        "@id": "ex:staffCode"
+      }
+    },
+    {
+      "@id": "_:n3-1652",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:string"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1654"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1654",
+      "xsd:pattern": "[A-Z]{3}[0-9]+"
+    },
+    {
+      "@id": "_:n3-1655",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "_:n3-1656"
+      },
+      "owl:someValuesFrom": {
+        "@id": "ex:Patient"
+      }
+    },
+    {
+      "@id": "_:n3-1656",
+      "owl:inverseOf": {
+        "@id": "ex:treatedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1657",
+      "@type": "owl:Restriction",
+      "owl:maxCardinality": {
+        "@type": "xsd:nonNegativeInteger",
+        "@value": "1"
+      },
+      "owl:onProperty": {
+        "@id": "ex:severity"
+      }
+    },
+    {
+      "@id": "_:n3-1658",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Patient"
+          },
+          {
+            "@id": "_:n3-1661"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1661",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:hasCondition"
+      },
+      "owl:someValuesFrom": {
+        "@id": "_:n3-1662"
+      }
+    },
+    {
+      "@id": "_:n3-1662",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Condition"
+          },
+          {
+            "@id": "_:n3-1665"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1665",
+      "@type": "owl:Restriction",
+      "owl:hasValue": "Severe",
+      "owl:onProperty": {
+        "@id": "ex:severity"
+      }
+    },
+    {
+      "@id": "_:n3-1666",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Person"
+          },
+          {
+            "@id": "_:n3-1669"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1669",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:age"
+      },
+      "owl:someValuesFrom": {
+        "@id": "_:n3-1670"
+      }
+    },
+    {
+      "@id": "_:n3-1670",
+      "@type": "rdfs:Datatype",
+      "owl:onDatatype": {
+        "@id": "xsd:integer"
+      },
+      "owl:withRestrictions": {
+        "@list": [
+          {
+            "@id": "_:n3-1672"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1672",
+      "xsd:minInclusive": {
+        "@type": "xsd:integer",
+        "@value": "65"
+      }
+    },
+    {
+      "@id": "_:n3-1673",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Patient"
+          },
+          {
+            "@id": "_:n3-1676"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1676",
+      "@type": "owl:Restriction",
+      "owl:allValuesFrom": {
+        "@id": "_:n3-1677"
+      },
+      "owl:onProperty": {
+        "@id": "ex:treatedBy"
+      }
+    },
+    {
+      "@id": "_:n3-1677",
+      "@type": "owl:Class",
+      "owl:intersectionOf": {
+        "@list": [
+          {
+            "@id": "ex:Practitioner"
+          },
+          {
+            "@id": "_:n3-1680"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "_:n3-1680",
+      "@type": "owl:Class",
+      "owl:complementOf": {
+        "@id": "_:n3-1681"
+      }
+    },
+    {
+      "@id": "_:n3-1681",
+      "@type": "owl:Restriction",
+      "owl:onProperty": {
+        "@id": "ex:hasCondition"
+      },
+      "owl:someValuesFrom": {
+        "@id": "ex:Condition"
+      }
+    },
+    {
+      "@id": "_:n3-1682",
+      "@type": "rdfs:Datatype",
+      "owl:oneOf": {
+        "@list": [
+          "Mild",
+          "Severe"
+        ]
+      }
+    },
+    {
+      "@id": "skos:definition",
+      "@type": "owl:AnnotationProperty"
+    },
+    {
+      "@id": "https://example.org/expressivity",
+      "@type": "owl:Ontology",
+      "rdfs:label": "Expressivity",
+      "owl:versionInfo": "1.0"
+    },
+    {
+      "@id": "ex:Ann",
+      "@type": [
+        "owl:NamedIndividual",
+        "ex:Patient"
+      ],
+      "rdfs:label": "Ann",
+      "ex:age": {
+        "@type": "xsd:integer",
+        "@value": "70"
+      },
+      "ex:hasCondition": {
+        "@id": "ex:Flu"
+      },
+      "ex:name": "Ann Smith",
+      "ex:treatedBy": {
+        "@id": "ex:Bob"
+      }
+    },
+    {
+      "@id": "ex:Bob",
+      "@type": [
+        "owl:NamedIndividual",
+        "ex:Practitioner"
+      ],
+      "rdfs:label": "Bob",
+      "ex:name": "Bob Jones",
+      "ex:staffCode": "DOC42"
+    },
+    {
+      "@id": "ex:Condition",
+      "@type": "owl:Class",
+      "rdfs:label": "Condition",
+      "rdfs:subClassOf": {
+        "@id": "_:n3-1657"
+      },
+      "skos:definition": "A health problem."
+    },
+    {
+      "@id": "ex:CriticalPatient",
+      "@type": "owl:Class",
+      "rdfs:label": "Critical patient",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1658"
+      },
+      "skos:definition": "A patient with a severe condition."
+    },
+    {
+      "@id": "ex:Elder",
+      "@type": "owl:Class",
+      "rdfs:label": "Elder",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1666"
+      },
+      "skos:definition": "A person aged 65 or more."
+    },
+    {
+      "@id": "ex:Flu",
+      "@type": [
+        "owl:NamedIndividual",
+        "ex:Condition"
+      ],
+      "rdfs:label": "Flu",
+      "ex:severity": "Severe"
+    },
+    {
+      "@id": "ex:Patient",
+      "@type": "owl:Class",
+      "rdfs:label": "Patient",
+      "rdfs:subClassOf": {
+        "@id": "ex:Person"
+      },
+      "skos:definition": "A person receiving care."
+    },
+    {
+      "@id": "ex:Person",
+      "@type": "owl:Class",
+      "rdfs:label": "Person",
+      "rdfs:subClassOf": [
+        {
+          "@id": "_:n3-1636"
+        },
+        {
+          "@id": "_:n3-1637"
+        },
+        {
+          "@id": "_:n3-1643"
+        },
+        {
+          "@id": "_:n3-1644"
+        },
+        {
+          "@id": "_:n3-1650"
+        },
+        {
+          "@id": "_:n3-1651"
+        }
+      ],
+      "skos:definition": "A human being."
+    },
+    {
+      "@id": "ex:Practitioner",
+      "@type": "owl:Class",
+      "rdfs:label": "Practitioner",
+      "rdfs:subClassOf": [
+        {
+          "@id": "ex:Person"
+        },
+        {
+          "@id": "_:n3-1655"
+        }
+      ],
+      "skos:definition": "A person who gives care."
+    },
+    {
+      "@id": "ex:SafelyTreatedPatient",
+      "@type": "owl:Class",
+      "rdfs:label": "Safely treated patient",
+      "rdfs:subClassOf": {
+        "@id": "_:n3-1673"
+      },
+      "skos:definition": "Treated only by practitioners who are not patients with a condition themselves."
+    },
+    {
+      "@id": "ex:Severity",
+      "@type": "rdfs:Datatype",
+      "rdfs:label": "Severity",
+      "owl:equivalentClass": {
+        "@id": "_:n3-1682"
+      }
+    },
+    {
+      "@id": "ex:age",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ex:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "ex:hasCondition",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Patient"
+      },
+      "rdfs:range": {
+        "@id": "ex:Condition"
+      }
+    },
+    {
+      "@id": "ex:name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ex:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "ex:nickname",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ex:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "owl:propertyDisjointWith": {
+        "@id": "ex:name"
+      }
+    },
+    {
+      "@id": "ex:referredBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Patient"
+      },
+      "rdfs:range": {
+        "@id": "ex:Practitioner"
+      }
+    },
+    {
+      "@id": "ex:severity",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ex:Condition"
+      },
+      "rdfs:range": {
+        "@id": "ex:Severity"
+      }
+    },
+    {
+      "@id": "ex:staffCode",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:domain": {
+        "@id": "ex:Person"
+      },
+      "rdfs:range": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "ex:treatedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Patient"
+      },
+      "rdfs:range": {
+        "@id": "ex:Practitioner"
+      },
+      "owl:propertyDisjointWith": {
+        "@id": "ex:referredBy"
+      }
+    }
+  ]
+}

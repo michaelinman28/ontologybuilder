@@ -10,6 +10,10 @@ import {
   type DataProperty,
   type EdgeData,
   type FillerExpr,
+  type ClassAxiom,
+  type Facets,
+  FACET_KEYS,
+  XSD_TYPES,
   type NegativeFact,
   type OntologyMeta,
   type PropertyValue,
@@ -25,6 +29,7 @@ import { toLocalName, uid } from './names'
 import { NS, parseRdf, type RdfFormat, type Term, type Triple } from './rdf'
 import { bestHandles } from './model'
 import { CATALOG, catalogEntry, freePrefix } from './vocabularies'
+import { exprName } from './classExpr'
 
 export type ImportReport = {
   counts: { label: string; n: number }[]
@@ -40,6 +45,10 @@ const o = (local: string) => `${NS.owl}${local}`
 const localOf = (iri: string) => iri.replace(/^.*[#/]/, '') || iri
 const nsOf = (iri: string) => iri.slice(0, iri.length - localOf(iri).length)
 const key = (t: Term) => (t.kind === 'bnode' ? `_:${t.value}` : t.value)
+
+const FACET_SYMBOL: Record<(typeof FACET_KEYS)[number], string> = {
+  minInclusive: '>=', maxInclusive: '<=', minExclusive: '>', maxExclusive: '<', minLength: 'minLength', maxLength: 'maxLength', length: 'length', pattern: 'pattern',
+}
 
 const XSD_MAP: Record<string, XsdType> = {
   string: 'string', normalizedString: 'string', token: 'string', language: 'string', Name: 'string', NCName: 'string',
@@ -91,6 +100,24 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     return out
   }
   const int = (t: Term | undefined) => (t?.kind === 'literal' && /^\d+$/.test(t.value.trim()) ? Number(t.value) : undefined)
+  /** the facets of a datatype restriction (owl:withRestrictions), or undefined if it has others */
+  const facetsOf = (t: Term): Facets | undefined => {
+    const items = listItems(obj(t, o('withRestrictions')))
+    if (!items.length) return undefined
+    const f: Facets = {}
+    for (const it of items) {
+      const ts = about(it).filter((x) => x.p.startsWith(NS.xsd))
+      if (ts.length !== 1 || ts[0].o.kind !== 'literal') return undefined
+      const k = localOf(ts[0].p) as (typeof FACET_KEYS)[number]
+      if (!(FACET_KEYS as readonly string[]).includes(k) || f[k] !== undefined) return undefined
+      if (k === 'minLength' || k === 'maxLength' || k === 'length') {
+        const n = int(ts[0].o)
+        if (n === undefined) return undefined
+        f[k] = n
+      } else f[k] = ts[0].o.value
+    }
+    return f
+  }
 
   const BUILTIN_NS = [NS.rdf, NS.rdfs, NS.owl, NS.xsd]
   const isBuiltinIri = (iri: string) => BUILTIN_NS.some((n) => iri.startsWith(n))
@@ -258,6 +285,9 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
   type Restr = { cls: string; prop: string; onClass?: string; filler?: Term; min: number; max?: number; kind: 'card' | 'some' | 'all' | 'value'; node: Term }
   const restrictions: Restr[] = []
   let complexExpressions = 0
+  const complexSupers: [string, Term][] = []
+  const complexEquivs: [string, Term][] = []
+  const pendingDefinitions: [string, Term][] = []
   /** a restriction class expression, or undefined when it is something else */
   const parseRestriction = (cls: string, sup: Term): Restr | undefined => {
     const prop = obj(sup, o('onProperty'))
@@ -288,7 +318,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
       if (sup.kind !== 'bnode') continue
       const r = parseRestriction(c, sup)
       if (r) restrictions.push(r)
-      else complexExpressions++
+      else complexSupers.push([c, sup]) // a class expression: kept as a written axiom when it can be
     }
   }
   const declares = (p: string, what: 'domain' | 'range') => objs(p, `${NS.rdfs}${what}`).length > 0
@@ -635,20 +665,14 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
         continue
       }
       // a definition: a restriction, or an intersection of named classes and restrictions
+      // (decided once restrictions can be read: rows when every part fits one, else a written axiom)
       if (eq.kind === 'bnode' && !obj(eq, o('unionOf')) && !obj(eq, o('oneOf'))) {
-        const r = parseRestriction(c, eq)
-        if (r) definitions.push(r)
-        else if (obj(eq, o('intersectionOf'))) {
-          for (const part of listItems(obj(eq, o('intersectionOf')))) {
-            if (part.kind === 'iri' && classIris.has(part.value)) addSubclass(c, part.value)
-            else if (part.kind === 'iri' && part.value === o('Thing')) continue
-            else {
-              const pr = part.kind === 'bnode' ? parseRestriction(c, part) : undefined
-              if (pr) definitions.push(pr)
-              else complexExpressions++
-            }
-          }
-        } else complexExpressions++
+        pendingDefinitions.push([c, eq])
+        continue
+      }
+      // a union of anything but named classes is a written axiom
+      if (eq.kind === 'bnode' && !listItems(obj(eq, o('unionOf'))).every((m) => m.kind === 'iri' && classIris.has(m.value))) {
+        complexEquivs.push([c, eq])
         continue
       }
       const members = eq.kind === 'bnode' ? listItems(obj(eq, o('unionOf'))).filter((m) => m.kind === 'iri').map((m) => m.value) : eq.kind === 'iri' && classIris.has(eq.value) ? [eq.value] : []
@@ -778,20 +802,183 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     const name = objNameOf.get(r.prop)
     return edges.some((e) => e.source === n.id && e.data?.kind === 'objectProperty' && e.data.label === name && (!r.onClass || e.target === idOf.get(r.onClass)))
   }
+  // ---------- class expressions the rows can't show: written axioms in Manchester syntax ----------
+  let axiomCount = 0
+  const addAxiom = (c: string, kind: ClassAxiom['kind'], t: Term) => {
+    const n = classNode(c)
+    const text = n && exprText(t)
+    if (!n || !text) {
+      complexExpressions++
+      return
+    }
+    n.data.axioms = [...(n.data.axioms ?? []), { id: uid('ax'), kind, text }]
+    axiomCount++
+  }
+  /** the model's name for a class, or undefined when it has none */
+  const className = (iri: string) => {
+    if (iri === o('Thing')) return 'owl:Thing'
+    if (iri === o('Nothing')) return 'owl:Nothing'
+    const n = nodes.find((x) => x.id === idOf.get(iri))
+    if (n?.type === 'class') return exprName(n.data.label)
+    return outsideName(iri)
+  }
+  const propertyName = (iri: string) => {
+    const name = dataNameOf.get(iri) ?? objNameOf.get(iri) ?? outsideName(iri)
+    return name ? exprName(name) : undefined
+  }
+  const individualName = (t: Term) => {
+    const n = t.kind === 'iri' ? nodes.find((x) => x.id === idOf.get(t.value)) : undefined
+    return n?.type === 'individual' ? exprName(n.data.label) : undefined
+  }
+  const xsdLocal = (iri: string) => (iri.startsWith(NS.xsd) && (XSD_TYPES as readonly string[]).includes(localOf(iri)) ? localOf(iri) : undefined)
+  const literalText = (t: Term): string | undefined => {
+    if (t.kind !== 'literal') return undefined
+    const q = JSON.stringify(t.value)
+    if (t.lang) return `${q}@${t.lang}`
+    if (!t.datatype || t.datatype === `${NS.xsd}string`) return q
+    const dt = xsdLocal(t.datatype)
+    return dt ? `${q}^^xsd:${dt}` : undefined
+  }
+  const dataRangeText = (t: Term): string | undefined => {
+    if (t.kind === 'iri') {
+      if (t.value === `${NS.rdfs}Literal`) return 'rdfs:Literal'
+      if (enumIris.has(t.value)) {
+        const n = nodes.find((x) => x.id === idOf.get(t.value))
+        return n ? exprName(n.data.label) : undefined
+      }
+      const dt = xsdLocal(t.value)
+      return dt ? `xsd:${dt}` : undefined
+    }
+    if (t.kind !== 'bnode') return undefined
+    const oneOf = obj(t, o('oneOf'))
+    if (oneOf) {
+      const vals = listItems(oneOf).map(literalText)
+      return vals.every(Boolean) ? `{${vals.join(', ')}}` : undefined
+    }
+    const base = obj(t, o('onDatatype'))
+    const f = base?.kind === 'iri' ? facetsOf(t) : undefined
+    const dt = base?.kind === 'iri' ? xsdLocal(base.value) : undefined
+    if (!f || !dt) return undefined
+    const parts = FACET_KEYS.flatMap((k) => (f[k] === undefined ? [] : [`${FACET_SYMBOL[k]} ${k === 'pattern' ? JSON.stringify(f[k]) : /^[+-]?[\d.]+$/.test(String(f[k])) ? f[k] : JSON.stringify(f[k])}`]))
+    return `xsd:${dt}[${parts.join(', ')}]`
+  }
+  /** a class expression as Manchester text with the model's names: 0 atomic, 1 restriction or not, 2 and, 3 or */
+  const exprLevel = (t: Term, depth = 0): { text: string; level: number } | undefined => {
+    if (depth > 40) return undefined
+    const wrap = (x: { text: string; level: number }, max: number) => (x.level > max ? `(${x.text})` : x.text)
+    if (t.kind === 'iri') {
+      const name = className(t.value)
+      return name ? { text: name, level: 0 } : undefined
+    }
+    if (t.kind !== 'bnode') return undefined
+    for (const [k, word, level] of [['intersectionOf', 'and', 2], ['unionOf', 'or', 3]] as const) {
+      const l = obj(t, o(k))
+      if (!l) continue
+      const items = listItems(l).map((x) => exprLevel(x, depth + 1))
+      if (!items.length || items.some((x) => !x)) return undefined
+      return { text: items.map((x) => wrap(x!, level === 2 ? 1 : 2)).join(` ${word} `), level }
+    }
+    const comp = obj(t, o('complementOf'))
+    if (comp) {
+      const x = exprLevel(comp, depth + 1)
+      return x && { text: `not ${wrap(x, 1)}`, level: 1 }
+    }
+    const one = obj(t, o('oneOf'))
+    if (one) {
+      const names = listItems(one).map(individualName)
+      return names.length && names.every(Boolean) ? { text: `{${names.join(', ')}}`, level: 0 } : undefined
+    }
+    const onProp = obj(t, o('onProperty'))
+    if (!onProp) return undefined
+    let prop: string | undefined
+    let isData = false
+    if (onProp.kind === 'iri') {
+      prop = propertyName(onProp.value)
+      isData = dataPropIris.includes(onProp.value)
+    } else {
+      const inv = obj(onProp, o('inverseOf'))
+      const name = inv?.kind === 'iri' ? propertyName(inv.value) : undefined
+      prop = name && `inverse ${name}`
+    }
+    if (!prop) return undefined
+    const filler = (x: Term) => {
+      if (isData || x.kind === 'literal') return dataRangeText(x)
+      const e = exprLevel(x, depth + 1)
+      return e && wrap(e, 1)
+    }
+    const some = obj(t, o('someValuesFrom'))
+    const all = obj(t, o('allValuesFrom'))
+    const val = obj(t, o('hasValue'))
+    if (some || all) {
+      const f = filler((some ?? all)!)
+      return f ? { text: `${prop} ${some ? 'some' : 'only'} ${f}`, level: 1 } : undefined
+    }
+    if (val) {
+      const v = val.kind === 'literal' ? literalText(val) : individualName(val)
+      return v ? { text: `${prop} value ${v}`, level: 1 } : undefined
+    }
+    for (const [ks, word] of [[['cardinality', 'qualifiedCardinality'], 'exactly'], [['minCardinality', 'minQualifiedCardinality'], 'min'], [['maxCardinality', 'maxQualifiedCardinality'], 'max']] as const) {
+      const n = ks.map((k) => int(obj(t, o(k)))).find((x) => x !== undefined)
+      if (n === undefined) continue
+      const q = obj(t, o('onClass')) ?? obj(t, o('onDataRange'))
+      if (!q) return { text: `${prop} ${word} ${n}`, level: 1 }
+      const f = filler(q)
+      return f ? { text: `${prop} ${word} ${n} ${f}`, level: 1 } : undefined
+    }
+    return undefined
+  }
+  const exprText = (t: Term) => exprLevel(t)?.text
+
+  // definitions: rows when every part fits a row, else the whole definition becomes a written axiom
+  for (const [c, eq] of pendingDefinitions) {
+    const parts = obj(eq, o('intersectionOf')) ? listItems(obj(eq, o('intersectionOf'))) : [eq]
+    const named: string[] = []
+    const rs: Restr[] = []
+    let fits = true
+    for (const part of parts) {
+      if (part.kind === 'iri' && classIris.has(part.value)) named.push(part.value)
+      else if (part.kind === 'iri' && part.value === o('Thing')) continue
+      else {
+        const pr = part.kind === 'bnode' ? parseRestriction(c, part) : undefined
+        if (pr && toRestriction(pr, true)) rs.push(pr)
+        else fits = false
+      }
+    }
+    if (fits && rs.length) {
+      named.forEach((x) => addSubclass(c, x))
+      definitions.push(...rs)
+    } else addAxiom(c, 'equivalentTo', eq)
+  }
+
+  /** an allValuesFrom with a restricted datatype on a data property row: the row's limits (facets) */
+  const placeFacets = (r: Restr): boolean => {
+    if (r.kind !== 'all' || r.filler?.kind !== 'bnode' || !dataPropIris.includes(r.prop)) return false
+    const base = obj(r.filler, o('onDatatype'))
+    const row = classNode(r.cls)?.data.dataProperties.find((p) => p.name === dataNameOf.get(r.prop))
+    const f = facetsOf(r.filler)
+    if (!row || !f || row.facets || base?.kind !== 'iri' || base.value !== `${NS.xsd}${row.range}`) return false
+    row.facets = f
+    return true
+  }
+
   let restrictionCount = 0
   for (const [list, defining] of [[restrictions, false], [definitions, true]] as const) {
     for (const r of list) {
       if (!defining && shownAsCardinality(r)) continue
+      if (!defining && placeFacets(r)) continue
       const n = classNode(r.cls)
       const rs = n && toRestriction(r, defining)
       if (!n || !rs) {
-        complexExpressions++
+        if (n && !defining) addAxiom(r.cls, 'subClassOf', r.node)
+        else complexExpressions++
         continue
       }
       n.data.restrictions = [...(n.data.restrictions ?? []), rs]
       restrictionCount++
     }
   }
+  for (const [c, t] of complexSupers) addAxiom(c, 'subClassOf', t)
+  for (const [c, t] of complexEquivs) addAxiom(c, 'equivalentTo', t)
   for (const [iri, t] of pendingTypes) {
     const r = parseRestriction(iri, t)
     const rs = r && toRestriction(r, false)
@@ -803,7 +990,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     n.data.typeRestrictions = [...(n.data.typeRestrictions ?? []), rs]
   }
   if (classExpressionTypes) notes.push(`${classExpressionTypes} individual type(s) given as class expressions other than a restriction were left out.`)
-  if (complexExpressions) notes.push(`${complexExpressions} class expression(s) (e.g. unions, complements, nested restrictions or individuals) can't be shown and were left out.`)
+  if (complexExpressions) notes.push(`${complexExpressions} class expression(s) use names that aren't on the canvas and were left out.`)
 
   // ---------- sub-properties ----------
   let subPropsLeftOut = 0
@@ -845,6 +1032,37 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     }
     if (!place(t.s.value, t.o.value) && !place(t.o.value, t.s.value)) equivLeftOut++
   }
+  // disjoint properties: stored on whichever side is on the canvas
+  let disjointPropsLeftOut = 0
+  const placeDisjoint = (a: string, b: string) => {
+    let ok = false
+    const other = propName(b)
+    if (dataPropIris.includes(a)) {
+      for (const n of nodes) {
+        if (n.type !== 'class') continue
+        for (const p of n.data.dataProperties) {
+          if (p.name !== dataNameOf.get(a)) continue
+          if (!p.disjointWith?.includes(other)) p.disjointWith = [...(p.disjointWith ?? []), other]
+          ok = true
+        }
+      }
+    } else {
+      for (const e of edges) {
+        if (e.data?.kind !== 'objectProperty' || e.data.label !== objNameOf.get(a)) continue
+        if (!e.data.disjointWith?.includes(other)) e.data.disjointWith = [...(e.data.disjointWith ?? []), other]
+        ok = true
+      }
+    }
+    return ok
+  }
+  const disjointPairsOfProps: [string, string][] = []
+  for (const t of triples) if (t.p === o('propertyDisjointWith') && t.s.kind === 'iri' && t.o.kind === 'iri') disjointPairsOfProps.push([t.s.value, t.o.value])
+  for (const s of subjectsOfType(o('AllDisjointProperties'))) {
+    const members = listItems(obj(s, o('members'))).filter((m) => m.kind === 'iri').map((m) => m.value)
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) disjointPairsOfProps.push([members[i], members[j]])
+  }
+  for (const [a, b] of disjointPairsOfProps) if (!placeDisjoint(a, b) && !placeDisjoint(b, a)) disjointPropsLeftOut++
+  if (disjointPropsLeftOut) notes.push(`${disjointPropsLeftOut} disjoint-property statement(s) were left out (neither property is on the canvas).`)
   if (equivLeftOut) notes.push(`${equivLeftOut} equivalent-property statement(s) were left out (neither property is on the canvas).`)
   // property chains
   let chainsLeftOut = 0
@@ -924,6 +1142,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
       { label: 'Subclass links', n: edges.filter((e) => e.data?.kind === 'subClassOf').length },
       { label: 'Enumerations', n: nodes.filter((n) => n.type === 'enum').length },
       { label: 'Class restrictions', n: restrictionCount },
+      ...(axiomCount ? [{ label: 'Class expressions (written axioms)', n: axiomCount }] : []),
       { label: 'Sub-properties', n: triples.filter((t) => t.p === `${NS.rdfs}subPropertyOf`).length - subPropsLeftOut },
       { label: 'Individuals', n: individualIris.size },
       { label: 'Facts about individuals', n: edges.filter((e) => e.data?.kind === 'assertion').length + nodes.reduce((a, n) => a + (n.type === 'individual' ? n.data.values.length : 0), 0) },

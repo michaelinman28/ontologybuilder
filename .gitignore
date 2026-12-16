@@ -8,3 +8,5 @@ Thumbs.db
 *.log
 .env
 .env.*
+test-results
+playwright-report

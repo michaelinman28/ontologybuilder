@@ -133,6 +133,18 @@ npm run dev      # http://localhost:5180
   - *Inside the class box*: the classic UML list.
 - **Disjoint classes**: in a class panel, tick *Disjoint* / *Complete* under Subclasses, or add classes under
   *Disjoint with*. The checks flag classes that can never have members (e.g. a subclass of two disjoint classes).
+- **Limits on values** (datatype facets): open a data property's ▸ details to set *at least* / *at most* / *more
+  than* / *less than* (numbers and dates) or *min/max length* and a *pattern* (text). They're exported to OWL as a
+  restricted datatype (`xsd:integer[>= 0, <= 150]`), to SHACL as `sh:minInclusive`, `sh:pattern` and so on, and the
+  live data check enforces them. The checks flag a limit that doesn't fit the type.
+- **Disjoint properties**: *Disjoint with* in a link's panel or a data property's details states that two properties
+  never relate the same pair (`owl:propertyDisjointWith`).
+- **Class expressions**: a class panel's *Class expressions* section takes Manchester syntax for what the simple
+  restrictions can't say, nested as deep as needed: `places some (Order and (status value "paid"))`,
+  `treatedBy only (Doctor or Nurse)`, `not Child`, `{Alice, Bob}`, `inverse hasPart some Car`,
+  `age some xsd:integer[>= 18]`. Each is *Is a kind of* (subclass) or *Is the same as* (a definition), checked as you
+  type (the error shows where), exported as OWL and used by the reasoner. Importing an OWL file keeps expressions the
+  simple rows can't show as class expressions instead of dropping them.
 - **Annotations**: every panel has an *Annotations* section (property, value, language). Click empty canvas →
   *Annotation settings* to add custom annotation properties (e.g. data steward) and choose which fields appear
   by default on each element type (the template). *Names* in the toolbar shows labels in another language;
@@ -284,6 +296,32 @@ the same OWL; each OWL feature is checked for export, import and the mistakes th
 client is tested against a recorded answer from the service (no Java needed); the export syntaxes are compared with
 the Turtle as graphs, and Manchester syntax is checked to say everything.
 
+```
+npm run e2e            # browser tests, headless
+npm run e2e:headed     # the same, watching the browser
+```
+
+Playwright drives the app in a browser (`e2e/`): the palette, canvas and context menus, the class, link and individual
+panels, undo and redo, save, open and the saved model, Import… and Export… (every syntax, SHACL, the HTML
+documentation's preview and download), the live data check and its fixes, Check data… with Turtle and CSV files,
+Vocabularies…, limits on values, disjoint properties and class expressions, the reasoner (including when its
+service is down) and the class tree and focus view. Each test starts
+from an empty browser profile. It starts its own Vite on port 5181 (so a dev server on 5180 can stay open) and the
+reasoner if it isn't already running on 8095. On Windows it uses the installed Microsoft Edge, elsewhere Chromium
+(`npx playwright install chromium` once); set `E2E_BROWSER=chromium` (or `msedge`, `chrome`) to choose.
+`@playwright/test` stays on 1.48: later versions need Node 20.6 or later to read the TypeScript config.
+
+```
+npm run regression                 # everything, stopping at the first failure
+npm run regression -- --quick      # type-check, unit tests and build only
+npm run regression -- --skip-java  # everything but the reasoner's Java tests
+```
+
+The regression runs, in order: the type-check (`tsc -b`, and the browser tests' types), the unit tests, the production
+build, the reasoner's Java tests (`reasoner/mvnw test`; skipped when Java isn't installed) and the browser tests, then
+prints a table of what passed and how long each step took. GitHub Actions runs it on every push and pull request
+(`.github/workflows/regression.yml`).
+
 ## Structure
 - `src/types.ts`: model types
 - `src/store.ts`: Zustand store (graph state, persistence)
@@ -302,6 +340,8 @@ the Turtle as graphs, and Manchester syntax is checked to say everything.
 - `src/lib/terms.ts`: names and IRIs (the model's own and outside vocabularies'); `src/lib/vocabularies.ts`,
   `src/lib/vocabularyFile.ts`, `src/components/VocabularyDialog.tsx`: the vocabulary catalog, reading one from a file, the dialog
 - `src/lib/htmlDocs.ts`: the HTML documentation page
+- `src/lib/facets.ts`, `src/lib/classExpr.ts`, `src/components/Expressivity.tsx`: limits on values, the Manchester class-expression parser, their editors
+- `e2e/`, `playwright.config.ts`, `scripts/regression.mjs`: the browser tests and the regression run
 - `src/lib/classTree.ts`, `src/lib/focus.ts`, `src/components/ClassTree.tsx`: the class tree and the focus view
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export

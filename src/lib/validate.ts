@@ -7,6 +7,8 @@ import { disjointPairs, selfAndAncestors, subclassesOf, unsatisfiableClasses } f
 import { enumIdOf, individualLocalName, isEnumRange, membersOf } from './model'
 import { ancestorsOf, assertionCandidates, classesOfIndividual, dataProperties, valueCandidates, isCounted, nonSimpleProperties, objectProperties, propKey, restrictionText, superPropertyMap } from './properties'
 import type { Range } from '../types'
+import { facetProblems } from './facets'
+import { checkClassExpr, propertiesIn, Resolver } from './classExpr'
 
 export type Issue = { level: 'error' | 'warning'; message: string; targetId?: string }
 
@@ -66,6 +68,7 @@ export function validate(nodes: AppNode[], edges: AppEdge[], meta?: OntologyMeta
   issues.push(...validateProperties(nodes, edges))
   issues.push(...validateDisjointness(nodes, edges))
   issues.push(...validateIndividuals(nodes, edges, !!meta?.distinctIndividuals))
+  issues.push(...validateExpressivity(nodes, edges, meta))
 
   // subClassOf cycles
   const supers = new Map<string, string[]>()
@@ -612,6 +615,86 @@ function validateIndividuals(nodes: AppNode[], edges: AppEdge[], distinct: boole
   for (const n of nodes) {
     if (n.type === 'class' && n.data.enumerated && membersOf(n.id, nodes, edges).length === 0) {
       issues.push({ level: 'error', message: `${n.data.label} lists its members (owl:oneOf) but has no individuals: it can never have any members`, targetId: n.id })
+    }
+  }
+  return issues
+}
+
+/** Limits on values (facets), disjoint properties and class axioms written as class expressions. */
+function validateExpressivity(nodes: AppNode[], edges: AppEdge[], meta?: OntologyMeta): Issue[] {
+  const issues: Issue[] = []
+  const objNames = new Set(objectProperties(edges).map((p) => propKey(p.name)))
+  const dataNames = new Set(dataProperties(nodes).map((p) => propKey(p.name)))
+  const nonSimple = nonSimpleProperties(nodes, edges)
+  const outside = (name: string) => !!meta && isOutside(meta, name)
+
+  /** a "disjoint with" list on a property: names that exist, of the same kind, not itself or above it */
+  const disjointChecks = (owner: string, name: string, list: string[] | undefined, kind: 'object' | 'data', targetId: string) => {
+    if (!list?.length) return
+    const names = kind === 'object' ? objNames : dataNames
+    const supers = ancestorsOf(propKey(name), superPropertyMap(kind, nodes, edges))
+    if (outside(name)) {
+      issues.push({ level: 'warning', message: `${owner}: ${name} belongs to an outside vocabulary, so “disjoint with” isn't exported for it; state it on the other property instead`, targetId })
+      return
+    }
+    for (const other of list) {
+      if (!other.trim()) continue
+      const k = propKey(other)
+      if (k === propKey(name)) issues.push({ level: 'error', message: `${owner}: ${name} can't be disjoint with itself`, targetId })
+      else if (supers.has(k) || ancestorsOf(k, superPropertyMap(kind, nodes, edges)).has(propKey(name))) {
+        issues.push({ level: 'error', message: `${owner}: ${name} and ${other} are disjoint, but one is a sub-property of the other, so ${name} could never be used`, targetId })
+      } else if (!names.has(k) && !outside(other)) {
+        const wrongKind = (kind === 'object' ? dataNames : objNames).has(k)
+        issues.push({ level: 'error', message: wrongKind ? `${owner}: ${name} is ${kind === 'object' ? 'an object' : 'a data'} property, so it can only be disjoint with another ${kind === 'object' ? 'link' : 'data property'}, not ${other}` : `${owner}: “disjoint with” names ${other}, which isn't a property in the model`, targetId })
+      } else if (kind === 'object' && (nonSimple.has(propKey(name)) || nonSimple.has(k))) {
+        issues.push({ level: 'error', message: `${owner}: ${nonSimple.has(propKey(name)) ? name : other} is transitive (or built from a chain), and OWL 2 doesn't allow such properties to be disjoint with others`, targetId })
+      }
+    }
+  }
+
+  for (const n of nodes) {
+    if (n.type !== 'class') continue
+    for (const dp of n.data.dataProperties) {
+      if (!dp.name.trim()) continue
+      for (const problem of facetProblems(dp.facets, dp.range)) issues.push({ level: 'error', message: `${n.data.label}.${dp.name}: ${problem}`, targetId: n.id })
+      if (dp.range === 'date' && dp.facets && Object.values(dp.facets).some((v) => v !== undefined && v !== '')) {
+        issues.push({ level: 'warning', message: `${n.data.label}.${dp.name}: the reasoner ignores limits on dates (OWL has no plain date type; use dateTime for that); the data check still applies them`, targetId: n.id })
+      }
+      disjointChecks(n.data.label, dp.name, dp.disjointWith, 'data', n.id)
+    }
+  }
+  const seen = new Set<string>()
+  for (const e of edges) {
+    if (e.data?.kind !== 'objectProperty' || !e.data.disjointWith?.length) continue
+    const k = `${propKey(e.data.label)}|${e.data.disjointWith.join(',')}`
+    if (seen.has(k)) continue
+    seen.add(k)
+    disjointChecks(e.data.label, e.data.label, e.data.disjointWith, 'object', e.id)
+  }
+
+  // written axioms: they must parse against the model
+  if (nodes.some((n) => n.type === 'class' && n.data.axioms?.some((a) => a.text.trim()))) {
+    const resolver = new Resolver(meta ?? { name: '', baseIri: 'https://example.org/model', prefix: 'ex' }, nodes, edges)
+    for (const n of nodes) {
+      if (n.type !== 'class') continue
+      ;(n.data.axioms ?? []).forEach((ax, i) => {
+        const where = `${n.data.label}: ${ax.kind === 'equivalentTo' ? 'definition' : 'condition'} ${i + 1}`
+        if (!ax.text.trim()) {
+          issues.push({ level: 'warning', message: `${where} is empty`, targetId: n.id })
+          return
+        }
+        const { expr, error } = checkClassExpr(ax.text, resolver)
+        if (error) {
+          issues.push({ level: 'error', message: `${where}: ${error.message} (at character ${error.pos + 1}); it's left out of the export`, targetId: n.id })
+          return
+        }
+        for (const u of propertiesIn(expr!)) {
+          if (u.counted && u.kind === 'object' && nonSimple.has(propKey(u.name))) {
+            issues.push({ level: 'error', message: `${where}: counts values of ${u.name}, which is transitive (or built from a chain); OWL 2 doesn't allow that, so it's left out of the export`, targetId: n.id })
+            break
+          }
+        }
+      })
     }
   }
   return issues
