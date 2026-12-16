@@ -1,6 +1,6 @@
 import type { AppNode, OntologyMeta, AppEdge } from '../types'
 import { bestHandles, individualLocalName } from './model'
-import { toLocalName } from './names'
+import { nameOfIri, ownNamespace, termIri } from './terms'
 import { propKey } from './properties'
 
 /**
@@ -116,13 +116,13 @@ const BASE = '/reasoner'
 
 /** The IRI of every class, enumeration and individual, and of property names, as the Turtle export writes them. */
 export function iriIndex(meta: OntologyMeta, nodes: AppNode[]) {
-  const ns = `${meta.baseIri.replace(/[#/]+$/, '')}#`
+  const ns = ownNamespace(meta)
   const byIri = new Map<string, string>()
   const iriOf = new Map<string, string>()
   for (const n of nodes) {
-    const local = n.type === 'individual' ? individualLocalName(n.data.label) : toLocalName(n.data.label, true)
-    byIri.set(ns + local, n.id)
-    iriOf.set(n.id, ns + local)
+    const iri = n.type === 'individual' ? ns + individualLocalName(n.data.label) : termIri(meta, n.data.label, true)
+    byIri.set(iri, n.id)
+    iriOf.set(n.id, iri)
   }
   return {
     ns,
@@ -131,9 +131,9 @@ export function iriIndex(meta: OntologyMeta, nodes: AppNode[]) {
     /** IRI of a canvas element */
     iri: (id: string) => iriOf.get(id),
     /** a property's model name from its IRI (local names are the model's names) */
-    property: (iri: string) => (iri.startsWith(ns) ? iri.slice(ns.length) : undefined),
+    property: (iri: string) => nameOfIri(meta, iri),
     /** IRI of a property name */
-    propertyIri: (name: string) => ns + propKey(name),
+    propertyIri: (name: string) => termIri(meta, name, false),
   }
 }
 

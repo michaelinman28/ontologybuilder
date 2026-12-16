@@ -641,3 +641,39 @@ ul.tips li { margin: 2px 0; }
 /* accepting inferences */
 .accept-btn { font-size: 12px; margin-left: 6px; color: #059669; }
 .inf-group h4 .accept-btn { font-weight: normal; }
+
+/* terms of outside vocabularies: used here, defined elsewhere */
+.class-node.outside { border-style: dashed; border-color: #94a3b8; }
+.class-node.outside .class-header { background: #f1f5f9; border-bottom-color: #e2e8f0; }
+.class-node.outside .class-name, .class-circle.outside .class-name { color: #475569; }
+.class-node.outside .badge { background: #94a3b8; }
+.class-node.attached.outside .class-box { border-style: dashed; border-color: #94a3b8; }
+.class-node.attached.outside { border: none; }
+.class-circle.outside { background: #f1f5f9; border-style: dashed; border-color: #94a3b8; }
+.props li.outside > :first-child, .edge-label.outside { color: #64748b; }
+.edge-label.outside { border-style: dashed; }
+
+/* vocabularies */
+.vocab-modal { max-width: 760px; }
+.vocab-modal h3 { margin: 16px 0 6px; font-size: 14px; }
+.small { font-size: 11px; }
+.vocab-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vocab-table th { text-align: left; font-weight: 600; color: #475569; font-size: 12px; padding: 3px 6px; border-bottom: 1px solid #e2e8f0; }
+.vocab-table td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.vocab-table tr.current td { background: #f8fafc; }
+.vocab-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.vocab-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+.vocab-card:hover { border-color: #6366f1; background: #f8fafc; }
+.vocab-card .muted { font-size: 12px; }
+.vocab-manual input:first-child { width: 90px; }
+.vocab-manual input:nth-child(2) { flex: 1; }
+.vocab-search { width: 100%; margin-bottom: 6px; }
+.vocab-terms { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.vocab-terms li { display: grid; grid-template-columns: 44px auto 1fr auto; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px solid #f1f5f9; }
+.vocab-terms .muted.small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vocab-terms .kind { font-size: 10px; text-transform: uppercase; color: #64748b; }
+.vocab-terms .kind-class { color: #4f46e5; }
+.vocab-action { white-space: nowrap; }
+.outside-note { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px; }
+.link.danger { color: #dc2626; }
+.link:disabled { color: #94a3b8; cursor: default; }

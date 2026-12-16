@@ -3,7 +3,7 @@ import { annotationProperties, propertyInfo, turtleValue, usable } from './annot
 import { CHARACTERISTIC_INFO } from './characteristics'
 import { disjointPairs, subclassesOf } from './disjoint'
 import { CHARACTERISTICS, type Characteristic } from '../types'
-import { toLocalName } from './names'
+import { importsOf, isOutside, termRef, vocabularyPrefixes } from './terms'
 import { enumIdOf, isEnum, isEnumRange, autoPropName, superclassesOf, individualLocalName, membersOf } from './model'
 import { dataProperties, isCounted, nonSimpleProperties, propKey } from './properties'
 
@@ -50,8 +50,17 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   const p = meta.prefix || 'ex'
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const classes = nodes.filter((n): n is ClassNodeT => n.type === 'class')
-  const cls = (n: AppNode) => `${p}:${toLocalName(n.data.label, true)}`
+  const cls = (n: AppNode) => termRef(meta, n.data.label, true)
   const ind = (n: AppNode) => `${p}:${individualLocalName(n.data.label)}`
+  /** a property's name as Turtle writes it */
+  const P = (name: string) => termRef(meta, name, false)
+  /** outside vocabularies' terms are used, not defined: the export doesn't restate their definitions */
+  const outsideRefs = new Set<string>()
+  const outsideRef = (name: string, upperFirst: boolean) => {
+    const ref = termRef(meta, name, upperFirst)
+    if (isOutside(meta, name)) outsideRefs.add(ref)
+    return ref
+  }
 
   // ---- annotations ----
   const usedAnnotationProps = new Set<string>()
@@ -84,6 +93,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
 
   const header = [`<${base}> a owl:Ontology`, `    rdfs:label ${lit(meta.name)}`]
   if (meta.version) header.push(`    owl:versionInfo ${lit(meta.version)}`)
+  for (const iri of importsOf(meta)) header.push(`    owl:imports <${iri}>`)
   header.push(...annLines(meta.annotations))
 
   const body: string[] = ['# ---------- Classes ----------']
@@ -100,17 +110,17 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   const rangeIri = (r: Range) => {
     if (!isEnumRange(r)) return `xsd:${r}`
     const en = byId.get(enumIdOf(r))
-    return en ? `${p}:${toLocalName(en.data.label, true)}` : 'xsd:string'
+    return en ? termRef(meta, en.data.label, true) : 'xsd:string'
   }
   for (const c of classes) {
     for (const dp of c.data.dataProperties) {
       if (!dp.name.trim()) continue // unfinished row in the inspector
-      const prop = `${p}:${toLocalName(dp.name, false)}`
+      const prop = outsideRef(dp.name, false)
       if (dp.key) keys.set(cls(c), [...(keys.get(cls(c)) ?? []), prop])
       const entry = dataProps.get(prop) ?? { range: rangeIri(dp.range), domains: [], ann: new Set<string>(), supers: new Set<string>(), equiv: new Set<string>() }
       entry.domains.push(cls(c))
-      if (dp.superProperty?.trim()) entry.supers.add(`${p}:${propKey(dp.superProperty)}`)
-      if (dp.equivalentProperty?.trim()) entry.equiv.add(`${p}:${propKey(dp.equivalentProperty)}`)
+      if (dp.superProperty?.trim()) entry.supers.add(P(dp.superProperty))
+      if (dp.equivalentProperty?.trim()) entry.equiv.add(P(dp.equivalentProperty))
       for (const l of annLines(dp.annotations, dp.description)) entry.ann.add(l)
       dataProps.set(prop, entry)
       const card = dp.required ? (dp.multiple ? '1..*' : '1') : dp.multiple ? '0..*' : '0..1'
@@ -123,9 +133,10 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     string,
     { domains: string[]; ranges: string[]; inverse: string; ann: Set<string>; chars: Set<Characteristic>; supers: Set<string>; equiv: Set<string>; chains: Set<string>; domain?: string; range?: string }
   >()
-  const pname = (name: string) => `${p}:${propKey(name)}`
+  const pname = P
   // OWL 2 DL: no cardinality limits on non-simple properties (transitive ones and everything above them)
-  const nonSimple = new Set([...nonSimpleProperties(nodes, edges)].map((k) => `${p}:${k}`))
+  const nonSimpleKeys = nonSimpleProperties(nodes, edges)
+  const nonSimple = new Set<string>()
   const superOf = new Map<string, string[]>()
   const restrictionCandidates: { c: string; prop: string; card: Cardinality; target: string }[] = []
   const axiomAnnotations: string[] = []
@@ -138,11 +149,13 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       const ax = axiomAnnotation(cls(s), 'rdfs:subClassOf', cls(t), e.data.annotations, e.data.description)
       if (ax) axiomAnnotations.push(ax)
     } else if (e.data.kind === 'objectProperty' && s.type === 'class' && t.type === 'class') {
-      const prop = `${p}:${toLocalName(e.data.label || autoPropName(s.data.label, t.data.label, e.source === e.target), false)}`
+      const name = e.data.label || autoPropName(s.data.label, t.data.label, e.source === e.target)
+      const prop = outsideRef(name, false)
+      if (nonSimpleKeys.has(propKey(name))) nonSimple.add(prop)
       const entry = objProps.get(prop) ?? {
         domains: [], ranges: [], inverse: '', ann: new Set<string>(), chars: new Set<Characteristic>(), supers: new Set<string>(), equiv: new Set<string>(), chains: new Set<string>(),
       }
-      if (e.data.superProperty?.trim()) entry.supers.add(`${p}:${propKey(e.data.superProperty)}`)
+      if (e.data.superProperty?.trim()) entry.supers.add(P(e.data.superProperty))
       if (e.data.equivalentProperty?.trim()) entry.equiv.add(pname(e.data.equivalentProperty))
       for (const chain of e.data.chains ?? []) {
         const names = chain.filter((x) => x.trim())
@@ -155,7 +168,10 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       for (const ch of e.data.characteristics ?? []) entry.chars.add(ch)
       entry.domains.push(cls(s))
       entry.ranges.push(cls(t))
-      if (e.data.inverse) entry.inverse = `${p}:${toLocalName(e.data.inverse, false)}`
+      if (e.data.inverse) {
+        entry.inverse = outsideRef(e.data.inverse, false)
+        if (nonSimpleKeys.has(propKey(e.data.inverse))) nonSimple.add(entry.inverse)
+      }
       for (const l of annLines(e.data.annotations, e.data.description)) entry.ann.add(l)
       objProps.set(prop, entry)
       restrictionCandidates.push({ c: cls(s), prop, card: e.data.cardinality, target: cls(t) })
@@ -167,7 +183,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     const declared = objProps.get(r.prop)
     // with a declared domain or range the links' own classes aren't in rdfs:domain/range any more; an "at least 0"
     // restriction (always true, so no new inferences) records which classes the property links
-    if (r.card === '0..*' && (declared?.domain || declared?.range)) {
+    if (r.card === '0..*' && (declared?.domain || declared?.range || outsideRefs.has(r.prop))) {
       addRestriction(r.c, `[ a owl:Restriction ; owl:onProperty ${r.prop} ; owl:minQualifiedCardinality ${nn(0)} ; owl:onClass ${r.target} ]`)
     } else addRestriction(r.c, cardinalityRestriction(r.prop, r.card, r.target))
   }
@@ -180,7 +196,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   const fillerExpr = (x: FillerExpr): string | null => {
     if (x.op === 'nested') {
       if (!x.property.trim()) return null
-      const prop = `${p}:${propKey(x.property)}`
+      const prop = P(x.property)
       restrictionProps.set(prop, 'object')
       const t = byId.get(x.target)
       if (x.quantifier === 'value') return t?.type === 'individual' ? `[ a owl:Restriction ; owl:onProperty ${prop} ; owl:hasValue ${ind(t)} ]` : null
@@ -197,7 +213,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
   }
   const restrictionExpr = (r: Restriction): string | null => {
     if (!r.property.trim()) return null
-    const prop = `${p}:${propKey(r.property)}`
+    const prop = P(r.property)
     restrictionProps.set(prop, r.propertyKind)
     const head = `[ a owl:Restriction ; owl:onProperty ${prop} ; `
     const obj = r.propertyKind === 'object'
@@ -221,7 +237,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       const typed = range && !isEnumRange(range) && range !== 'string' ? `^^xsd:${range as XsdType}` : ''
       return `${head}owl:hasValue ${lit(r.value ?? '')}${typed} ]`
     }
-    if (!isCounted(r.quantifier) || r.count === undefined || r.count < 0 || nonSimple.has(prop)) return null
+    if (!isCounted(r.quantifier) || r.count === undefined || r.count < 0 || nonSimple.has(prop) || nonSimpleKeys.has(propKey(r.property))) return null
     const kw = r.quantifier === 'exactly' ? '' : r.quantifier
     if (!r.filler) return `${head}owl:${kw}${kw ? 'C' : 'c'}ardinality ${nn(r.count)} ]`
     const kq = kw ? `${kw}QualifiedCardinality` : 'qualifiedCardinality'
@@ -240,7 +256,10 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
 
   for (const c of classes) {
     const id = cls(c)
-    const lines = [`${id} a owl:Class`, `    rdfs:label ${lit(c.data.label)}`, ...annLines(c.data.annotations, c.data.description)]
+    // an outside class: only what this model says about it (its superclasses here, restrictions, keys)
+    const lines = isOutside(meta, c.data.label)
+      ? [`${id} a owl:Class`]
+      : [`${id} a owl:Class`, `    rdfs:label ${lit(c.data.label)}`, ...annLines(c.data.annotations, c.data.description)]
     for (const sup of superOf.get(id) ?? []) lines.push(`    rdfs:subClassOf ${sup}`)
     for (const r of restrictions.get(id) ?? []) lines.push(`    rdfs:subClassOf ${r}`)
     const def = definitions.get(id)
@@ -281,7 +300,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     for (const en of enums) {
       const values = en.data.values.filter((v) => v.trim()).map(lit).join(' ')
       const lines = [
-        `${p}:${toLocalName(en.data.label, true)} a rdfs:Datatype`,
+        `${termRef(meta, en.data.label, true)} a rdfs:Datatype`,
         `    rdfs:label ${lit(en.data.label)}`,
         `    owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( ${values} ) ]`,
         ...annLines(en.data.annotations, en.data.description),
@@ -292,6 +311,12 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
 
   body.push('# ---------- Object properties ----------')
   for (const [prop, o] of objProps) {
+    if (outsideRefs.has(prop)) {
+      // used, not defined: its domain, range and characteristics are the vocabulary's business
+      body.push(`${prop} a owl:ObjectProperty .`, '')
+      if (o.inverse && !outsideRefs.has(o.inverse) && !objProps.has(o.inverse)) body.push(`${o.inverse} a owl:ObjectProperty ;\n    owl:inverseOf ${prop} .`, '')
+      continue
+    }
     const types = ['owl:ObjectProperty', ...CHARACTERISTICS.filter((x) => o.chars.has(x)).map((x) => CHARACTERISTIC_INFO[x].owl)]
     const lines = [`${prop} a ${types.join(', ')}`, `    rdfs:domain ${o.domain ?? domainExpr(o.domains)}`, `    rdfs:range ${o.range ?? domainExpr(o.ranges)}`]
     if (o.inverse) lines.push(`    owl:inverseOf ${o.inverse}`)
@@ -305,6 +330,10 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
 
   body.push('# ---------- Data properties ----------')
   for (const [prop, d] of dataProps) {
+    if (outsideRefs.has(prop)) {
+      body.push(`${prop} a owl:DatatypeProperty .`, '')
+      continue
+    }
     const lines = [`${prop} a owl:DatatypeProperty`, `    rdfs:domain ${domainExpr(d.domains)}`, `    rdfs:range ${d.range}`]
     for (const sp of d.supers) lines.push(`    rdfs:subPropertyOf ${sp}`)
     for (const eq of d.equiv) lines.push(`    owl:equivalentProperty ${eq}`)
@@ -326,7 +355,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       const lines = [`${ind(n)} a ${['owl:NamedIndividual', ...types].join(', ')}`, `    rdfs:label ${lit(n.data.label)}`, ...annLines(n.data.annotations, n.data.description)]
       for (const v of n.data.values) {
         if (!v.property.trim() || !v.value.trim()) continue
-        const prop = `${p}:${propKey(v.property)}`
+        const prop = P(v.property)
         if (!restrictionProps.has(prop)) restrictionProps.set(prop, 'data')
         lines.push(`    ${prop} ${valueLiteral(v.value, dataRange.get(propKey(v.property)), v.lang)}`)
       }
@@ -334,7 +363,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
         if (e.data?.kind !== 'assertion' || e.source !== n.id || !e.data.label.trim()) continue
         const t = byId.get(e.target)
         if (t?.type !== 'individual') continue
-        const prop = `${p}:${propKey(e.data.label)}`
+        const prop = P(e.data.label)
         if (!restrictionProps.has(prop)) restrictionProps.set(prop, 'object')
         lines.push(`    ${prop} ${ind(t)}`)
       }
@@ -356,7 +385,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
       // facts known to be false
       for (const f of n.data.negatives ?? []) {
         if (!f.property.trim()) continue
-        const prop = `${p}:${propKey(f.property)}`
+        const prop = P(f.property)
         let target: string | null = null
         if (f.kind === 'object') {
           const t = f.target ? byId.get(f.target) : undefined
@@ -408,6 +437,7 @@ export function toTurtle(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[])
     '@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .',
     '@prefix skos: <http://www.w3.org/2004/02/skos/core#> .',
     '@prefix dcterms: <http://purl.org/dc/terms/> .',
+    ...vocabularyPrefixes(meta, [p, 'owl', 'rdf', 'rdfs', 'xsd', 'skos', 'dcterms']),
     '',
     header.join(' ;\n') + ' .',
     '',

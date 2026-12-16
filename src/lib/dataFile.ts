@@ -4,6 +4,7 @@ import type { AppEdge, AppNode, ClassNodeT, OntologyMeta, Range } from '../types
 import { selfAndAncestors } from './disjoint'
 import { autoPropName, individualLocalName, isClass } from './model'
 import { toLocalName } from './names'
+import { isOutside, termIri } from './terms'
 import { propKey } from './properties'
 import { detectFormat, NS, parseRdf, type Term } from './rdf'
 import { iriIndex, mapReport, type DataProblem, type ShaclProblem } from './reasoner'
@@ -92,14 +93,16 @@ export function jsonLdContext(meta: OntologyMeta, nodes: AppNode[], edges: AppEd
   // "id": "care:AnaSilva" names an individual (a relative IRI can't resolve against a base ending in #); link values
   // are plain names, read against the model's namespace
   const ctx: Record<string, unknown> = { '@vocab': ns, [prefix]: ns, id: '@id', type: '@type', label: `${NS.rdfs}label`, xsd: NS.xsd }
+  // outside vocabularies' terms are written prefix:local
+  for (const v of meta.vocabularies ?? []) if (!(v.prefix in ctx)) ctx[v.prefix] = v.namespace
   for (const c of nodes.filter(isClass)) {
     for (const p of c.data.dataProperties) {
       if (!p.name.trim()) continue
-      const name = propKey(p.name)
-      if (p.range !== 'string' && !p.range.startsWith('enum:')) ctx[name] = { '@id': ns + name, '@type': `xsd:${p.range}` }
+      const name = isOutside(meta, p.name) ? p.name.trim() : propKey(p.name)
+      if (p.range !== 'string' && !p.range.startsWith('enum:')) ctx[name] = { '@id': termIri(meta, p.name, false), '@type': `xsd:${p.range}` }
     }
   }
-  for (const link of links(nodes, edges)) ctx[link.name] = { '@id': ns + link.name, '@type': '@vocab' }
+  for (const link of links(nodes, edges)) ctx[link.name] = { '@id': termIri(meta, link.name, false), '@type': '@vocab' }
   return { '@context': ctx }
 }
 
@@ -261,7 +264,7 @@ export function csvToQuads(table: Table, mapping: CsvMapping, meta: OntologyMeta
   const ns = `${meta.baseIri.replace(/[#/]+$/, '')}#`
   const cls = nodes.find((n) => n.id === mapping.classId)
   if (!cls || !isClass(cls)) throw new Error('Choose the class the rows belong to.')
-  const classIri = namedNode(ns + toLocalName(cls.data.label, true))
+  const classIri = namedNode(termIri(meta, cls.data.label, true))
   const keyNames = new Set([...selfAndAncestors(cls.id, edges)].flatMap((id) => {
     const c = nodes.find((n) => n.id === id)
     return c && isClass(c) ? c.data.dataProperties.filter((p) => p.key).map((p) => propKey(p.name)) : []
@@ -285,13 +288,13 @@ export function csvToQuads(table: Table, mapping: CsvMapping, meta: OntologyMeta
         if (t.kind === 'label') quads.push(quad(me, namedNode(`${NS.rdfs}label`), literal(v)))
         else if (t.kind === 'data') {
           const typed = t.range === 'string' || t.range.startsWith('enum:') ? literal(v) : literal(v, namedNode(NS.xsd + t.range))
-          quads.push(quad(me, namedNode(ns + t.name), typed))
+          quads.push(quad(me, namedNode(termIri(meta, t.name, false)), typed))
         } else {
           // an inverse column states the link from the other side
           const other = individual(v)
           const name = t.inverse ? inverseOf(t.name, nodes, edges) : t.name
-          if (t.inverse && name) quads.push(quad(other, namedNode(ns + name), me))
-          else quads.push(quad(me, namedNode(ns + t.name), other))
+          if (t.inverse && name) quads.push(quad(other, namedNode(termIri(meta, name, false)), me))
+          else quads.push(quad(me, namedNode(termIri(meta, t.name, false)), other))
         }
       }
     })
@@ -357,7 +360,7 @@ export async function checkQuads(
     const subject = focus && subjects.get(termKey(focus))
     if (subject) raw.push({ problem: toProblem(r), subject })
   }
-  raw.push(...duplicateKeysIn(data, [...subjects.values()], classIdsOf, idx.ns, nodes, edges))
+  raw.push(...duplicateKeysIn(data, [...subjects.values()], classIdsOf, meta, nodes, edges))
   if (opts.closed) raw.push(...unknownProperties(fileQuads, ontology))
 
   const mapped = mapReport({ conforms: true, elapsedMs: 0, problems: raw.map((x) => x.problem) }, '', meta, nodes, edges)
@@ -414,7 +417,7 @@ function duplicateKeysIn(
   data: Store,
   subjects: Quad_Subject[],
   classIdsOf: (s: Quad_Subject) => string[],
-  ns: string,
+  meta: OntologyMeta,
   nodes: AppNode[],
   edges: AppEdge[],
 ): { problem: ShaclProblem; subject: Quad_Subject }[] {
@@ -426,7 +429,7 @@ function duplicateKeysIn(
     const seen = new Map<string, Quad_Subject>()
     for (const s of subjects) {
       if (!classesOf.get(s)?.has(c.id)) continue
-      const vals = keys.map((k) => data.getQuads(s, ns + propKey(k.name), null, null)[0]?.object.value)
+      const vals = keys.map((k) => data.getQuads(s, termIri(meta, k.name, false), null, null)[0]?.object.value)
       if (vals.some((v) => v === undefined)) continue
       const sig = JSON.stringify(vals)
       const other = seen.get(sig)
@@ -439,7 +442,7 @@ function duplicateKeysIn(
         problem: {
           severity: 'Violation',
           focusNode: s.termType === 'NamedNode' ? s.value : null,
-          path: keys.length === 1 ? ns + propKey(keys[0].name) : null,
+          path: keys.length === 1 ? termIri(meta, keys[0].name, false) : null,
           value: keys.length === 1 ? vals[0]! : null,
           message: `Another ${c.data.label} has the same ${keys.map((k) => k.name).join(' and ')} (${other.value.replace(/^.*[#/]/, '')})`,
           shape: null,

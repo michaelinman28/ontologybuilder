@@ -6,6 +6,7 @@ import { enumIdOf, isEnumRange } from '../lib/model'
 import { displayLabel, isDeprecated } from '../lib/annotations'
 import type { DatatypeNodeT } from '../lib/propertyGraph'
 import { restrictionText } from '../lib/properties'
+import { isOutside, outsideTerm } from '../lib/terms'
 
 /** where the diagonal dots sit: a box's corners, or 45° points on a circle's rim */
 const CIRCLE_45 = `${((1 - Math.SQRT1_2) / 2) * 100}%`
@@ -71,6 +72,11 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
   // the reasoner found that nothing can be a member of this class
   const unsat = useStore((s) => !!s.inference?.consistent && s.inference.unsatisfiable.includes(id))
   const lang = useStore((s) => s.meta.displayLang)
+  // a term of an outside vocabulary (foaf:Person): used here, defined there
+  const meta = useStore((s) => s.meta)
+  const vocab = outsideTerm(meta, data.label)?.vocabulary
+  const outside = vocab ? 'outside' : ''
+  const outsideTip = vocab ? `From ${vocab.title ?? vocab.prefix + ':'} (${vocab.namespace}): defined there, used here` : ''
   const disjointNames = useStore(
     useShallow((s) => (data.disjointWith ?? []).map((id) => s.nodes.find((n) => n.id === id)?.data.label ?? '?')),
   )
@@ -97,7 +103,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
   const layout = useStore((s) => s.propertyLayout)
   const attached = layout !== 'inside'
   const header = (
-      <div className="class-header">
+      <div className="class-header" title={outsideTip || undefined}>
         <span className="badge">C</span>
         <span className="class-name">
           {displayLabel(data.label, data.annotations, lang) || 'Unnamed'}
@@ -124,7 +130,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
   const propList = (
     <ul className="props">
           {data.dataProperties.map((p) => (
-            <li key={p.id} className={`${p.key ? 'is-key' : ''} ${isDeprecated(p.annotations) ? 'deprecated' : ''}`}>
+            <li key={p.id} className={`${p.key ? 'is-key' : ''} ${isDeprecated(p.annotations) ? 'deprecated' : ''} ${isOutside(meta, p.name) ? 'outside' : ''}`}>
               <span>
                 {p.key && <span className="key" title="Key">⚷ </span>}
                 {displayLabel(p.name, p.annotations, lang) || '—'}
@@ -143,9 +149,10 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
     const name = displayLabel(data.label, data.annotations, lang) || 'Unnamed'
     return (
       <div
-        className={`class-circle ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''}`}
+        className={`class-circle ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''} ${outside}`}
         title={[
           name,
+          outsideTip,
           unsat ? 'The reasoner found that nothing can be a member of this class' : '',
           disjointNames.length ? `Disjoint with ${disjointNames.join(', ')}` : '',
           rules.length ? `Subclasses: ${rules.join(', ')}` : '',
@@ -167,7 +174,7 @@ export function ClassNode({ id, data, selected }: NodeProps<ClassNodeT>) {
       </div>
     )
   }
-  const cls = `class-node ${attached ? 'attached' : ''} ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''}`
+  const cls = `class-node ${attached ? 'attached' : ''} ${selected ? 'selected' : ''} ${isDeprecated(data.annotations) ? 'deprecated' : ''} ${unsat ? 'unsat' : ''} ${outside}`
 
   if (attached) {
     // the class and its data properties as two boxes joined by a short connector; they move as one node

@@ -13,6 +13,7 @@ import { SAMPLES, type SampleInfo } from '../lib/samples'
 import type { SavedModel } from '../types'
 
 // the data check (CSV, JSON-LD and SHACL code) loads when it's first opened
+const VocabularyDialog = lazy(() => import('./VocabularyDialog').then((m) => ({ default: m.VocabularyDialog })))
 const DataFileDialog = lazy(() => import('./DataFileDialog').then((m) => ({ default: m.DataFileDialog })))
 
 function download(filename: string, text: string, type: string) {
@@ -93,6 +94,8 @@ export function Toolbar() {
   const [importing, setImporting] = useState(false)
   // 'closed' keeps the dialog (and its results) while it's hidden
   const [dataFile, setDataFile] = useState<'none' | 'open' | 'closed'>('none')
+  const vocabularyDialog = useStore((s) => s.vocabularyDialog)
+  const setVocabularyDialog = useStore((s) => s.setVocabularyDialog)
   const base = toLocalName(meta.name, false)
   const nodes = useStore((s) => s.nodes)
   const edges = useStore((s) => s.edges)
@@ -174,6 +177,9 @@ export function Toolbar() {
         <button title="Check a data file (Turtle, RDF/XML, JSON-LD or CSV) against the model's rules" onClick={() => setDataFile('open')}>
           Check data…
         </button>
+        <button title="Reuse classes and properties from FOAF, schema.org, PROV-O and other vocabularies" onClick={() => setVocabularyDialog(true)}>
+          Vocabularies…
+        </button>
         <button title="Import an OWL ontology (Turtle or RDF/XML)" onClick={() => setImporting(true)}>
           Import…
         </button>
@@ -254,6 +260,11 @@ export function Toolbar() {
         </div>
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
+      {vocabularyDialog && (
+        <Suspense fallback={null}>
+          <VocabularyDialog onClose={() => setVocabularyDialog(false)} />
+        </Suspense>
+      )}
       {dataFile !== 'none' && (
         <Suspense fallback={null}>
           <DataFileDialog open={dataFile === 'open'} onClose={() => setDataFile('closed')} />

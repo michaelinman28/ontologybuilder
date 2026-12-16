@@ -229,6 +229,34 @@ export type Characteristic = (typeof CHARACTERISTICS)[number]
 
 export type AppEdge = Edge<EdgeData, 'labeled'>
 
+/** A term in an outside vocabulary, as the vocabulary browser lists it. */
+export type VocabularyTerm = {
+  /** local name in the vocabulary's namespace */
+  local: string
+  kind: 'class' | 'objectProperty' | 'dataProperty'
+  label?: string
+  comment?: string
+  /** a data property's value type */
+  range?: XsdType
+}
+
+/**
+ * An outside vocabulary whose terms the model uses (FOAF, schema.org, …). A class or property named prefix:local
+ * with this prefix is that vocabulary's term.
+ */
+export type Vocabulary = {
+  prefix: string
+  /** the terms' namespace, e.g. http://xmlns.com/foaf/0.1/ */
+  namespace: string
+  title?: string
+  /** the ontology's IRI, for owl:imports */
+  ontology?: string
+  /** write owl:imports for it */
+  imported?: boolean
+  /** terms read from a file (built-in vocabularies list theirs in the catalog) */
+  terms?: VocabularyTerm[]
+}
+
 export type OntologyMeta = {
   name: string
   baseIri: string
@@ -245,6 +273,8 @@ export type OntologyMeta = {
   distinctIndividuals?: boolean
   /** set once the standard custom annotation properties were added, so deleting one doesn't bring it back */
   defaultCustomPropertiesAdded?: boolean
+  /** outside vocabularies whose terms the model uses */
+  vocabularies?: Vocabulary[]
 }
 
 export type SavedModel = {

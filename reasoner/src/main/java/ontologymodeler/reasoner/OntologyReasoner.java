@@ -39,6 +39,7 @@ import org.semanticweb.owlapi.model.OWLObjectProperty;
 import org.semanticweb.owlapi.model.OWLObjectPropertyExpression;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyCreationException;
+import org.semanticweb.owlapi.model.OWLOntologyLoaderConfiguration;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
 import org.semanticweb.owlapi.reasoner.InferenceType;
 import org.semanticweb.owlapi.vocab.OWL2Datatype;
@@ -78,11 +79,28 @@ public final class OntologyReasoner {
         return VERSION;
     }
 
-    /** Parse Turtle into a fresh ontology. */
+    /** Parse Turtle into a fresh ontology (its imports are not loaded). */
     static OWLOntology load(String turtle) throws OWLOntologyCreationException {
         OWLOntologyManager m = MANAGERS.get();
+        // imported ontologies are never fetched (the service makes no web requests): each one the document names
+        // is ignored; notes() tells the user
+        var config = new OWLOntologyLoaderConfiguration();
+        for (String iri : importsIn(turtle)) config = config.addIgnoredImport(IRI.create(iri));
+        m.setOntologyLoaderConfiguration(config); // imports are loaded with the manager's configuration
         var source = new StringDocumentSource(turtle, IRI.create("urn:ontology-modeler:input"), new TurtleDocumentFormat(), null);
-        return m.loadOntologyFromOntologyDocument(source);
+        return m.loadOntologyFromOntologyDocument(source, config);
+    }
+
+    /** The owl:imports a Turtle document states, read without loading them. */
+    static List<String> importsIn(String turtle) {
+        var model = org.apache.jena.rdf.model.ModelFactory.createDefaultModel();
+        try {
+            model.read(new java.io.StringReader(turtle), "urn:ontology-modeler:input", "TTL");
+        } catch (org.apache.jena.riot.RiotException e) {
+            return List.of(); // the OWL API reports the syntax error
+        }
+        return model.listObjectsOfProperty(org.apache.jena.vocabulary.OWL2.imports).toList().stream()
+                .filter(n -> n.isURIResource()).map(n -> n.asResource().getURI()).toList();
     }
 
     private static OWLReasoner reasonerFor(OWLOntology ont) {
@@ -220,10 +238,14 @@ public final class OntologyReasoner {
                 .filter(d -> !d.isRDFPlainLiteral() && !d.isTopDatatype() && !OWL2Datatype.isBuiltIn(d.getIRI()) && !defined.contains(d))
                 .map(d -> "xsd:" + d.getIRI().getRemainder().orElse(d.getIRI().toString()))
                 .sorted().toList();
-        if (odd.isEmpty()) return List.of();
-        return List.of(String.join(", ", odd) + (odd.size() == 1 ? " isn't" : " aren't")
+        List<String> notes = new ArrayList<>();
+        if (!odd.isEmpty()) notes.add(String.join(", ", odd) + (odd.size() == 1 ? " isn't" : " aren't")
                 + " among OWL 2's datatypes, so the reasoner treated those values as opaque (no checks on them)."
                 + " xsd:dateTime is the OWL 2 type for dates and times.");
+        long imports = ont.importsDeclarations().count();
+        if (imports > 0) notes.add((imports == 1 ? "The imported ontology wasn't" : "The " + imports + " imported ontologies weren't")
+                + " loaded (the reasoner doesn't fetch from the web): outside terms mean only what this model says about them.");
+        return notes;
     }
 
     /** Named superclasses the ontology states, including the named parts of a definition. */

@@ -6,6 +6,7 @@ import { individualLocalName, isClass, isIndividual, typesOf } from './model'
 import { propKey } from './properties'
 import { iriIndex, mapReport, type DataCheck, type Inferences, type ShaclProblem, type ShaclReport } from './reasoner'
 import { toShacl } from './shacl'
+import { termIri } from './terms'
 import { toTurtle } from './turtle'
 
 /**
@@ -69,7 +70,7 @@ export function duplicateKeys(meta: OntologyMeta, nodes: AppNode[], edges: AppEd
       out.push({
         severity: 'Violation',
         focusNode: ns + individualLocalName(i.data.label),
-        path: keys.length === 1 ? ns + propKey(keys[0].name) : null,
+        path: keys.length === 1 ? termIri(meta, keys[0].name, false) : null,
         value: keys.length === 1 ? vals[0]! : null,
         message: `Another ${c.data.label} has the same ${keys.map((k) => k.name).join(' and ')} (${other.data.label})`,
         shape: null,

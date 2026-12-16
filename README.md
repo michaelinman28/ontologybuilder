@@ -147,6 +147,18 @@ npm run dev      # http://localhost:5180
   writes a disjoint union as *equivalent to the union* plus *the parts are disjoint*, because the OWL API (and so
   Protégé) can't read its `DisjointUnionOf:` section. Text with line breaks is written long-quoted in Turtle, which
   the OWL API's own Turtle parser needs to keep the breaks.
+- **Vocabularies…** reuses classes and properties from outside vocabularies instead of making your own. Add FOAF,
+  schema.org, PROV-O, SKOS, OWL-Time or the W3C Organization ontology from the built-in list, read any other
+  vocabulary from a file (Turtle, RDF/XML, JSON-LD), or type a prefix and namespace. A name written `prefix:Name` —
+  `foaf:Person`, `schema:birthDate`, `foaf:knows` — is then that vocabulary's term: use it as a class, a superclass, a
+  link's name or a data property's name (name fields suggest the terms; the dialog's term list can put a class on the
+  canvas or add a data property to the selected class). Outside terms are drawn greyed with a dashed border. The
+  export keeps their IRIs, writes the prefixes and `owl:imports`, and states only what the model says about them
+  (subclasses, restrictions, links, keys), never a label, definition, domain or characteristic of someone else's term;
+  the checks warn about an undeclared prefix or a characteristic set on an outside property. Importing an ontology
+  keeps the terms it uses from other namespaces the same way, and its `owl:imports`. The reasoner doesn't load
+  imported ontologies (it makes no web requests): outside terms mean what this model says about them, and the results
+  say so.
 - **Save JSON / Open JSON** round-trips the model; work also autosaves to the browser. Models saved by earlier
   versions are cleaned when opened: business elements and relations, API settings, abstract flags and value rules
   (defaults, read-only, min/max, length, patterns) are dropped.
@@ -274,5 +286,7 @@ the Turtle as graphs, and Manchester syntax is checked to say everything.
 - `src/lib/shacl.ts`: SHACL shapes from the model; `src/lib/shaclLocal.ts`: the live check; `src/lib/fixTips.ts`: how-to-fix tips
 - `src/lib/formats.ts`, `src/lib/manchester.ts`: the other OWL syntaxes (RDF/XML, JSON-LD, N-Triples; Manchester)
 - `src/lib/dataFile.ts`, `src/components/DataFileDialog.tsx`: checking data files (Turtle, RDF/XML, JSON-LD, CSV)
+- `src/lib/terms.ts`: names and IRIs (the model's own and outside vocabularies'); `src/lib/vocabularies.ts`,
+  `src/lib/vocabularyFile.ts`, `src/components/VocabularyDialog.tsx`: the vocabulary catalog, reading one from a file, the dialog
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export

@@ -63,7 +63,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | **Validate data with SHACL** | ✅ the model's individuals live; Turtle, RDF/XML, JSON-LD and CSV files | ◐ plugin | ✗ | ✅ | ✅ | ◐ data quality constraints | ✗ |
 | Fix guidance for problems | ✅ tips and one-click fixes | ✗ | ✗ | ? | ◐ AI suggestions | ? | ✗ |
 | SKOS taxonomies | ◐ SKOS annotations only | ◐ | ◐ | ✅ | ✅ | ✗ | ✗ |
-| Several ontologies, `owl:imports` | ✗ | ✅ | ✅ | ✅ | ✅ | ◐ imported ontologies | ◐ |
+| Several ontologies, `owl:imports` | ◐ outside terms and imports (imported ontologies not loaded) | ✅ | ✅ | ✅ | ✅ | ◐ imported ontologies | ◐ |
 | Import formats | Turtle, N-Triples, RDF/XML | all OWL formats | most | most | most | OWL / RDF | some |
 | Export formats | Turtle, RDF/XML, Manchester, JSON-LD, N-Triples, SHACL (+ JSON model) | all OWL formats | most | most | most | OWL files | some |
 | Mapping data sources (CSV, databases) | ◐ CSV columns, for checking | ◐ plugins | ✗ | ✅ | ✅ | ✅ | ✗ |
@@ -95,7 +95,8 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 
 **Gaps that matter most**, in order of impact:
 
-1. **One ontology, one user.** There is no `owl:imports`, so no reuse of FHIR, schema.org or BFO. There is no shared
+1. **One ontology, one user.** Outside vocabularies' terms can be used and imported, but imported ontologies aren't
+   loaded or shown, so their own axioms don't take part in checks and reasoning. There is no shared
    editing, comments, review or history beyond undo. metaphactory now has real-time collaboration and versioning,
    and WebProtégé has had collaboration for years.
 2. **No AI assistance.** In December 2026 it is in every commercial tool compared here: drafting classes from text,
@@ -120,7 +121,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | 1 | ~~**Check data files**~~: done (Turtle, RDF/XML, JSON-LD, CSV with a column mapping; tips; downloadable report) | brings SHACL to real data, the way the enterprise tools use it | medium |
 | 2 | ~~**More export formats**~~: done (RDF/XML, Manchester, JSON-LD, N-Triples; OWL/XML and functional syntax not yet) | interchange with Protégé and others | small–medium |
 | 3 | ~~**Reasoner follow-ups**~~: done (*Accept* inferences, reasoning after edits, inferred classes and facts in the data check) | finishes the reasoner work | small–medium |
-| 4 | **`owl:imports` and external terms**: use classes and properties from another ontology, shown greyed | reuse of standard vocabularies | medium–large |
+| 4 | ~~**`owl:imports` and external terms**~~: done (outside vocabularies: a catalog, files or by hand; `prefix:Name` terms greyed; imports kept on export and import; the reasoner doesn't fetch imports) | reuse of standard vocabularies | medium–large |
 | 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose | now standard in the commercial tools | medium |
 | 6 | **Collaboration**: a Git-friendly file format and a visual diff first; live multi-user later | teams; matches metaphactory 6.1's versioning | medium → large |
 | 7 | **HTML documentation** of the ontology (classes, properties, diagrams, annotations) | sharing with people who don't use the tool | medium |

@@ -17,12 +17,14 @@ import {
   type Restriction,
   type SavedModel,
   type XsdType,
+  type Vocabulary,
 } from '../types'
 import { BUILTIN_ANNOTATION_PROPERTIES, DEFAULT_CUSTOM_PROPERTIES } from './annotations'
 import { CHARACTERISTIC_INFO } from './characteristics'
 import { toLocalName, uid } from './names'
 import { NS, parseRdf, type RdfFormat, type Term, type Triple } from './rdf'
 import { bestHandles } from './model'
+import { CATALOG, catalogEntry, freePrefix } from './vocabularies'
 
 export type ImportReport = {
   counts: { label: string; n: number }[]
@@ -140,9 +142,41 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
   const prefix =
     Object.entries(prefixes).find(([p, ns]) => p && (ns === mainNs || ns === `${baseIri}#` || ns === `${baseIri}/`))?.[0] ??
     (toLocalName(localOf(baseIri), false).replace(/[^a-z]/gi, '').slice(0, 6).toLowerCase() || 'ex')
-  if (mainNs && mainNs !== `${baseIri}#`) {
-    notes.push(`Classes use the namespace ${mainNs}; this app writes IRIs as ${baseIri}#Name, so exported IRIs will differ.`)
+  // ---------- outside vocabularies ----------
+  // the model's own terms are in its namespace (and the namespace most classes use, which the export rewrites);
+  // classes and properties from any other namespace are outside terms, named prefix:local
+  const ownNs = mainNs && !(ontology && catalogEntry(mainNs)) ? mainNs : undefined
+  if (ownNs && ownNs !== `${baseIri}#` && ownNs !== `${baseIri}/`) {
+    notes.push(`Classes use the namespace ${ownNs}; this app writes IRIs as ${baseIri}#Name, so exported IRIs will differ.`)
   }
+  const isOwnNs = (ns: string) => ns === `${baseIri}#` || ns === `${baseIri}/` || ns === ownNs
+  const vocabularies = new Map<string, Vocabulary>()
+  const vocabularyFor = (ns: string): Vocabulary => {
+    const known = vocabularies.get(ns)
+    if (known) return known
+    const cat = catalogEntry(ns)
+    const declared = Object.entries(prefixes).find(([p, n]) => p && n === ns && p !== prefix)?.[0]
+    const taken = [prefix, 'owl', 'rdf', 'rdfs', 'xsd', 'sh', 'shapes', ...[...vocabularies.values()].map((v) => v.prefix)]
+    // skos and dcterms are declared by the export already: only with their usual namespaces
+    if (!(cat?.prefix === 'skos' || ns === 'http://purl.org/dc/terms/')) taken.push('skos', 'dcterms')
+    const v: Vocabulary = {
+      prefix: freePrefix(declared ?? cat?.prefix ?? toLocalName(localOf(ns.replace(/[#/]+$/, '')), false).replace(/[^a-z]/gi, '').slice(0, 6).toLowerCase(), taken),
+      namespace: ns,
+      ...(cat ? { title: cat.title } : {}),
+      ...(cat?.ontology ? { ontology: cat.ontology } : {}),
+    }
+    vocabularies.set(ns, v)
+    return v
+  }
+  /** an outside term's name (prefix:local), or undefined for the model's own terms */
+  const outsideName = (iri: string): string | undefined => {
+    const ns = nsOf(iri)
+    if (!ns || isOwnNs(ns) || isBuiltinIri(iri) || isBusinessNs(ns) || !localOf(iri)) return undefined
+    return `${vocabularyFor(ns).prefix}:${localOf(iri)}`
+  }
+  /** the model's name for a class or property IRI */
+  const termName = (iri: string) => outsideName(iri) ?? localOf(iri)
+  let outsideDescriptions = 0
 
   // ---------- annotations ----------
   const builtinByIri = new Map<string, string>()
@@ -200,6 +234,12 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     ts.find((t) => t.o.kind === 'literal' && !t.o.lang) ?? ts.find((t) => t.o.kind === 'literal' && t.o.lang?.startsWith('en')) ?? ts[0]
   /** name, definition and remaining annotations of an element */
   const describe = (iri: string, upperFirst: boolean) => {
+    const outside = outsideName(iri)
+    if (outside) {
+      // its definition belongs to its vocabulary
+      if (about(iri).some((t) => t.o.kind === 'literal')) outsideDescriptions++
+      return { label: outside, description: '', annotations: undefined as unknown as Annotation[] }
+    }
     const local = localOf(iri)
     const skip = new Set<Triple>()
     const labels = about(iri).filter((t) => t.p === `${NS.rdfs}label` && t.o.kind === 'literal')
@@ -302,7 +342,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     // a class restriction makes the class a domain when it counts values, or when nothing else says where the property is used
     for (const r of restrictions) if (r.prop === p && classIris.has(r.cls) && (r.kind === 'card' || !declares(p, 'domain'))) domains.add(r.cls)
     if (domains.size === 0) {
-      noDomain.push(localOf(p))
+      noDomain.push(termName(p))
       continue
     }
     const rangeTerm = obj(p, `${NS.rdfs}range`)
@@ -341,7 +381,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     }
     dataNameOf.set(p, d.label)
   }
-  const noDomainShown = noDomain.filter((l) => ![...superIris].some((i) => localOf(i) === l))
+  const noDomainShown = noDomain.filter((l) => ![...superIris].some((i) => termName(i) === l))
   noDomain.length = 0
   noDomain.push(...noDomainShown)
   if (noDomain.length) notes.push(`Data properties without a domain class were skipped: ${noDomain.slice(0, 8).join(', ')}${noDomain.length > 8 ? '…' : ''}.`)
@@ -350,10 +390,10 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
 
   // keys
   for (const c of classIris) {
-    const keyProps = objs(c, o('hasKey')).flatMap((l) => listItems(l)).filter((t) => t.kind === 'iri').map((t) => localOf(t.value))
+    const keyProps = objs(c, o('hasKey')).flatMap((l) => listItems(l)).filter((t) => t.kind === 'iri').map((t) => termName(t.value))
     const n = classNode(c)
     if (!n) continue
-    for (const dp of n.data.dataProperties) if (keyProps.includes(toLocalName(dp.name, false))) dp.key = true
+    for (const dp of n.data.dataProperties) if (keyProps.includes(dp.name) || keyProps.includes(toLocalName(dp.name, false))) dp.key = true
   }
 
   // ---------- edges ----------
@@ -435,12 +475,12 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     }
     if (inverse) consumed.add(inverse)
     if (!doms.length || !rngs.length) {
-      if (!superIris.has(p)) noEnds.push(localOf(p))
+      if (!superIris.has(p)) noEnds.push(termName(p))
       continue
     }
     const d = describe(prop, false)
     objNameOf.set(prop, d.label)
-    if (other) objNameOf.set(other, localOf(other))
+    if (other) objNameOf.set(other, termName(other))
     const types = typesOf(prop)
     const characteristics = CHARACTERISTICS.filter((c: Characteristic) => types.includes(CHARACTERISTIC_INFO[c].owl.replace('owl:', NS.owl)))
     const functional = characteristics.includes('functional')
@@ -459,7 +499,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
         kind: 'objectProperty',
         label: d.label,
         cardinality: toCardinality(restrictionFor(dom, prop, rng), functional),
-        inverse: other ? localOf(other) : '',
+        inverse: other ? termName(other) : '',
         description: d.description,
         ...(d.annotations ? { annotations: d.annotations } : {}),
         ...(characteristics.length ? { characteristics } : {}),
@@ -491,7 +531,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     const values: PropertyValue[] = []
     for (const t of about(iri)) {
       if (!dataPropIris.includes(t.p) || t.o.kind !== 'literal') continue
-      values.push({ id: uid('pv'), property: dataNameOf.get(t.p) ?? localOf(t.p), value: t.o.value, ...(t.o.lang ? { lang: t.o.lang } : {}) })
+      values.push({ id: uid('pv'), property: dataNameOf.get(t.p) ?? termName(t.p), value: t.o.value, ...(t.o.lang ? { lang: t.o.lang } : {}) })
     }
     nodes.push({ id, type: 'individual', position: { x: 0, y: 0 }, data: { label: d.label, description: d.description, values, ...(d.annotations ? { annotations: d.annotations } : {}) } })
   }
@@ -503,7 +543,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
           addEdge(id, idOf.get(t.o.value)!, { kind: 'instanceOf', label: '', cardinality: '0..*', inverse: '', description: '' })
         } else if (t.o.kind === 'bnode') pendingTypes.push([iri, t.o])
       } else if (objPropIris.includes(t.p) && t.o.kind === 'iri' && individualIris.has(t.o.value)) {
-        addEdge(id, idOf.get(t.o.value)!, { kind: 'assertion', label: objNameOf.get(t.p) ?? localOf(t.p), cardinality: '0..*', inverse: '', description: '' })
+        addEdge(id, idOf.get(t.o.value)!, { kind: 'assertion', label: objNameOf.get(t.p) ?? termName(t.p), cardinality: '0..*', inverse: '', description: '' })
       } else if ((t.p === o('sameAs') || t.p === o('differentFrom')) && t.o.kind === 'iri' && individualIris.has(t.o.value) && t.o.value !== iri) {
         const field = t.p === o('sameAs') ? 'sameAs' : 'differentFrom'
         for (const [a, b] of [[iri, t.o.value], [t.o.value, iri]]) {
@@ -546,9 +586,9 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     }
     const fact: NegativeFact | undefined =
       ti?.kind === 'iri' && individualIris.has(ti.value)
-        ? { id: uid('nf'), property: objNameOf.get(prop.value) ?? localOf(prop.value), kind: 'object', target: idOf.get(ti.value) }
+        ? { id: uid('nf'), property: objNameOf.get(prop.value) ?? termName(prop.value), kind: 'object', target: idOf.get(ti.value) }
         : tv?.kind === 'literal'
-          ? { id: uid('nf'), property: dataNameOf.get(prop.value) ?? localOf(prop.value), kind: 'data', value: tv.value }
+          ? { id: uid('nf'), property: dataNameOf.get(prop.value) ?? termName(prop.value), kind: 'data', value: tv.value }
           : undefined
     if (!fact) {
       negativesLeftOut++
@@ -662,7 +702,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
   }
 
   // ---------- class restrictions not already shown as cardinalities ----------
-  const propName = (iri: string) => dataNameOf.get(iri) ?? objNameOf.get(iri) ?? localOf(iri)
+  const propName = (iri: string) => dataNameOf.get(iri) ?? objNameOf.get(iri) ?? termName(iri)
   const toRestriction = (r: Restr, defining: boolean): Restriction | undefined => {
     const isData = dataPropIris.includes(r.prop) || (r.filler?.kind === 'literal') || (r.filler?.kind === 'iri' && (r.filler.value.startsWith(NS.xsd) || r.filler.value === `${NS.rdfs}Literal` || enumIris.has(r.filler.value)))
     const out: Restriction = {
@@ -713,7 +753,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     }
     const prop = obj(t, o('onProperty'))
     if (prop?.kind !== 'iri') return undefined
-    const name = objNameOf.get(prop.value) ?? localOf(prop.value)
+    const name = objNameOf.get(prop.value) ?? termName(prop.value)
     const some = obj(t, o('someValuesFrom'))
     const all = obj(t, o('allValuesFrom'))
     const val = obj(t, o('hasValue'))
@@ -837,6 +877,23 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
       ontSkip.add(v)
     }
   }
+  // owl:imports: the vocabularies they bring in (an import whose terms the model doesn't use is listed too)
+  for (const imp of ontology ? objs(ontology, o('imports')) : []) {
+    if (imp.kind !== 'iri') continue
+    const iri = imp.value
+    const used = [...vocabularies.values()].find((v) => v.ontology === iri || v.namespace.replace(/[#/]+$/, '') === iri.replace(/[#/]+$/, ''))
+    if (used) Object.assign(used, { ontology: iri, imported: true })
+    else {
+      const cat = CATALOG.find((c) => c.ontology === iri)
+      const v = vocabularyFor(cat?.namespace ?? (/[#/]$/.test(iri) ? iri : `${iri}#`))
+      Object.assign(v, { ontology: iri, imported: true })
+    }
+  }
+  if (vocabularies.size) {
+    const named = [...vocabularies.values()].map((v) => `${v.prefix}:`).join(', ')
+    notes.push(`Terms from other vocabularies (${named}) stay theirs: they're shown greyed, and the export uses them without restating their definitions.`)
+  }
+  if (outsideDescriptions) notes.push(`Labels and comments on ${outsideDescriptions} outside term(s) were left out: they belong to their vocabularies.`)
   const meta: OntologyMeta = {
     name,
     baseIri,
@@ -845,6 +902,7 @@ export function importOwl(text: string, format?: RdfFormat): { model: SavedModel
     ...(ontology ? { annotations: annotationsOf(ontology, ontSkip) } : {}),
     customAnnotationProperties: [...customs.values()],
     ...(distinctIndividuals ? { distinctIndividuals } : {}),
+    ...(vocabularies.size ? { vocabularies: [...vocabularies.values()] } : {}),
   }
 
   const foreignCustoms = [...customs.entries()].filter(([iri, c]) => nsOf(iri) !== `${baseIri}#` && !DEFAULT_CUSTOM_PROPERTIES.includes(c))

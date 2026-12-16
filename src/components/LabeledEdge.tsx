@@ -5,6 +5,7 @@ import type { AppEdge } from '../types'
 import { useStore } from '../store'
 import { displayLabel } from '../lib/annotations'
 import { CHARACTERISTIC_INFO } from '../lib/characteristics'
+import { isOutside } from '../lib/terms'
 import type { DataPropEdgeT } from '../lib/propertyGraph'
 
 const OUT: Record<Position, [number, number]> = {
@@ -116,6 +117,7 @@ export function LabeledEdge(props: EdgeProps<AppEdge>) {
   const { id, data, selected } = props
   const kind = data?.kind ?? 'objectProperty'
   const lang = useStore((s) => s.meta.displayLang)
+  const outsideLabel = useStore((s) => isOutside(s.meta, data?.label))
   const defaultLine = useStore((s) => s.defaultLineStyle)
   const line = data?.lineStyle ?? defaultLine
   const srcNode = useInternalNode(props.source)
@@ -221,7 +223,7 @@ export function LabeledEdge(props: EdgeProps<AppEdge>) {
       {kind !== 'subClassOf' && kind !== 'instanceOf' && (
         <EdgeLabelRenderer>
           <div
-            className={`edge-label edge-${kind} ${selected ? 'selected' : ''} nodrag nopan`}
+            className={`edge-label edge-${kind} ${selected ? 'selected' : ''} ${outsideLabel ? 'outside' : ''} nodrag nopan`}
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}
             onPointerDown={dragLabel}
             title={labelTip}

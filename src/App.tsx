@@ -22,7 +22,7 @@ import { nodeTypes } from './components/Nodes'
 import { EdgeMarkers, edgeTypes } from './components/LabeledEdge'
 import { inferredEdges, isInferredId, type InferredEdgeT } from './components/InferredEdge'
 import { DND_TYPE, Palette } from './components/Palette'
-import { Inspector } from './components/Inspector'
+import { Inspector, VocabularyTermLists } from './components/Inspector'
 import { Toolbar } from './components/Toolbar'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, type AppEdge, type AppNode } from './types'
 
@@ -268,6 +268,7 @@ export default function App() {
           <Canvas />
           <Inspector />
         </div>
+        <VocabularyTermLists />
       </div>
     </ReactFlowProvider>
   )

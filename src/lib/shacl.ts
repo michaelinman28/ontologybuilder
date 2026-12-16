@@ -3,6 +3,7 @@ import { annotationProperties } from './annotations'
 import { disjointPairs, selfAndAncestors } from './disjoint'
 import { enumIdOf, individualLocalName, isEnumRange, membersOf } from './model'
 import { toLocalName } from './names'
+import { termIri, termRef } from './terms'
 import { isCounted, objectProperties, propKey, restrictionText } from './properties'
 import { lit, toTurtle, valueLiteral } from './turtle'
 
@@ -45,13 +46,12 @@ const block = (lines: string[], indent = '    ') => `[\n${indent}    ${lines.joi
 
 export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], opts: ShaclOptions = DEFAULT_SHACL_OPTIONS): string {
   const base = meta.baseIri.replace(/[#/]+$/, '')
-  const ns = `${base}#`
   const p = meta.prefix || 'ex'
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const classes = nodes.filter((n): n is ClassNodeT => n.type === 'class')
   const local = (n: AppNode) => toLocalName(n.data.label, true)
-  const cls = (n: AppNode) => `${p}:${local(n)}`
-  const prop = (name: string) => `${p}:${propKey(name)}`
+  const cls = (n: AppNode) => termRef(meta, n.data.label, true)
+  const prop = (name: string) => termRef(meta, name, false)
   const ind = (n: AppNode) => `${p}:${individualLocalName(n.data.label)}`
   const isClassId = (id: string) => byId.get(id)?.type === 'class'
 
@@ -292,7 +292,7 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
     for (const c of classes) {
       const keyProps = c.data.dataProperties.filter((dp) => dp.key && dp.name.trim())
       if (!keyProps.length) continue
-      const triples = keyProps.flatMap((dp, i) => [`$this <${ns}${propKey(dp.name)}> ?v${i} .`, `?other <${ns}${propKey(dp.name)}> ?v${i} .`])
+      const triples = keyProps.flatMap((dp, i) => [`$this <${termIri(meta, dp.name, false)}> ?v${i} .`, `?other <${termIri(meta, dp.name, false)}> ?v${i} .`])
       const names = keyProps.map((dp) => dp.name).join(' and ')
       extra.push(
         [
@@ -305,7 +305,7 @@ export function toShacl(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[], 
               `sh:select """
             SELECT $this ?other WHERE {
               ${triples.join('\n              ')}
-              ?other <${RDF_TYPE}>/<${RDFS_SUBCLASS}>* <${ns}${local(c)}> .
+              ?other <${RDF_TYPE}>/<${RDFS_SUBCLASS}>* <${termIri(meta, c.data.label, true)}> .
               FILTER (?other != $this)
             }"""`,
             ],

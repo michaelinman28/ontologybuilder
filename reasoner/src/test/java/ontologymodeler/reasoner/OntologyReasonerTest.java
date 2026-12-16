@@ -107,4 +107,28 @@ class OntologyReasonerTest {
     void orderSampleIsConsistent() throws Exception {
         assertTrue(OntologyReasoner.reason(resource("order.ttl")).consistent());
     }
+
+    @Test
+    void reasonsWithOutsideTermsWithoutLoadingImports() throws Exception {
+        String ttl = """
+                @prefix ex: <https://example.org/x#> .
+                @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+                @prefix owl: <http://www.w3.org/2002/07/owl#> .
+                @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+                <https://example.org/x> a owl:Ontology ; owl:imports <http://xmlns.com/foaf/0.1/>, <https://unreachable.invalid/onto> .
+                foaf:Person a owl:Class .
+                ex:Patient a owl:Class ; rdfs:subClassOf foaf:Person .
+                foaf:knows a owl:ObjectProperty .
+                ex:Sociable a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( foaf:Person
+                    [ a owl:Restriction ; owl:onProperty foaf:knows ; owl:someValuesFrom owl:Thing ] ) ] .
+                ex:Ana a owl:NamedIndividual, ex:Patient ; foaf:knows ex:Bo .
+                ex:Bo a owl:NamedIndividual .
+                """;
+        long start = System.nanoTime();
+        Result r = OntologyReasoner.reason(ttl);
+        assertTrue(r.consistent());
+        assertTrue(r.types().stream().anyMatch(t -> t.individual().equals("https://example.org/x#Ana") && t.cls().equals("https://example.org/x#Sociable")), r.types().toString());
+        assertTrue(r.notes().stream().anyMatch(n -> n.contains("2 imported ontologies weren't loaded")), r.notes().toString());
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 5_000, "no time spent fetching imports");
+    }
 }

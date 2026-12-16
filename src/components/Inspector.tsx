@@ -16,7 +16,9 @@ import {
   LINE_STYLE_LABEL,
   type LineStyle,
 } from '../types'
-import { toLocalName, uid } from '../lib/names'
+import { uid } from '../lib/names'
+import { isOutside, outsideTerm, termIri, termRef } from '../lib/terms'
+import { termsOf } from '../lib/vocabularies'
 import { isEnum, isEnumRange, superclassesOf } from '../lib/model'
 import { ClassRestrictions } from './ClassRestrictions'
 import { ClassIndividuals, IndividualInspector, IndividualLinkInspector } from './IndividualPanels'
@@ -38,7 +40,7 @@ import { AnnotationsEditor } from './AnnotationsEditor'
 import { AnnotationSettings } from './AnnotationSettings'
 
 /** The name field: focused when an element is opened; its whole text is selected for a just-created element. */
-export function NameInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+export function NameInput({ id, value, onChange, list }: { id: string; value: string; onChange: (v: string) => void; list?: string }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -49,7 +51,44 @@ export function NameInput({ id, value, onChange }: { id: string; value: string; 
       useStore.setState({ selectNameOf: null })
     }
   }, [id])
-  return <input ref={ref} value={value} onChange={(e) => onChange(e.target.value)} />
+  return <input ref={ref} value={value} list={list} onChange={(e) => onChange(e.target.value)} />
+}
+
+/** The IRI a name stands for; for an outside vocabulary's term, where it comes from. */
+function TermIri({ name, upperFirst }: { name: string; upperFirst: boolean }) {
+  const meta = useStore((s) => s.meta)
+  const open = useStore((s) => s.setVocabularyDialog)
+  const o = outsideTerm(meta, name)
+  return (
+    <>
+      <div className="iri" title={termIri(meta, name, upperFirst)}>
+        {termRef(meta, name, upperFirst)}
+      </div>
+      {o && (
+        <p className="hint outside-note">
+          From <b>{o.vocabulary.title ?? `${o.prefix}:`}</b> ({o.vocabulary.namespace}). It's used here, not defined: the export
+          writes what this model says about it, but not a label, definition or other description of it.{' '}
+          <button className="link" onClick={() => open(true)}>
+            Vocabularies…
+          </button>
+        </p>
+      )}
+    </>
+  )
+}
+
+/** Suggestions for name fields: the terms of the model's outside vocabularies. */
+export function VocabularyTermLists() {
+  const vocabularies = useStore((s) => s.meta.vocabularies)
+  const lists = { class: [] as string[], objectProperty: [] as string[], dataProperty: [] as string[] }
+  for (const v of vocabularies ?? []) for (const t of termsOf(v)) lists[t.kind].push(`${v.prefix}:${t.local}`)
+  return (
+    <>
+      <datalist id="vocab-classes">{lists.class.map((x) => <option key={x} value={x} />)}</datalist>
+      <datalist id="vocab-object-props">{lists.objectProperty.map((x) => <option key={x} value={x} />)}</datalist>
+      <datalist id="vocab-data-props">{lists.dataProperty.map((x) => <option key={x} value={x} />)}</datalist>
+    </>
+  )
 }
 
 export function Inspector() {
@@ -210,6 +249,7 @@ function ClassInspector({ node, nodes, edges }: { node: ClassNodeT; nodes: AppNo
   const update = useStore((s) => s.updateClass)
   const meta = useStore((s) => s.meta)
   const { id, data } = node
+  const outside = isOutside(meta, data.label)
   const enums = nodes.filter(isEnum)
   const [openProp, setOpenProp] = useState<string | null>(null)
   const createEnumForProperty = useStore((s) => s.createEnumForProperty)
@@ -223,14 +263,14 @@ function ClassInspector({ node, nodes, edges }: { node: ClassNodeT; nodes: AppNo
         <span className="badge">C</span> Class
       </h2>
       <Field label="Name">
-        <NameInput id={id} value={data.label} onChange={(label) => update(id, { label })} />
+        <NameInput id={id} value={data.label} list="vocab-classes" onChange={(label) => update(id, { label })} />
       </Field>
-      <div className="iri">
-        {meta.prefix}:{toLocalName(data.label, true)}
-      </div>
-      <Field label="Definition (skos:definition)">
-        <textarea rows={2} value={data.description} onChange={(e) => update(id, { description: e.target.value })} />
-      </Field>
+      <TermIri name={data.label} upperFirst />
+      {!outside && (
+        <Field label="Definition (skos:definition)">
+          <textarea rows={2} value={data.description} onChange={(e) => update(id, { description: e.target.value })} />
+        </Field>
+      )}
 
       <h3>Data properties</h3>
       <div className="dp-table">
@@ -285,11 +325,13 @@ function ClassInspector({ node, nodes, edges }: { node: ClassNodeT; nodes: AppNo
 
       <h3>All links</h3>
       <LinkList id={id} nodes={nodes} edges={edges} />
-      <AnnotationsEditor
-        annotations={data.annotations}
-        onChange={(annotations) => update(id, { annotations })}
-        elementType="class"
-      />
+      {!outside && (
+        <AnnotationsEditor
+          annotations={data.annotations}
+          onChange={(annotations) => update(id, { annotations })}
+          elementType="class"
+        />
+      )}
       <DeleteButton id={id} what="class" />
     </>
   )
@@ -311,6 +353,7 @@ function DataPropertyRow(props: {
   /** data properties this one may be equivalent to */
   equivOptions: string[]
 }) {
+  const outside = useStore((s) => isOutside(s.meta, props.p.name))
   const { p, enums, open, onToggle, onChange, onRemove, onNewEnum, onEditEnum, superOptions, equivOptions } = props
   const currentEnum = isEnumRange(p.range) ? enums.find((en) => `enum:${en.id}` === p.range) : undefined
   const flags = [p.key && 'key', p.superProperty && `⊑ ${p.superProperty}`].filter(Boolean).join(', ')
@@ -320,7 +363,7 @@ function DataPropertyRow(props: {
         <button className="icon expand" title="More: key, definition, annotations" onClick={onToggle}>
           {open ? '▾' : '▸'}
         </button>
-        <input value={p.name} placeholder="name" onChange={(e) => onChange({ name: e.target.value })} />
+        <input value={p.name} placeholder="name" list="vocab-data-props" onChange={(e) => onChange({ name: e.target.value })} />
         <SearchSelect
           value={p.range}
           title={isEnumRange(p.range) ? `Enumeration: ${currentEnum?.data.label ?? '?'}` : p.range}
@@ -351,17 +394,23 @@ function DataPropertyRow(props: {
               Key (identifies an instance, owl:hasKey)
             </label>
           </div>
-          <SubPropertyField value={p.superProperty} options={superOptions} onChange={(superProperty) => onChange({ superProperty })} />
-          <EquivalentPropertyField value={p.equivalentProperty} options={equivOptions} onChange={(equivalentProperty) => onChange({ equivalentProperty })} />
-          <Field label="Definition (skos:definition)">
-            <input value={p.description ?? ''} onChange={(e) => onChange({ description: e.target.value })} />
-          </Field>
-          <AnnotationsEditor
-            annotations={p.annotations}
-            onChange={(annotations) => onChange({ annotations })}
-            elementType="dataProperty"
-            title={`Annotations on ${p.name || "this property"}`}
-          />
+          {outside ? (
+            <TermIri name={p.name} upperFirst={false} />
+          ) : (
+            <>
+              <SubPropertyField value={p.superProperty} options={superOptions} onChange={(superProperty) => onChange({ superProperty })} />
+              <EquivalentPropertyField value={p.equivalentProperty} options={equivOptions} onChange={(equivalentProperty) => onChange({ equivalentProperty })} />
+              <Field label="Definition (skos:definition)">
+                <input value={p.description ?? ''} onChange={(e) => onChange({ description: e.target.value })} />
+              </Field>
+              <AnnotationsEditor
+                annotations={p.annotations}
+                onChange={(annotations) => onChange({ annotations })}
+                elementType="dataProperty"
+                title={`Annotations on ${p.name || "this property"}`}
+              />
+            </>
+          )}
           {currentEnum && (
             <div className="enum-summary">
               <span className="muted">Allowed values: </span>
@@ -626,6 +675,7 @@ function EdgeInspector({ edge, nodes, edges }: { edge: AppEdge; nodes: AppNode[]
   const data = edge.data
   if (!data || !src || !tgt) return null
   if (data.kind === 'instanceOf' || data.kind === 'assertion') return <IndividualLinkInspector edge={edge} nodes={nodes} edges={edges} />
+  const outside = data.kind === 'objectProperty' && isOutside(meta, data.label)
   const title = data.kind === 'objectProperty' ? 'Object property' : 'Subclass'
 
   return (
@@ -675,13 +725,11 @@ function EdgeInspector({ edge, nodes, edges }: { edge: AppEdge; nodes: AppNode[]
       {data.kind !== 'subClassOf' && (
         <>
           <Field label="Name">
-            <NameInput id={edge.id} value={data.label} onChange={(label) => update(edge.id, { label })} />
+            <NameInput id={edge.id} value={data.label} list="vocab-object-props" onChange={(label) => update(edge.id, { label })} />
           </Field>
           {data.kind === 'objectProperty' && (
             <>
-              <div className="iri">
-                {meta.prefix}:{toLocalName(data.label, false)}
-              </div>
+              <TermIri name={data.label} upperFirst={false} />
               <Field label={`How many ${tgt.data.label} per ${src.data.label}`}>
                 <SearchSelect
                   value={data.cardinality}
@@ -692,31 +740,39 @@ function EdgeInspector({ edge, nodes, edges }: { edge: AppEdge; nodes: AppNode[]
               <Field label="Inverse name (optional)">
                 <input value={data.inverse} placeholder="e.g. placedBy" onChange={(e) => update(edge.id, { inverse: e.target.value })} />
               </Field>
-              <SubPropertyField
+              {!outside && <SubPropertyField
                 value={data.superProperty}
                 options={superCandidates('object', data.label, nodes, edges).map((x) => x.name)}
                 onChange={(superProperty) => update(edge.id, { superProperty })}
-              />
-              <EquivalentPropertyField
-                value={data.equivalentProperty}
-                options={objectProperties(edges).map((x) => x.name).filter((x) => propKey(x) !== propKey(data.label))}
-                onChange={(equivalentProperty) => updateProperty(data.label, { equivalentProperty })}
-              />
-              <DeclaredDomainRange edge={edge} nodes={nodes} edges={edges} />
-              <Characteristics edge={edge} srcLabel={src.data.label} tgtLabel={tgt.data.label} />
-              <PropertyChains edge={edge} edges={edges} />
+              />}
+              {!outside && (
+                <>
+                  <EquivalentPropertyField
+                    value={data.equivalentProperty}
+                    options={objectProperties(edges).map((x) => x.name).filter((x) => propKey(x) !== propKey(data.label))}
+                    onChange={(equivalentProperty) => updateProperty(data.label, { equivalentProperty })}
+                  />
+                  <DeclaredDomainRange edge={edge} nodes={nodes} edges={edges} />
+                  <Characteristics edge={edge} srcLabel={src.data.label} tgtLabel={tgt.data.label} />
+                  <PropertyChains edge={edge} edges={edges} />
+                </>
+              )}
             </>
           )}
-          <Field label="Definition (skos:definition)">
-            <textarea rows={2} value={data.description} onChange={(e) => update(edge.id, { description: e.target.value })} />
-          </Field>
+          {!outside && (
+            <Field label="Definition (skos:definition)">
+              <textarea rows={2} value={data.description} onChange={(e) => update(edge.id, { description: e.target.value })} />
+            </Field>
+          )}
         </>
       )}
-      <AnnotationsEditor
-        annotations={data.annotations}
-        onChange={(annotations) => update(edge.id, { annotations })}
-        elementType={data.kind}
-      />
+      {!outside && (
+        <AnnotationsEditor
+          annotations={data.annotations}
+          onChange={(annotations) => update(edge.id, { annotations })}
+          elementType={data.kind}
+        />
+      )}
       <DeleteButton id={edge.id} what="link" />
     </>
   )
@@ -766,6 +822,7 @@ function Characteristics({ edge, srcLabel, tgtLabel }: { edge: AppEdge; srcLabel
 
 function ModelInspector({ nodes, edges }: { nodes: AppNode[]; edges: AppEdge[] }) {
   const meta = useStore((s) => s.meta)
+  const setVocabularyDialog = useStore((s) => s.setVocabularyDialog)
   const setMeta = useStore((s) => s.setMeta)
   const select = useStore((s) => s.select)
   const issues = useMemo(() => validate(nodes, edges, meta), [nodes, edges, meta])
@@ -788,6 +845,16 @@ function ModelInspector({ nodes, edges }: { nodes: AppNode[]; edges: AppEdge[] }
       </Field>
       <Field label="Version (owl:versionInfo)">
         <input value={meta.version ?? ''} placeholder="0.1.0" onChange={(e) => setMeta({ version: e.target.value })} />
+      </Field>
+      <Field label="Outside vocabularies">
+        <div className="row-gap">
+          <span className="muted">
+            {meta.vocabularies?.length ? meta.vocabularies.map((v) => `${v.prefix}:`).join(' ') : 'none'}
+          </span>
+          <button className="link" onClick={() => setVocabularyDialog(true)}>
+            Vocabularies…
+          </button>
+        </div>
       </Field>
 
       <AnnotationsEditor

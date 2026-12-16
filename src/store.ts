@@ -102,6 +102,11 @@ type State = {
   clearInference: () => void
   /** state inferences in the model (instance-of, subclass and fact links); one undo step */
   acceptInferences: (items: Acceptable[]) => void
+  /** the Vocabularies dialog is open */
+  vocabularyDialog: boolean
+  setVocabularyDialog: (open: boolean) => void
+  /** put an outside vocabulary's class on the canvas (selects it; an existing one is selected instead) */
+  addOutsideClass: (name: string) => void
   /** run the reasoner a moment after each edit */
   autoReason: boolean
   setAutoReason: (on: boolean) => void
@@ -752,6 +757,25 @@ export const useStore = create<State>()(
         const current = inference.turtle === toTurtle(meta, nodes, edges)
         const rest = withoutAccepted(inference, items)
         set({ edges: newEdges, inference: current ? { ...rest, turtle: toTurtle(meta, nodes, newEdges) } : rest })
+      },
+      vocabularyDialog: false,
+      setVocabularyDialog: (open) => set({ vocabularyDialog: open }),
+      addOutsideClass: (name) => {
+        const { nodes, edges } = get()
+        const existing = nodes.find((n) => n.type === 'class' && n.data.label.trim() === name)
+        if (existing) return get().select(existing.id)
+        // to the right of everything, near the top
+        const right = nodes.length ? Math.max(...nodes.map((n) => n.position.x + (n.measured?.width ?? 200))) + 60 : 0
+        const top = nodes.length ? Math.min(...nodes.map((n) => n.position.y)) : 0
+        const placed = nodes.filter((n) => n.position.x >= right - 1).length
+        const node: AppNode = {
+          id: uid('c'),
+          type: 'class',
+          position: { x: right, y: top + placed * 90 },
+          selected: true,
+          data: { label: name, description: '', dataProperties: [] },
+        }
+        set({ nodes: [...deselectAll(nodes), node], edges: deselectAll(edges) })
       },
       autoReason: false,
       setAutoReason: (on) => set({ autoReason: on }),

@@ -1,6 +1,7 @@
 import type { Annotation, AppEdge, AppNode, OntologyMeta } from '../types'
 import { isDeprecated, propertyInfo } from './annotations'
 import { toLocalName } from './names'
+import { isOutside, termRef } from './terms'
 import { characteristicProblems } from './characteristics'
 import { disjointPairs, selfAndAncestors, subclassesOf, unsatisfiableClasses } from './disjoint'
 import { enumIdOf, individualLocalName, isEnumRange, membersOf } from './model'
@@ -82,6 +83,39 @@ export function validate(nodes: AppNode[], edges: AppEdge[], meta?: OntologyMeta
     if (visit(id)) {
       issues.push({ level: 'error', message: 'Subclass hierarchy contains a cycle', targetId: id })
       break
+    }
+  }
+  if (meta) issues.push(...validateOutsideTerms(meta, nodes, edges))
+  return issues
+}
+
+/** Names from outside vocabularies: the prefix must be declared, and their definitions aren't the model's to change. */
+function validateOutsideTerms(meta: OntologyMeta, nodes: AppNode[], edges: AppEdge[]): Issue[] {
+  const issues: Issue[] = []
+  const undeclared = (name: string) => {
+    const m = /^\s*([A-Za-z][\w-]*):[^\s:/]/.exec(name)
+    return m && m[1] !== (meta.prefix || 'ex') && !isOutside(meta, name) ? m[1] : null
+  }
+  const unknown = (name: string, what: string, targetId: string) => {
+    const pre = undeclared(name)
+    if (pre) issues.push({ level: 'warning', message: `${what} ${name}: “${pre}:” isn't a declared vocabulary, so it's exported as ${termRef(meta, name, what === 'Class')}; add the vocabulary under Vocabularies…`, targetId })
+  }
+  for (const n of nodes) {
+    if (n.type === 'class') {
+      unknown(n.data.label, 'Class', n.id)
+      for (const dp of n.data.dataProperties) unknown(dp.name, 'Property', n.id)
+    }
+  }
+  for (const e of edges) {
+    if (e.data?.kind !== 'objectProperty') continue
+    unknown(e.data.label, 'Property', e.id)
+    const d = e.data
+    if (isOutside(meta, d.label) && (d.characteristics?.length || d.chains?.some((c) => c.length > 1) || d.superProperty?.trim() || d.equivalentProperty?.trim() || d.declaredDomain || d.declaredRange)) {
+      issues.push({
+        level: 'warning',
+        message: `${d.label} belongs to an outside vocabulary: its characteristics, chains, super-properties and domain or range aren't exported (they'd change the vocabulary's meaning). Use a property of your own as a sub-property of it instead.`,
+        targetId: e.id,
+      })
     }
   }
   return issues
