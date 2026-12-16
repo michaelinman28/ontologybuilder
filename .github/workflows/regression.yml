@@ -13,7 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          # Node 20, like local development: @playwright/test 1.48 hangs unpacking its browser on newer Node
+          node-version: '20'
           cache: npm
       - uses: actions/setup-java@v4
         with:
@@ -22,6 +23,7 @@ jobs:
           cache: maven
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
       - run: npm run regression
         env:
           E2E_BROWSER: chromium
