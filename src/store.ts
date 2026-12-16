@@ -26,7 +26,7 @@ import type {
 import { toLocalName, uid } from './lib/names'
 import { assertionCandidates, propKey } from './lib/properties'
 import { SAMPLE_MODEL } from './lib/sample'
-import { mapResult, ReasonerUnavailable, runReasoner, type DataCheck, type Inferences } from './lib/reasoner'
+import { edgesFor, mapResult, ReasonerUnavailable, runReasoner, withoutAccepted, type Acceptable, type DataCheck, type Inferences } from './lib/reasoner'
 import { toTurtle } from './lib/turtle'
 
 export type LinkKind = 'objectProperty' | 'subClassOf'
@@ -93,13 +93,21 @@ type State = {
   /** a reasoning run is in progress */
   reasoning: boolean
   /** why the last run failed; unavailable = the service isn't running */
-  reasonError: { message: string; unavailable: boolean } | null
+  reasonError: { message: string; unavailable: boolean; autoOff?: boolean } | null
   /** draw inferred links on the canvas */
   showInferred: boolean
   setShowInferred: (v: boolean) => void
   /** send the model to the reasoner and keep what it finds */
   reason: () => Promise<void>
   clearInference: () => void
+  /** state inferences in the model (instance-of, subclass and fact links); one undo step */
+  acceptInferences: (items: Acceptable[]) => void
+  /** run the reasoner a moment after each edit */
+  autoReason: boolean
+  setAutoReason: (on: boolean) => void
+  /** let the data check count what the reasoner inferred, while its results are up to date */
+  checkInferred: boolean
+  setCheckInferred: (on: boolean) => void
   /** the SHACL check of the individuals, kept up to date as the model changes (not saved, not part of undo) */
   dataCheck: DataCheck | null
   checkingData: boolean
@@ -724,13 +732,31 @@ export const useStore = create<State>()(
           const result = await runReasoner(turtle)
           set({ inference: mapResult(result, turtle, meta, nodes), reasoning: false })
         } catch (e) {
+          const unavailable = e instanceof ReasonerUnavailable
+          const autoOff = unavailable && get().autoReason
           set({
             reasoning: false,
-            reasonError: { message: e instanceof Error ? e.message : String(e), unavailable: e instanceof ReasonerUnavailable },
+            reasonError: { message: e instanceof Error ? e.message : String(e), unavailable, autoOff },
+            // with the service down, reasoning after edits would fail on every edit
+            ...(unavailable ? { autoReason: false } : {}),
           })
         }
       },
       clearInference: () => set({ inference: null, reasonError: null }),
+      acceptInferences: (items) => {
+        const { meta, nodes, edges, inference } = get()
+        const added = edgesFor(items, nodes, edges, () => uid('e'))
+        if (!inference) return
+        const newEdges = [...edges, ...added]
+        // stating what already follows changes no conclusion: up-to-date results stay up to date
+        const current = inference.turtle === toTurtle(meta, nodes, edges)
+        const rest = withoutAccepted(inference, items)
+        set({ edges: newEdges, inference: current ? { ...rest, turtle: toTurtle(meta, nodes, newEdges) } : rest })
+      },
+      autoReason: false,
+      setAutoReason: (on) => set({ autoReason: on }),
+      checkInferred: true,
+      setCheckInferred: (on) => set({ checkInferred: on }),
       dataCheck: null,
       checkingData: false,
       dataCheckError: null,
@@ -741,14 +767,18 @@ export const useStore = create<State>()(
           return
         }
         // the Turtle export is the model's meaning: moving or selecting things doesn't change it
-        const key = toTurtle(meta, nodes, edges)
+        const turtle = toTurtle(meta, nodes, edges)
+        // the reasoner's findings count when asked for and they are about this model
+        const { inference, checkInferred } = get()
+        const inferred = checkInferred && inference?.consistent && inference.turtle === turtle ? { types: inference.types, facts: inference.facts } : undefined
+        const key = inferred ? `${turtle}\n# with inferences ${inference!.types.length}/${inference!.facts.length}` : turtle
         if (key === get().dataCheck?.key || key === dataCheckRunning) return
         dataCheckRunning = key
         set({ checkingData: true })
         try {
           // loaded on first use: the SHACL engine isn't needed until there are individuals
           const { checkDataLocally } = await import('./lib/shaclLocal')
-          const result = await checkDataLocally(meta, nodes, edges, key)
+          const result = await checkDataLocally(meta, nodes, edges, key, inferred)
           if (dataCheckRunning === key) set({ dataCheck: result, dataCheckError: null, checkingData: false })
         } catch (e) {
           if (dataCheckRunning === key) set({ dataCheckError: e instanceof Error ? e.message : String(e), checkingData: false })
@@ -787,6 +817,8 @@ export const useStore = create<State>()(
         inspectorLastFloat: s.inspectorLastFloat,
         paletteCollapsed: s.paletteCollapsed,
         propNodePositions: s.propNodePositions,
+        autoReason: s.autoReason,
+        checkInferred: s.checkInferred,
       }),
     },
   ),

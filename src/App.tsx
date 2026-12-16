@@ -16,6 +16,7 @@ import {
   type NodeChange,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { toTurtle } from './lib/turtle'
 import { SIDES, useStore, type Side } from './store'
 import { nodeTypes } from './components/Nodes'
 import { EdgeMarkers, edgeTypes } from './components/LabeledEdge'
@@ -221,15 +222,43 @@ function useLiveDataCheck() {
   const meta = useStore((s) => s.meta)
   const nodes = useStore((s) => s.nodes)
   const edges = useStore((s) => s.edges)
+  // new reasoner results can change what the check counts
+  const inference = useStore((s) => s.inference)
+  const checkInferred = useStore((s) => s.checkInferred)
   const checkData = useStore((s) => s.checkData)
   useEffect(() => {
     const t = setTimeout(() => void checkData(), 500)
     return () => clearTimeout(t)
-  }, [meta, nodes, edges, checkData])
+  }, [meta, nodes, edges, inference, checkInferred, checkData])
+}
+
+/** the model last sent by reasoning-after-edits, so a run that fails isn't repeated until the model changes */
+let lastAutoRun = ''
+
+/** With “Reason after each edit” on, run the reasoner a moment after the model stops changing. */
+function useAutoReason() {
+  const autoReason = useStore((s) => s.autoReason)
+  const meta = useStore((s) => s.meta)
+  const nodes = useStore((s) => s.nodes)
+  const edges = useStore((s) => s.edges)
+  const reasoning = useStore((s) => s.reasoning)
+  useEffect(() => {
+    if (!autoReason || reasoning) return
+    const t = setTimeout(() => {
+      const s = useStore.getState()
+      if (!s.nodes.length) return
+      const turtle = toTurtle(s.meta, s.nodes, s.edges)
+      if (s.inference?.turtle === turtle || lastAutoRun === turtle) return
+      lastAutoRun = turtle
+      void s.reason()
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [autoReason, meta, nodes, edges, reasoning])
 }
 
 export default function App() {
   useLiveDataCheck()
+  useAutoReason()
   return (
     <ReactFlowProvider>
       <div className="app">

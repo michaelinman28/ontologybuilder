@@ -179,9 +179,14 @@ real OWL 2 DL reasoner: [HermiT](http://www.hermit-reasoner.com/), in a small lo
    themselves on hover. Under each reason, tips say what each kind of statement in it does (a domain, a
 disjointness, a definition…) and how to loosen it.
 
-Inferences are never saved into the model, the undo history or the export. After an edit the results are marked out
-of date until you run it again. Values of datatypes outside OWL 2's datatype map (such as `xsd:date`) are treated as
-opaque, with a note.
+4. **Accept** next to an individual's class, a subclass or a fact states it in the model: it becomes an ordinary
+   instance-of, subclass or fact link (Ctrl+Z undoes it). *Accept all* does a whole group, or everything, in one step.
+   Stating what already follows changes no conclusion, so the results stay up to date.
+
+Inferences are otherwise never saved into the model, the undo history or the export. After an edit the results are
+marked out of date until you run it again — or turn on **Reason after each edit**, which runs it a moment after the
+model stops changing (it turns itself off, with a note, if the service isn't running). Values of datatypes outside
+OWL 2's datatype map (such as `xsd:date`) are treated as opaque, with a note.
 
 The service: `reasoner/` (Java 21, OWL API 5.5, HermiT 1.4.5, owlexplanation 5.0, TopBraid SHACL 1.4). `GET /health`,
 `POST /reason` (Turtle in, JSON out), `POST /explain` (`{ turtle, question }`). Its tests run on the samples:
@@ -209,7 +214,9 @@ which shapes apply to members of subclasses. Any SHACL validator works (TopBraid
 check* lists the problems by individual; individuals with problems get a red ⚠ on the canvas and a list on their panel.
 Each problem has **How to fix?**: what the rule means for that individual, the usual fix and, where the change is clear,
 a one-click fix (add the missing value, make it optional, allow many, add the value to the enumeration, open the
-class or link). SHACL takes the data as stated: classes the reasoner infers aren't checked. The reasoner service can also validate
+class or link). SHACL takes the data as stated; with *Include what the reasoner inferred* (on by default) and
+up-to-date reasoner results, the classes and facts it infers count too — an individual the reasoner makes a
+HighRiskPatient must meet HighRiskPatient's rules, and an inferred fact can supply a required link. The reasoner service can also validate
 (TopBraid SHACL, `POST /validate` with `{ data, shapes }`); its tests use it as an independent check of the exported
 shapes.
 

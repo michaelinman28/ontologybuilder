@@ -119,7 +119,7 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 |---|---|---|---|
 | 1 | ~~**Check data files**~~: done (Turtle, RDF/XML, JSON-LD, CSV with a column mapping; tips; downloadable report) | brings SHACL to real data, the way the enterprise tools use it | medium |
 | 2 | ~~**More export formats**~~: done (RDF/XML, Manchester, JSON-LD, N-Triples; OWL/XML and functional syntax not yet) | interchange with Protégé and others | small–medium |
-| 3 | **Reasoner follow-ups**: *Accept* an inference as a stated fact; optional reasoning after edits; inferred classes included in the data check | finishes the reasoner work | small–medium |
+| 3 | ~~**Reasoner follow-ups**~~: done (*Accept* inferences, reasoning after edits, inferred classes and facts in the data check) | finishes the reasoner work | small–medium |
 | 4 | **`owl:imports` and external terms**: use classes and properties from another ontology, shown greyed | reuse of standard vocabularies | medium–large |
 | 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose | now standard in the commercial tools | medium |
 | 6 | **Collaboration**: a Git-friendly file format and a visual diff first; live multi-user later | teams; matches metaphactory 6.1's versioning | medium → large |

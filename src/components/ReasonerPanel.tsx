@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import { toTurtle } from '../lib/turtle'
 import { dataProblemTip, explanationTips, REASONER_HELP, type Fix } from '../lib/fixTips'
 import { uid } from '../lib/names'
-import { explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
+import { acceptable, explain, iriIndex, MANCHESTER_HELP, ReasonerUnavailable, type Acceptable, type DataProblem, type Question, type Statement } from '../lib/reasoner'
 
 /** The toolbar button: runs HermiT on the current model. */
 export function ReasonButton() {
@@ -71,6 +71,7 @@ export function ReasonerSection() {
           belong to, subclasses that follow from definitions, facts implied by chains and inverses, and contradictions.
         </p>
       )}
+      <AutoReasonSwitch />
       {error && (
         <div className="field-msg error">
           {error.message}
@@ -80,11 +81,12 @@ export function ReasonerSection() {
               Start it in a terminal, in the project folder: <code>npm run reasoner</code> (Java 17 or later; the first start builds it).
             </>
           )}
+          {error.autoOff && ' Reason after each edit was turned off; turn it on again once the service is running.'}
         </div>
       )}
       {inference && (
         <>
-          {stale && (
+          {stale && !reasoning && (
             <div className="field-msg warning">
               The model changed since this ran.{' '}
               <button className="link" disabled={reasoning} onClick={() => void reason()}>
@@ -131,7 +133,12 @@ function Results() {
   if (nothing) return <p className="ok">Consistent. Nothing follows beyond what the model states.</p>
   return (
     <>
-      <p className="ok">Consistent.</p>
+      <p className="ok">
+        Consistent.{' '}
+        {acceptable(inf).length > 1 && (
+          <AcceptButton items={acceptable(inf)} label={`Accept all ${acceptable(inf).length}`} title="State every inference below in the model (one undo step)" />
+        )}
+      </p>
       <p className="muted group-help">{REASONER_HELP.inferred}</p>
       {inf.unsatisfiable.length > 0 && (
         <Group title="Classes that can have no members" tone="error">
@@ -144,18 +151,18 @@ function Results() {
         </Group>
       )}
       {inf.types.length > 0 && (
-        <Group title="Individuals' classes">
+        <Group title="Individuals' classes" accept={inf.types.map((t) => ({ kind: 'type', individual: t.individual, cls: t.cls }))}>
           {inf.types.map((t) => (
-            <Item key={t.individual + t.cls} question={t.why}>
+            <Item key={t.individual + t.cls} question={t.why} accept={{ kind: 'type', individual: t.individual, cls: t.cls }}>
               <Name id={t.individual} /> is a <Name id={t.cls} />
             </Item>
           ))}
         </Group>
       )}
       {inf.subClassOf.length > 0 && (
-        <Group title="Subclasses">
+        <Group title="Subclasses" accept={inf.subClassOf.map((x) => ({ kind: 'subClassOf', sub: x.sub, sup: x.sup }))}>
           {inf.subClassOf.map((s) => (
-            <Item key={s.sub + s.sup} question={s.why}>
+            <Item key={s.sub + s.sup} question={s.why} accept={{ kind: 'subClassOf', sub: s.sub, sup: s.sup }}>
               every <Name id={s.sub} /> is a <Name id={s.sup} />
             </Item>
           ))}
@@ -176,9 +183,9 @@ function Results() {
         </Group>
       )}
       {inf.facts.length > 0 && (
-        <Group title="Facts">
+        <Group title="Facts" accept={inf.facts.map((f) => ({ kind: 'fact', subject: f.subject, property: f.property, object: f.object }))}>
           {inf.facts.map((f) => (
-            <Item key={f.subject + f.property + f.object} question={f.why}>
+            <Item key={f.subject + f.property + f.object} question={f.why} accept={{ kind: 'fact', subject: f.subject, property: f.property, object: f.object }}>
               <Name id={f.subject} /> <i>{f.property}</i> <Name id={f.object} />
             </Item>
           ))}
@@ -194,21 +201,47 @@ function iriFor(id: string): string {
   return iriIndex(meta, nodes).iri(id) ?? ''
 }
 
-function Group({ title, tone, children }: { title: string; tone?: 'error'; children: ReactNode }) {
+function Group({ title, tone, accept, children }: { title: string; tone?: 'error'; accept?: Acceptable[]; children: ReactNode }) {
   return (
     <div className={`inf-group ${tone ?? ''}`}>
-      <h4>{title}</h4>
+      <h4>
+        {title}
+        {accept && accept.length > 1 && <AcceptButton items={accept} label="Accept all" title="State all of these in the model (one undo step)" />}
+      </h4>
       <ul>{children}</ul>
     </div>
   )
 }
 
-function Item({ question, children }: { question: Question; children: ReactNode }) {
+function Item({ question, accept, children }: { question: Question; accept?: Acceptable; children: ReactNode }) {
   return (
     <li className="inf-item">
       <span>{children}</span>
+      {accept && <AcceptButton items={[accept]} label="Accept" title="State this in the model: adds the link to the canvas (Ctrl+Z undoes it)" />}
       <Why question={question} />
     </li>
+  )
+}
+
+/** States inferences in the model: they become instance-of, subclass or fact links. */
+function AcceptButton({ items, label, title }: { items: Acceptable[]; label: string; title: string }) {
+  const accept = useStore((s) => s.acceptInferences)
+  return (
+    <button className="link accept-btn" title={title} onClick={() => accept(items)}>
+      {label}
+    </button>
+  )
+}
+
+/** Reasoning after each edit (it needs the service; it turns itself off when the service isn't there). */
+function AutoReasonSwitch() {
+  const on = useStore((s) => s.autoReason)
+  const set = useStore((s) => s.setAutoReason)
+  return (
+    <label className="check" title="Run the reasoner a moment after each change, so its results and the data check stay current">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+      Reason after each edit
+    </label>
   )
 }
 
@@ -367,17 +400,17 @@ export function IndividualInferences({ id }: { id: string }) {
       <h3>Inferred by the reasoner</h3>
       <ul>
         {types.map((t) => (
-          <Item key={t.cls} question={t.why}>
+          <Item key={t.cls} question={t.why} accept={{ kind: 'type', individual: t.individual, cls: t.cls }}>
             is a <Name id={t.cls} />
           </Item>
         ))}
         {out.map((f) => (
-          <Item key={f.property + f.object} question={f.why}>
+          <Item key={f.property + f.object} question={f.why} accept={{ kind: 'fact', subject: f.subject, property: f.property, object: f.object }}>
             <i>{f.property}</i> <Name id={f.object} />
           </Item>
         ))}
         {incoming.map((f) => (
-          <Item key={f.subject + f.property} question={f.why}>
+          <Item key={f.subject + f.property} question={f.why} accept={{ kind: 'fact', subject: f.subject, property: f.property, object: f.object }}>
             <Name id={f.subject} /> <i>{f.property}</i> this
           </Item>
         ))}
@@ -497,6 +530,7 @@ export function DataCheckSection() {
         and lists, keys, restrictions — taking the data exactly as stated. The rules are in{' '}
         <b>Export… → SHACL shapes</b>, for checking data anywhere.
       </p>
+      {hasIndividuals && <InferredDataSwitch used={check?.inferred} />}
       {!hasIndividuals && <p className="muted">No individuals yet.</p>}
       {error && <div className="field-msg error">The check failed: {error}</div>}
       {hasIndividuals &&
@@ -526,6 +560,33 @@ export function DataCheckSection() {
           </div>
         ))}
     </div>
+  )
+}
+
+/** Whether the check counts the reasoner's findings, and whether it did this time. */
+function InferredDataSwitch({ used }: { used?: { types: number; facts: number } }) {
+  const on = useStore((s) => s.checkInferred)
+  const set = useStore((s) => s.setCheckInferred)
+  const hasInference = useStore((s) => !!s.inference?.consistent)
+  return (
+    <>
+      <label className="check" title="An individual the reasoner puts in a class must meet that class's rules; an inferred fact can supply a required link">
+        <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+        Include what the reasoner inferred
+      </label>
+      {on && used && (
+        <p className="muted">
+          Counting {used.types} inferred class{used.types === 1 ? '' : 'es'} of individuals and {used.facts} inferred fact
+          {used.facts === 1 ? '' : 's'}.
+        </p>
+      )}
+      {on && !used && (
+        <p className="muted">
+          {hasInference ? 'The reasoner’s results are out of date, so only stated data is checked: run it again' : 'Only stated data is checked until the reasoner runs'}
+          {' '}(or turn on <i>Reason after each edit</i>).
+        </p>
+      )}
+    </>
   )
 }
 

@@ -1,5 +1,5 @@
 import type { AppNode, OntologyMeta, AppEdge } from '../types'
-import { individualLocalName } from './model'
+import { bestHandles, individualLocalName } from './model'
 import { toLocalName } from './names'
 import { propKey } from './properties'
 
@@ -55,6 +55,62 @@ export type Inferences = {
 }
 
 export class ReasonerUnavailable extends Error {}
+
+/** An inference to state in the model: an individual's class, a subclass link, or a fact between individuals. */
+export type Acceptable =
+  | { kind: 'type'; individual: string; cls: string }
+  | { kind: 'subClassOf'; sub: string; sup: string }
+  | { kind: 'fact'; subject: string; property: string; object: string }
+
+const sameItem = (a: Acceptable, b: Acceptable) => JSON.stringify(a) === JSON.stringify(b)
+
+/** Everything in the results that can be accepted. */
+export function acceptable(inf: Inferences): Acceptable[] {
+  return [
+    ...inf.types.map((t): Acceptable => ({ kind: 'type', individual: t.individual, cls: t.cls })),
+    ...inf.subClassOf.map((x): Acceptable => ({ kind: 'subClassOf', sub: x.sub, sup: x.sup })),
+    ...inf.facts.map((f): Acceptable => ({ kind: 'fact', subject: f.subject, property: f.property, object: f.object })),
+  ]
+}
+
+/** The links that state these inferences (instance of, subclass, fact), leaving out any already on the canvas. */
+export function edgesFor(items: Acceptable[], nodes: AppNode[], edges: AppEdge[], newId: () => string): AppEdge[] {
+  const out: AppEdge[] = []
+  const exists = (kind: string, source: string, target: string, label = '') =>
+    [...edges, ...out].some((e) => e.data?.kind === kind && e.source === source && e.target === target && (!label || propKey(e.data.label) === propKey(label)))
+  for (const it of items) {
+    const [kind, source, target, label] =
+      it.kind === 'type'
+        ? (['instanceOf', it.individual, it.cls, ''] as const)
+        : it.kind === 'subClassOf'
+          ? (['subClassOf', it.sub, it.sup, ''] as const)
+          : (['assertion', it.subject, it.object, it.property] as const)
+    const a = nodes.find((n) => n.id === source)
+    const b = nodes.find((n) => n.id === target)
+    if (!a || !b || exists(kind, source, target, label)) continue
+    const handles = source === target ? { sourceHandle: 'r', targetHandle: 't' } : bestHandles(a, b)
+    out.push({
+      id: newId(),
+      source,
+      target,
+      ...handles,
+      type: 'labeled',
+      data: { kind, label, cardinality: '0..*', inverse: '', description: '' },
+    } as AppEdge)
+  }
+  return out
+}
+
+/** The results without the accepted inferences (they are stated now). */
+export function withoutAccepted(inf: Inferences, items: Acceptable[]): Inferences {
+  const gone = (x: Acceptable) => items.some((i) => sameItem(i, x))
+  return {
+    ...inf,
+    types: inf.types.filter((t) => !gone({ kind: 'type', individual: t.individual, cls: t.cls })),
+    subClassOf: inf.subClassOf.filter((x) => !gone({ kind: 'subClassOf', sub: x.sub, sup: x.sup })),
+    facts: inf.facts.filter((f) => !gone({ kind: 'fact', subject: f.subject, property: f.property, object: f.object })),
+  }
+}
 
 const BASE = '/reasoner'
 
@@ -217,7 +273,14 @@ export type DataProblem = {
   message: string
   constraint?: string
 }
-export type DataCheck = { key: string; conforms: boolean; elapsedMs: number; problems: DataProblem[] }
+export type DataCheck = {
+  key: string
+  conforms: boolean
+  elapsedMs: number
+  problems: DataProblem[]
+  /** what the reasoner inferred and the check took into account, when it did */
+  inferred?: { types: number; facts: number }
+}
 
 const shortName = (iri: string) => iri.replace(/^.*[#/]/, '')
 
