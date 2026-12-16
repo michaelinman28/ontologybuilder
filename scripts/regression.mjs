@@ -16,7 +16,7 @@ const steps = [
   { name: 'Production build', cmd: 'npx vite build' },
   {
     name: 'Reasoner tests (Java)',
-    cmd: win ? '.\\mvnw.cmd -q test' : 'sh mvnw -q test',
+    cmd: win ? '.\\mvnw.cmd -q test' : './mvnw -q test',
     cwd: 'reasoner',
     skip: quick ? '--quick' : args.has('--skip-java') ? '--skip-java' : !hasJava() ? 'no Java found (needs 17 or later)' : null,
   },
