@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { downloaded, fresh, loadSample, nameField, node, nodes, select, undo } from './helpers'
+import { downloaded, fresh, loadSample, nameField, node, nodes, select, undo, command } from './helpers'
 
 test.beforeEach(async ({ page }) => fresh(page))
 
@@ -16,7 +16,7 @@ test('the model is kept across a reload', async ({ page }) => {
 test('Save downloads the model as JSON and Open reads it back', async ({ page }, info) => {
   await select(page, 'Supplier')
   await nameField(page).fill('Vendor')
-  const { name, text } = await downloaded(page, () => page.getByRole('button', { name: 'Save' }).click())
+  const { name, text } = await downloaded(page, () => command(page, 'File ▾', 'Save'))
   expect(name).toBe('orderDomain.ontology.json')
   const file = info.outputPath('model.json')
   writeFileSync(file, text)
@@ -45,7 +45,7 @@ test('Open refuses a file that is not a saved model', async ({ page }, info) => 
 })
 
 test('Clear empties the canvas and can be undone', async ({ page }) => {
-  await page.getByRole('button', { name: 'Clear' }).click()
+  await command(page, 'File ▾', 'Clear canvas')
   await expect(nodes(page)).toHaveCount(0)
   await undo(page)
   await expect(node(page, 'Customer')).toBeVisible()

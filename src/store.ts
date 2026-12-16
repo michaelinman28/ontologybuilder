@@ -93,6 +93,9 @@ type State = {
   /** last floating position/size, reused when the panel is popped out again */
   inspectorLastFloat: { x: number; y: number; w: number; h: number } | null
   paletteCollapsed: boolean
+  /** the details panel is hidden (a strip on wide screens, a button on narrow ones) */
+  inspectorCollapsed: boolean
+  setInspectorCollapsed: (c: boolean) => void
   /** the left panel's tab: the building palette or the class tree */
   leftTab: 'build' | 'tree'
   setLeftTab: (t: 'build' | 'tree') => void
@@ -753,6 +756,8 @@ export const useStore = create<State>()(
       inspectorLastFloat: null,
       setInspectorFloat: (r) => set(r ? { inspectorFloat: r, inspectorLastFloat: r } : { inspectorFloat: null }),
       paletteCollapsed: false,
+      inspectorCollapsed: false,
+      setInspectorCollapsed: (c) => set({ inspectorCollapsed: c }),
       leftTab: 'build',
       setLeftTab: (t) => set({ leftTab: t }),
       focus: null,
@@ -888,6 +893,7 @@ export const useStore = create<State>()(
         inspectorFloat: s.inspectorFloat,
         inspectorLastFloat: s.inspectorLastFloat,
         paletteCollapsed: s.paletteCollapsed,
+        inspectorCollapsed: s.inspectorCollapsed,
         leftTab: s.leftTab,
         propNodePositions: s.propNodePositions,
         autoReason: s.autoReason,

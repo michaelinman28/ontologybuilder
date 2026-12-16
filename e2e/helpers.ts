@@ -54,10 +54,15 @@ export async function downloaded(page: Page, run: () => Promise<unknown>): Promi
   }, before)
 }
 
-/** Load a sample from the toolbar's Sample ▾ menu. */
+/** Run a command from one of the toolbar's menus (File ▾, Versions ▾, ⋯ More). */
+export async function command(page: Page, menu: 'File ▾' | 'Versions ▾' | 'More', item: string | RegExp) {
+  await page.getByRole('button', { name: menu, exact: true }).click()
+  await page.getByRole('menuitem', { name: item }).click()
+}
+
+/** Load a sample from the toolbar's File ▾ menu. */
 export async function loadSample(page: Page, label: 'Order domain' | 'Clinical care') {
-  await page.getByRole('button', { name: 'Sample ▾' }).click()
-  await page.getByRole('button', { name: new RegExp(label) }).click()
+  await command(page, 'File ▾', new RegExp(label))
   await expect(page.locator('.brand')).toContainText(label === 'Clinical care' ? 'Clinical Care' : 'Order Domain')
   await settled(page)
 }

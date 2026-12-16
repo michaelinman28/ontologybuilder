@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { downloaded, fresh, inspector, nameField, node, nodes, select, undo } from './helpers'
+import { downloaded, fresh, inspector, nameField, node, nodes, select, undo, command } from './helpers'
 
 test.beforeEach(async ({ page }) => fresh(page))
 
@@ -8,7 +8,7 @@ type Model = { nodes: { id: string; type: string; position: { x: number; y: numb
 
 /** Save the canvas and return the file's text and the parsed model. */
 async function save(page: Page) {
-  const { name, text } = await downloaded(page, () => page.getByRole('button', { name: 'Save' }).click())
+  const { name, text } = await downloaded(page, () => command(page, 'File ▾', 'Save'))
   expect(name).toMatch(/\.ontology\.json$/)
   return { text, model: JSON.parse(text) as Model }
 }
@@ -43,7 +43,7 @@ test('compare with an older version: added, changed and removed are marked; the 
   await nameField(page).fill('Shipment')
   await expect(node(page, 'Shipment')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Compare…' }).click()
+  await command(page, 'Versions ▾', 'Compare or merge…')
   await page.getByLabel('File to compare with').setInputFiles(older)
 
   const panel = page.getByRole('region', { name: 'Changes' })
@@ -94,7 +94,7 @@ test('merge their version: clean changes come in, a conflict asks; one undo take
   await select(page, 'Customer')
   await definition(page).fill('Mine.')
 
-  await page.getByRole('button', { name: 'Compare…' }).click()
+  await command(page, 'Versions ▾', 'Compare or merge…')
   await page.getByLabel('Their version').setInputFiles(theirsPath)
   await page.getByLabel('Common version').setInputFiles(basePath)
   await page.getByRole('button', { name: 'Merge…' }).click()

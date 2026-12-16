@@ -118,6 +118,7 @@ export function Search() {
     setOpen(false)
   }
 
+  const closing = useRef<ReturnType<typeof setTimeout>>()
   return (
     <div className="search">
       <input
@@ -128,8 +129,15 @@ export function Search() {
           setQ(e.target.value)
           setOpen(true)
         }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onFocus={() => {
+          // coming straight back must not let the last blur's pending close hide the new results
+          clearTimeout(closing.current)
+          setOpen(true)
+        }}
+        onBlur={() => {
+          // late enough for a click on a result to land first
+          closing.current = setTimeout(() => setOpen(false), 150)
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && result.hits[0]) go(result.hits[0])
           if (e.key === 'Escape') {

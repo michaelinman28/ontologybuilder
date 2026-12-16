@@ -42,14 +42,20 @@ import { CHARACTERISTIC_INFO, characteristicProblems } from '../lib/characterist
 import { AnnotationsEditor } from './AnnotationsEditor'
 import { AnnotationSettings } from './AnnotationSettings'
 
-/** The name field: focused when an element is opened; its whole text is selected for a just-created element. */
+/**
+ * The name field: focused when an element is opened (on touch screens only for a just-created one); its whole text is
+ * selected for a just-created element.
+ */
 export function NameInput({ id, value, onChange, list }: { id: string; value: string; onChange: (v: string) => void; list?: string }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    const created = useStore.getState().selectNameOf === id
+    // on a touch screen (iPad, phone) focusing opens the on-screen keyboard: only do it to name a new element
+    if (!created && window.matchMedia('(pointer: coarse)').matches) return
     el.focus()
-    if (useStore.getState().selectNameOf === id) {
+    if (created) {
       el.select()
       useStore.setState({ selectNameOf: null })
     }
@@ -109,6 +115,9 @@ export function VocabularyTermLists() {
     </>
   )
 }
+
+/** screens where the details panel slides over the canvas instead of sitting beside it (iPad portrait, phones) */
+const NARROW = '(max-width: 900px)'
 
 export function Inspector() {
   const nodes = useStore((s) => s.nodes)
@@ -190,7 +199,24 @@ export function Inspector() {
     return () => window.removeEventListener('resize', onResize)
   }, [float !== null]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // hidden: a strip (wide screens) or a button over the canvas (iPad, phone). On narrow screens the panel covers the
+  // canvas, so it follows the selection: tapping an element opens it, tapping empty canvas puts it away
+  const collapsed = useStore((s) => s.inspectorCollapsed)
+  const setCollapsed = useStore((s) => s.setInspectorCollapsed)
+  const selectedId = node?.id ?? edge?.id
+  useEffect(() => {
+    if (window.matchMedia(NARROW).matches) setCollapsed(!selectedId)
+  }, [selectedId, setCollapsed])
+
   const title = node?.type === 'class' ? 'Class' : node?.type === 'enum' ? 'Enumeration' : node?.type === 'individual' ? 'Individual' : edge ? 'Link' : 'Model'
+  if (collapsed && !float)
+    return (
+      <aside className="inspector collapsed">
+        <button className="details-tab" title="Show the details panel" onClick={() => setCollapsed(false)}>
+          ◂ Details{selectedId ? ` · ${title}` : ''}
+        </button>
+      </aside>
+    )
   return (
     <aside
       ref={panel}
@@ -204,9 +230,14 @@ export function Inspector() {
             ⇥ Dock
           </button>
         ) : (
-          <button className="panel-btn" title="Pop out into a floating window" onClick={popOut}>
-            ⧉ Pop out
-          </button>
+          <span className="panel-btns">
+            <button className="panel-btn pop-out-btn" title="Pop out into a floating window" onClick={popOut}>
+              ⧉ Pop out
+            </button>
+            <button className="panel-btn" title="Hide the details panel (more room for the canvas)" onClick={() => setCollapsed(true)}>
+              Hide ▸
+            </button>
+          </span>
         )}
       </div>
       {float &&

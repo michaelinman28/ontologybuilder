@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportDialog } from './ImportDialog'
-import { CommentsButton } from './Comments'
-import { HistoryButton } from './HistoryDialog'
+import { CommentsList } from './Comments'
+import { HistoryDialog } from './HistoryDialog'
+import { Menu, MenuHeading, MenuItem } from './Menu'
 import { ReasonButton } from './ReasonerPanel'
 import { CollabDialogs } from './CompareDialog'
 import { openCompareChooser, openMerge } from '../lib/compareState'
@@ -85,9 +86,26 @@ export function Toolbar() {
   const load = useStore((s) => s.load)
   const clear = useStore((s) => s.clear)
   const autoOrganize = useStore((s) => s.autoOrganize)
-  const [samplesOpen, setSamplesOpen] = useState(false)
+  const historyOpen = useStore((s) => s.historyDialog)
+  const setHistoryOpen = useStore((s) => s.setHistoryDialog)
+  const commentsPanel = useStore((s) => s.commentsPanel)
+  const setCommentsPanel = useStore((s) => s.setCommentsPanel)
+  const openThreads = useStore((s) => s.comments.filter((t) => !t.resolved).length)
+  const reason = useStore((s) => s.reason)
+  const reasoning = useStore((s) => s.reasoning)
+  const select = useStore((s) => s.select)
+  /** the Versions menu's commands (also in ⋯ More on narrow screens) */
+  const versionItems = (close: () => void) => (
+    <>
+      <MenuItem title="Compare the canvas with another version, or merge someone else's changes in" onClick={() => (close(), openCompareChooser())}>
+        Compare or merge…
+      </MenuItem>
+      <MenuItem title="Save a named version of the model, or go back to an earlier one" onClick={() => (close(), setHistoryOpen(true))}>
+        History…
+      </MenuItem>
+    </>
+  )
   const loadSample = (smp: SampleInfo) => {
-    setSamplesOpen(false)
     load(smp.model)
     const fit = () => fitView({ padding: 0.15, duration: 300 })
     if (!smp.organize) {
@@ -185,53 +203,75 @@ export function Toolbar() {
         <DisplayLanguage languages={languages} />
       </div>
       <div className="actions">
-        <button className="primary" title="The ontology as OWL 2 (Turtle)" onClick={() => setTab('owl')}>
+        <button className="primary" title="The ontology as OWL 2 (Turtle), SHACL shapes or HTML documentation" onClick={() => setTab('owl')}>
           Export…
         </button>
-        <button title="Download the model as JSON (written so Git can compare and merge versions)" onClick={() => download(modelFileName(base), toModelFile(toSavedModel()), 'application/json')}>
-          Save
-        </button>
-        <button title="Open a model saved as JSON" onClick={() => fileRef.current?.click()}>
-          Open
-        </button>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-        <button title="Compare the canvas with another version, or merge someone else's changes in" onClick={() => openCompareChooser()}>
-          Compare…
-        </button>
-        <HistoryButton />
-        <CommentsButton />
-        <ReasonButton />
-        <button title="Check a data file (Turtle, RDF/XML, JSON-LD or CSV) against the model's rules" onClick={() => setDataFile('open')}>
-          Check data…
-        </button>
-        <button title="Reuse classes and properties from FOAF, schema.org, PROV-O and other vocabularies" onClick={() => setVocabularyDialog(true)}>
-          Vocabularies…
-        </button>
-        <button title="Import an OWL ontology (Turtle or RDF/XML)" onClick={() => setImporting(true)}>
-          Import…
-        </button>
-        <div className="sample-picker">
-          <button title="Load an example model (you can undo this)" onClick={() => setSamplesOpen((o) => !o)}>
-            Sample ▾
-          </button>
-          {samplesOpen && (
+        <Menu label="File ▾" title="Open, save, import, samples" className="file-menu">
+          {(close) => (
             <>
-              <div className="cm-backdrop" onMouseDown={() => setSamplesOpen(false)} />
-              <div className="sample-menu">
-                {SAMPLES.map((smp) => (
-                  <button key={smp.id} className="sample-item" onClick={() => loadSample(smp)}>
-                    <b>{smp.label}</b>
-                    <span className="muted">{smp.description}</span>
-                  </button>
-                ))}
-              </div>
+              <MenuItem title="Open a model saved as JSON" onClick={() => (close(), fileRef.current?.click())}>
+                Open…
+              </MenuItem>
+              <MenuItem
+                title="Download the model as JSON (written so Git can compare and merge versions)"
+                onClick={() => (close(), download(modelFileName(base), toModelFile(toSavedModel()), 'application/json'))}
+              >
+                Save
+              </MenuItem>
+              <MenuItem title="Import an OWL ontology (Turtle or RDF/XML)" onClick={() => (close(), setImporting(true))}>
+                Import OWL…
+              </MenuItem>
+              <MenuHeading>Samples (you can undo loading one)</MenuHeading>
+              {SAMPLES.map((smp) => (
+                <MenuItem key={smp.id} className="sample-item" onClick={() => (close(), loadSample(smp))}>
+                  <b>{smp.label}</b>
+                  <span className="muted">{smp.description}</span>
+                </MenuItem>
+              ))}
+              <MenuHeading />
+              <MenuItem className="danger" onClick={() => (close(), confirm('Remove everything from the canvas? (You can undo this.)') && clear())}>
+                Clear canvas
+              </MenuItem>
             </>
           )}
-        </div>
-        <button className="danger-outline" onClick={() => confirm('Remove everything from the canvas? (You can undo this.)') && clear()}>
-          Clear
+        </Menu>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+        <span className="tb-hide-600">
+          <ReasonButton />
+        </span>
+        <button className="tb-hide-1180" title="Check a data file (Turtle, RDF/XML, JSON-LD or CSV) against the model's rules" onClick={() => setDataFile('open')}>
+          Check data…
         </button>
+        <button className="tb-hide-1180" title="Reuse classes and properties from FOAF, schema.org, PROV-O and other vocabularies" onClick={() => setVocabularyDialog(true)}>
+          Vocabularies…
+        </button>
+        <Menu label="Versions ▾" title="Compare with or merge another version; named versions" className="tb-hide-900">
+          {(close) => versionItems(close)}
+        </Menu>
+        <button className="comments-btn" title="Review comments on the model and its elements" onClick={() => setCommentsPanel(true)}>
+          💬<span className="tb-label"> Comments</span>
+          {openThreads ? <span className="tb-count"> ({openThreads})</span> : null}
+        </button>
+        <Menu label="⋯" title="More commands" ariaLabel="More" className="tb-more">
+          {(close) => (
+            <>
+              <MenuItem className="tb-show-600" disabled={reasoning} onClick={() => (close(), select(''), void reason())}>
+                ⚙ Reason
+              </MenuItem>
+              <MenuItem className="tb-show-1180" onClick={() => (close(), setDataFile('open'))}>
+                Check data…
+              </MenuItem>
+              <MenuItem className="tb-show-1180" onClick={() => (close(), setVocabularyDialog(true))}>
+                Vocabularies…
+              </MenuItem>
+              <MenuHeading className="tb-show-900" />
+              <span className="tb-show-900">{versionItems(close)}</span>
+            </>
+          )}
+        </Menu>
       </div>
+      {historyOpen && <HistoryDialog onClose={() => setHistoryOpen(false)} />}
+      {commentsPanel && <CommentsList onClose={() => setCommentsPanel(false)} />}
 
       {current && (
         <div className="modal-backdrop" onClick={() => setTab(null)}>

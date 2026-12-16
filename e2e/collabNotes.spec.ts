@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { clickPane, downloaded, fresh, inspector, loadSample, nameField, node, select, undo } from './helpers'
+import { clickPane, downloaded, fresh, inspector, loadSample, nameField, node, select, undo, command } from './helpers'
 
 test.beforeEach(async ({ page }) => fresh(page))
 
@@ -46,7 +46,7 @@ test('comment on a class: name asked once, reply, resolve, badge, kept across re
   await expect(comments(page).locator('.comment-thread')).toContainText('Organizations buy too.')
 
   // in the saved file, beside the model (not in the ontology), and back after opening it
-  const { text } = await downloaded(page, () => page.getByRole('button', { name: 'Save' }).click())
+  const { text } = await downloaded(page, () => command(page, 'File ▾', 'Save'))
   const saved = JSON.parse(text)
   expect(saved.comments).toHaveLength(1)
   expect(saved.comments[0].comments.map((c: { author: string }) => c.author)).toEqual(['Ana', 'Ana'])
@@ -112,7 +112,7 @@ test('comments on a data property show on its class', async ({ page }) => {
 })
 
 test('History: save a version, edit, restore it (one undo step), download it, delete it', async ({ page }) => {
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'Versions ▾', 'History…')
   const dialog = page.getByRole('dialog', { name: 'History' })
   await dialog.getByLabel('Version name').fill('Before the review')
   await dialog.getByLabel('What changed').fill('Order domain as drafted')
@@ -125,7 +125,7 @@ test('History: save a version, edit, restore it (one undo step), download it, de
   await nameField(page).fill('Vendor')
   await expect(node(page, 'Vendor')).toBeVisible()
 
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'Versions ▾', 'History…')
   const named = dialog.locator('.version').filter({ has: page.locator('.version-name', { hasText: /^Before the review$/ }) })
   await named.getByRole('button', { name: 'Restore' }).click()
   await expect(dialog).toBeHidden()
@@ -136,7 +136,7 @@ test('History: save a version, edit, restore it (one undo step), download it, de
   await expect(node(page, 'Vendor')).toBeVisible()
 
   // the canvas before restoring was kept automatically
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'Versions ▾', 'History…')
   await expect(dialog.locator('.version.auto')).toContainText('Before restoring “Before the review”')
 
   // compare the version with the canvas: the rename shows as a change
@@ -147,7 +147,7 @@ test('History: save a version, edit, restore it (one undo step), download it, de
   await expect(changes).toContainText('Vendor')
   await changes.locator('.compare-head button').click()
   await expect(changes).toBeHidden()
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'Versions ▾', 'History…')
 
   const { name, text } = await downloaded(page, () => named.getByRole('button', { name: 'Download' }).click())
   expect(name).toMatch(/\.json$/)
@@ -158,14 +158,14 @@ test('History: save a version, edit, restore it (one undo step), download it, de
   // versions are kept across a reload
   await dialog.getByRole('button', { name: 'Close' }).click()
   await page.reload()
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'Versions ▾', 'History…')
   await expect(dialog.locator('.version.auto')).toHaveCount(1)
 })
 
 test('a snapshot is taken before loading a sample or clearing', async ({ page }) => {
   await loadSample(page, 'Clinical care')
-  await page.getByRole('button', { name: 'Clear' }).click()
-  await page.getByRole('button', { name: 'History…' }).click()
+  await command(page, 'File ▾', 'Clear canvas')
+  await command(page, 'Versions ▾', 'History…')
   const dialog = page.getByRole('dialog', { name: 'History' })
   await expect(dialog.locator('.version.auto').first()).toContainText('Before clearing the canvas')
   await expect(dialog.locator('.version.auto').nth(1)).toContainText('Before opening “Clinical Care”')

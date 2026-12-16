@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useStore, type LinkKind, type PropertyLayout } from '../store'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, LINE_STYLES, LINE_STYLE_LABEL } from '../types'
@@ -30,6 +30,10 @@ export function Palette() {
   const setLinkKind = useStore((s) => s.setNewLinkKind)
   const collapsed = useStore((s) => s.paletteCollapsed)
   const setCollapsed = useStore((s) => s.setPaletteCollapsed)
+  // on a phone the open panel covers the canvas: start with it folded away
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 600px)').matches) setCollapsed(true)
+  }, [setCollapsed])
   const tab = useStore((s) => s.leftTab)
   const setTab = useStore((s) => s.setLeftTab)
 

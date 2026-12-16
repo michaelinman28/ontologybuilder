@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { closeExport, downloaded, exportText, fresh, inspector, loadSample, node, turtle, undo } from './helpers'
+import { closeExport, downloaded, exportText, fresh, inspector, loadSample, node, turtle, undo, command } from './helpers'
 
 const own = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url))
 
 test.beforeEach(async ({ page }) => fresh(page))
 
 test('Import OWL: read a Turtle file, see the summary, replace the model, undo', async ({ page }) => {
-  await page.getByRole('button', { name: 'Import…' }).click()
+  await command(page, 'File ▾', 'Import OWL…')
   const modal = page.locator('.modal')
   await expect(modal.getByRole('heading', { name: 'Import OWL ontology' })).toBeVisible()
   await modal.locator('input[type=file]').setInputFiles(own('library.ttl'))
@@ -33,7 +33,7 @@ test('Import OWL: pasted RDF/XML (from the export) round-trips, and bad input is
   const rdfxml = await exportText(page, 'OWL 2', 'RDF/XML')
   await closeExport(page)
   expect(rdfxml).toContain('<rdf:RDF')
-  await page.getByRole('button', { name: 'Import…' }).click()
+  await command(page, 'File ▾', 'Import OWL…')
   const modal = page.locator('.modal')
   await modal.getByText('…or paste the ontology').click()
   await modal.locator('textarea').fill('this is not RDF <<<')
