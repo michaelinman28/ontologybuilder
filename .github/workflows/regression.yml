@@ -27,6 +27,8 @@ jobs:
       - run: npm run regression
         env:
           E2E_BROWSER: chromium
+          # the runner's own Maven: the wrapper's download of Maven isn't reliable on CI
+          REGRESSION_MAVEN: mvn
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

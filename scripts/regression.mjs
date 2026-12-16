@@ -16,7 +16,8 @@ const steps = [
   { name: 'Production build', cmd: 'npx vite build' },
   {
     name: 'Reasoner tests (Java)',
-    cmd: win ? '.\\mvnw.cmd -q test' : './mvnw -q test',
+    // REGRESSION_MAVEN picks an installed Maven (CI runners have one) instead of the wrapper, which downloads Maven
+    cmd: process.env.REGRESSION_MAVEN ? `${process.env.REGRESSION_MAVEN} -q -B test` : win ? '.\\mvnw.cmd -q test' : './mvnw -q test',
     cwd: 'reasoner',
     skip: quick ? '--quick' : args.has('--skip-java') ? '--skip-java' : !hasJava() ? 'no Java found (needs 17 or later)' : null,
   },
