@@ -24,6 +24,7 @@ import type {
   SavedModel,
 } from './types'
 import { toLocalName, uid } from './lib/names'
+import type { FocusDepth } from './lib/focus'
 import { assertionCandidates, propKey } from './lib/properties'
 import { SAMPLE_MODEL } from './lib/sample'
 import { edgesFor, mapResult, ReasonerUnavailable, runReasoner, withoutAccepted, type Acceptable, type DataCheck, type Inferences } from './lib/reasoner'
@@ -87,6 +88,12 @@ type State = {
   /** last floating position/size, reused when the panel is popped out again */
   inspectorLastFloat: { x: number; y: number; w: number; h: number } | null
   paletteCollapsed: boolean
+  /** the left panel's tab: the building palette or the class tree */
+  leftTab: 'build' | 'tree'
+  setLeftTab: (t: 'build' | 'tree') => void
+  /** show only this element and its neighbours within `depth` steps (a view setting: not saved, not undone) */
+  focus: { id: string; depth: FocusDepth } | null
+  setFocus: (f: { id: string; depth: FocusDepth } | null) => void
   setPaletteCollapsed: (c: boolean) => void
   /** the reasoner's last findings (not saved, not part of undo) */
   inference: Inferences | null
@@ -709,9 +716,10 @@ export const useStore = create<State>()(
         }),
 
       select: (id) =>
+        // only the elements whose selection changes are replaced, so a big canvas redraws two nodes, not all of them
         set({
-          nodes: get().nodes.map((n) => ({ ...n, selected: n.id === id })),
-          edges: get().edges.map((e) => ({ ...e, selected: e.id === id })),
+          nodes: get().nodes.map((n) => (!!n.selected === (n.id === id) ? n : { ...n, selected: n.id === id })),
+          edges: get().edges.map((e) => (!!e.selected === (e.id === id) ? e : { ...e, selected: e.id === id })),
         }),
 
       setMeta: (patch) => set({ meta: { ...get().meta, ...patch } }),
@@ -722,6 +730,10 @@ export const useStore = create<State>()(
       inspectorLastFloat: null,
       setInspectorFloat: (r) => set(r ? { inspectorFloat: r, inspectorLastFloat: r } : { inspectorFloat: null }),
       paletteCollapsed: false,
+      leftTab: 'build',
+      setLeftTab: (t) => set({ leftTab: t }),
+      focus: null,
+      setFocus: (f) => set({ focus: f }),
       setPaletteCollapsed: (c) => set({ paletteCollapsed: c }),
       inference: null,
       reasoning: false,
@@ -816,9 +828,9 @@ export const useStore = create<State>()(
       setPropNodePosition: (propId, p) => set({ propNodePositions: { ...get().propNodePositions, [propId]: p } }),
       load: (m) => {
         const o = ontologyOnly(m.meta, m.nodes, m.edges)
-        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null, dataCheck: null, dataCheckError: null })
+        set({ meta: withDefaultCustomProperties(o.meta), nodes: deselectAll(o.nodes), edges: deselectAll(o.edges), inference: null, reasonError: null, dataCheck: null, dataCheckError: null, focus: null })
       },
-      clear: () => set({ nodes: [], edges: [], inference: null, dataCheck: null }),
+      clear: () => set({ nodes: [], edges: [], inference: null, dataCheck: null, focus: null }),
     }),
     {
       name: 'ontology-modeler',
@@ -840,6 +852,7 @@ export const useStore = create<State>()(
         inspectorFloat: s.inspectorFloat,
         inspectorLastFloat: s.inspectorLastFloat,
         paletteCollapsed: s.paletteCollapsed,
+        leftTab: s.leftTab,
         propNodePositions: s.propNodePositions,
         autoReason: s.autoReason,
         checkInferred: s.checkInferred,

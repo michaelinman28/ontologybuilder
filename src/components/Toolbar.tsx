@@ -31,7 +31,7 @@ function isSavedModel(x: unknown): x is SavedModel {
   return m.version === 1 && Array.isArray(m.nodes) && Array.isArray(m.edges) && typeof m.meta === 'object'
 }
 
-type OutputId = 'owl' | 'shacl'
+type OutputId = 'owl' | 'shacl' | 'docs'
 type OwlFormat = 'turtle' | 'rdfxml' | 'jsonld' | 'ntriples' | 'manchester'
 
 const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string; title: string }[] = [
@@ -42,6 +42,13 @@ const OUTPUTS: { id: OutputId; label: string; ext: string; mime: string; title: 
     ext: 'shapes.ttl',
     mime: 'text/turtle',
     title: 'Rules for checking data against the model: required values, types, counts, keys',
+  },
+  {
+    id: 'docs',
+    label: 'HTML documentation',
+    ext: 'html',
+    mime: 'text/html',
+    title: 'A web page describing the model, for people who don’t use this tool: every class, property and individual, with a diagram',
   },
 ]
 
@@ -54,10 +61,20 @@ const OWL_FORMATS: { id: OwlFormat; label: string; ext: string; mime: string; ti
   { id: 'ntriples', label: 'N-Triples', ext: 'nt', mime: 'application/n-triples', title: 'One statement per line, for triple stores and line-by-line diffs' },
 ]
 
+type DocsOptions = { diagram: boolean }
+
+/** A short fingerprint of a text, to tell versions of the docs page apart. */
+function hash(s: string): number {
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+  return h
+}
+
 /** The output's text; the other OWL syntaxes are written from the Turtle by code loaded when first asked for. */
-async function render(id: OutputId, shacl: ShaclOptions, format: OwlFormat): Promise<string> {
+async function render(id: OutputId, shacl: ShaclOptions, format: OwlFormat, docs: DocsOptions): Promise<string> {
   const { meta, nodes, edges } = useStore.getState()
   if (id === 'shacl') return toShacl(meta, nodes, edges, shacl)
+  if (id === 'docs') return (await import('../lib/htmlDocs')).toHtmlDocs(meta, nodes, edges, { diagram: docs.diagram })
   const turtle = toTurtle(meta, nodes, edges)
   if (format === 'turtle') return turtle
   if (format === 'manchester') return (await import('../lib/manchester')).toManchester(turtle)
@@ -102,6 +119,7 @@ export function Toolbar() {
   const languages = useMemo(() => languagesUsed(meta, nodes, edges), [meta, nodes, edges])
   const [shaclOptions, setShaclOptions] = useState<ShaclOptions>(DEFAULT_SHACL_OPTIONS)
   const [owlFormat, setOwlFormat] = useState<OwlFormat>('turtle')
+  const [docsOptions, setDocsOptions] = useState<DocsOptions>({ diagram: true })
   const output = OUTPUTS.find((o) => o.id === tab)
   const owlInfo = OWL_FORMATS.find((f) => f.id === owlFormat)!
   const current = output && (tab === 'owl' ? { ...output, ext: owlInfo.ext, mime: owlInfo.mime } : output)
@@ -110,7 +128,7 @@ export function Toolbar() {
   useEffect(() => {
     if (!tab) return
     let stale = false
-    render(tab, shaclOptions, owlFormat).then(
+    render(tab, shaclOptions, owlFormat, docsOptions).then(
       (t) => {
         if (stale) return
         setText(t)
@@ -121,7 +139,7 @@ export function Toolbar() {
     return () => {
       stale = true
     }
-  }, [tab, shaclOptions, owlFormat, meta, nodes, edges])
+  }, [tab, shaclOptions, owlFormat, docsOptions, meta, nodes, edges])
   const shaclOption = (key: keyof ShaclOptions, label: string, title: string) => (
     <label className="check" title={title}>
       <input type="checkbox" checked={shaclOptions[key]} onChange={(e) => setShaclOptions({ ...shaclOptions, [key]: e.target.checked })} />
@@ -255,7 +273,27 @@ export function Toolbar() {
                 {shaclOption('closed', 'Closed: no other properties', 'Members may use only the properties their classes name (plus labels and annotations)')}
               </div>
             )}
-            {renderError ? <div className="import-error">Couldn't write it: {renderError}</div> : <pre>{text}</pre>}
+            {tab === 'docs' && (
+              <div className="export-options">
+                <span className="muted">
+                  One self-contained page (no scripts, nothing loaded from the web): send it, put it on an intranet or print it.
+                  Download it to keep it.
+                </span>
+                <label className="check" title="A diagram of the classes and their links, drawn from the canvas">
+                  <input type="checkbox" checked={docsOptions.diagram} onChange={(e) => setDocsOptions({ diagram: e.target.checked })} />
+                  Diagram
+                </label>
+              </div>
+            )}
+            {renderError ? (
+              <div className="import-error">Couldn't write it: {renderError}</div>
+            ) : tab === 'docs' ? (
+              // sandboxed with no permissions: the page runs no scripts and can't reach the app. A new frame for each
+              // version of the page: a sandboxed frame doesn't reliably show a changed srcdoc
+              text && <iframe key={text.length + ':' + hash(text)} className="docs-preview" title="HTML documentation preview" sandbox="" srcDoc={text} />
+            ) : (
+              <pre>{text}</pre>
+            )}
           </div>
         </div>
       )}

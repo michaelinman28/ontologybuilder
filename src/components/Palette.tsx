@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useStore, type LinkKind, type PropertyLayout } from '../store'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, LINE_STYLES, LINE_STYLE_LABEL } from '../types'
+import { ClassTree } from './ClassTree'
 
 export const DND_TYPE = 'application/x-ontology-item'
 
@@ -29,6 +30,8 @@ export function Palette() {
   const setLinkKind = useStore((s) => s.setNewLinkKind)
   const collapsed = useStore((s) => s.paletteCollapsed)
   const setCollapsed = useStore((s) => s.setPaletteCollapsed)
+  const tab = useStore((s) => s.leftTab)
+  const setTab = useStore((s) => s.setLeftTab)
 
   const centre = () => {
     const r = document.querySelector('.canvas')!.getBoundingClientRect()
@@ -59,6 +62,44 @@ export function Palette() {
         <button className="mini-add organize" title="Auto-organize the canvas" disabled={organizing} onClick={organize}>
           ✦
         </button>
+        <button
+          className="mini-add tree"
+          title="Class tree: the hierarchy as a list, with a filter"
+          onClick={() => {
+            setTab('tree')
+            setCollapsed(false)
+          }}
+        >
+          ☰
+        </button>
+      </aside>
+    )
+
+  const tabs = (
+    <div className="left-tabs" role="tablist">
+      <button role="tab" aria-selected={tab === 'build'} className={tab === 'build' ? 'active' : ''} onClick={() => setTab('build')}>
+        Build
+      </button>
+      <button
+        role="tab"
+        aria-selected={tab === 'tree'}
+        className={tab === 'tree' ? 'active' : ''}
+        title="The class hierarchy as a list: filter, open and close, show on the canvas, focus"
+        onClick={() => setTab('tree')}
+      >
+        Class tree
+      </button>
+    </div>
+  )
+
+  if (tab === 'tree')
+    return (
+      <aside className="palette tree-tab">
+        <button className="collapse-btn" title="Hide the left panel" onClick={() => setCollapsed(true)}>
+          «
+        </button>
+        {tabs}
+        <ClassTree />
       </aside>
     )
 
@@ -67,6 +108,7 @@ export function Palette() {
       <button className="collapse-btn" title="Hide the left panel" onClick={() => setCollapsed(true)}>
         «
       </button>
+      {tabs}
       <h3>Ontology</h3>
       <button className="pal-item pal-class" draggable onDragStart={drag('class')} onClick={() => addClass(centre())}>
         <span className="badge">C</span> Class

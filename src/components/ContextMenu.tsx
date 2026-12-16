@@ -151,6 +151,13 @@ export function ContextMenu({ menu, onClose }: { menu: MenuState; onClose: () =>
           </>
         )}
         {item('Edit', () => s.select(node.id))}
+        {item(s.focus?.id === node.id ? 'Show everything (leave focus)' : `Focus on this ${node.type === 'class' ? 'class' : node.type === 'enum' ? 'enumeration' : 'individual'}`, () => {
+          if (s.focus?.id === node.id) s.setFocus(null)
+          else {
+            s.setFocus({ id: node.id, depth: s.focus?.depth ?? 1 })
+            s.select(node.id)
+          }
+        })}
         <div className="cm-sep" />
         {item(`Delete ${node.type === 'class' ? 'class' : node.type === 'enum' ? 'enumeration' : node.type === 'individual' ? 'individual' : 'element'}`, () => s.removeElement(node.id), { danger: true })}
       </>

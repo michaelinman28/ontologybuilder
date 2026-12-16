@@ -70,8 +70,8 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | Querying (SPARQL, DL query) | ✗ | ✅ | ◐ | ✅ | ✅ | ✅ | ✗ |
 | Multi-user, comments, permissions | ✗ single user | ✗ | ✅ | ✅ | ✅ real time | ◐ via Stardog Cloud | ✗ |
 | Versioning and diff | ◐ undo, JSON files in Git | ◐ diff plugin | ✅ history | ✅ workflows | ✅ (6.1) | ◐ files in version control | ✗ |
-| Large ontologies (10k+ classes) | ✗ canvas is for hundreds | ✅ | ✅ | ✅ | ◐ | ◐ | ✗ |
-| Documentation output (HTML) | ✗ | ◐ via Widoco etc. | ✗ | ✅ | ✅ | ? | ◐ |
+| Large ontologies (10k+ classes) | ◐ class tree and focus view; the canvas itself is for hundreds | ✅ | ✅ | ✅ | ◐ | ◐ | ✗ |
+| Documentation output (HTML) | ✅ one self-contained page with a diagram | ◐ via Widoco etc. | ✗ | ✅ | ✅ | ? | ◐ |
 | AI-assisted modeling | ✗ | ✗ | ✗ | ✅ copilot (9.4) | ✅ metis (6.0+) | ✅ Voicebox | ✗ |
 | Plain-language explanations while editing | ✅ | ✗ | ✗ | ◐ | ◐ | ◐ AI hints | ✗ |
 | Install and price | browser; Java only for the reasoner; free | free desktop | free, self-hosted | commercial | commercial | commercial | free |
@@ -108,11 +108,11 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
    checked against the Turtle with the OWL API. OWL/XML and functional syntax are still missing.
 5. **The reasoner needs Java.** It runs in a separate local service. The SHACL check moved into the browser; the
    reasoner can't, so far. Classes the reasoner infers also don't feed the data check yet.
-6. **Scale.** A canvas works for tens to a few hundred classes. Large ontologies need a tree view, filtering and
-   focus views.
+6. **Scale: partly done since.** A class tree with filtering and a focus view (a class and its neighbours) make
+   models of a few thousand classes workable. The full canvas still slows down past about a thousand classes.
 7. **Expressivity at the edges.** Missing: nested class expressions beyond one level, datatype facets, disjoint
    properties, `hasSelf`, general class axioms, rules.
-8. **No querying and no documentation output.** It has no SPARQL or DL query, and no generated HTML pages.
+8. **No querying.** It has no SPARQL or DL query. (HTML documentation output is done since.)
 
 ## 5. Suggested next steps
 
@@ -122,10 +122,10 @@ language, with OWL imported into it (Graphwise's Ontology Manager, TopBraid's SH
 | 2 | ~~**More export formats**~~: done (RDF/XML, Manchester, JSON-LD, N-Triples; OWL/XML and functional syntax not yet) | interchange with Protégé and others | small–medium |
 | 3 | ~~**Reasoner follow-ups**~~: done (*Accept* inferences, reasoning after edits, inferred classes and facts in the data check) | finishes the reasoner work | small–medium |
 | 4 | ~~**`owl:imports` and external terms**~~: done (outside vocabularies: a catalog, files or by hand; `prefix:Name` terms greyed; imports kept on export and import; the reasoner doesn't fetch imports) | reuse of standard vocabularies | medium–large |
-| 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose | now standard in the commercial tools | medium |
+| 5 | **AI assistance**: draft classes and properties from text, suggest definitions and labels, explain a model in prose (planned: [ai-assist-plan.md](ai-assist-plan.md)) | now standard in the commercial tools | medium |
 | 6 | **Collaboration**: a Git-friendly file format and a visual diff first; live multi-user later | teams; matches metaphactory 6.1's versioning | medium → large |
-| 7 | **HTML documentation** of the ontology (classes, properties, diagrams, annotations) | sharing with people who don't use the tool | medium |
-| 8 | **Large-model views**: a class tree beside the canvas, focus on a class and its neighbours | ontologies beyond a few hundred classes | medium |
+| 7 | ~~**HTML documentation**~~: done (Export… → HTML documentation, and `.html` from the command line: every element, an overview diagram, no scripts) | sharing with people who don't use the tool | medium |
+| 8 | ~~**Large-model views**~~: done (a class tree with filter and keys beside the canvas; focus on a class and its neighbours at depth 1–3) | ontologies beyond a few hundred classes | medium |
 | 9 | **Expressivity**: datatype facets, disjoint properties, deeper class expressions (a Manchester-syntax field) | the remaining OWL 2 DL constructs | medium |
 
 ## Sources

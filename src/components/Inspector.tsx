@@ -77,6 +77,22 @@ function TermIri({ name, upperFirst }: { name: string; upperFirst: boolean }) {
   )
 }
 
+/** Show only this element and its neighbours on the canvas (or leave that view). */
+function FocusButton({ id }: { id: string }) {
+  const focus = useStore((s) => s.focus)
+  const setFocus = useStore((s) => s.setFocus)
+  const on = focus?.id === id
+  return (
+    <button
+      className={`link focus-btn ${on ? 'on' : ''}`}
+      title={on ? 'Show the whole model again' : 'Show only this class and its neighbours on the canvas'}
+      onClick={() => setFocus(on ? null : { id, depth: focus?.depth ?? 1 })}
+    >
+      {on ? 'Show all' : '◎ Focus'}
+    </button>
+  )
+}
+
 /** Suggestions for name fields: the terms of the model's outside vocabularies. */
 export function VocabularyTermLists() {
   const vocabularies = useStore((s) => s.meta.vocabularies)
@@ -261,6 +277,7 @@ function ClassInspector({ node, nodes, edges }: { node: ClassNodeT; nodes: AppNo
     <>
       <h2>
         <span className="badge">C</span> Class
+        <FocusButton id={id} />
       </h2>
       <Field label="Name">
         <NameInput id={id} value={data.label} list="vocab-classes" onChange={(label) => update(id, { label })} />

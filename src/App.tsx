@@ -16,6 +16,7 @@ import {
   type NodeChange,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { useShallow } from 'zustand/react/shallow'
 import { toTurtle } from './lib/turtle'
 import { SIDES, useStore, type Side } from './store'
 import { nodeTypes } from './components/Nodes'
@@ -25,6 +26,7 @@ import { DND_TYPE, Palette } from './components/Palette'
 import { Inspector, VocabularyTermLists } from './components/Inspector'
 import { Toolbar } from './components/Toolbar'
 import { ENUM_COLOR, INDIVIDUAL_COLOR, type AppEdge, type AppNode } from './types'
+import { adjacency, neighbourhood, type FocusDepth } from './lib/focus'
 
 type CanvasNode = AppNode | DatatypeNodeT
 type CanvasEdge = AppEdge | DataPropEdgeT | InferredEdgeT
@@ -47,12 +49,31 @@ function Canvas() {
     () => (propertyLayout === 'graph' ? propertyGraph(nodes, propPositions, derivedSizes) : null),
     [propertyLayout, nodes, propPositions, derivedSizes],
   )
-  const canvasNodes: CanvasNode[] = derived ? [...nodes, ...derived.nodes] : nodes
   // links the reasoner inferred: shown, never part of the model
   const inference = useStore((s) => s.inference)
   const showInferred = useStore((s) => s.showInferred)
   const inferred = useMemo(() => (showInferred ? inferredEdges(inference, nodes) : []), [showInferred, inference, nodes])
-  const canvasEdges: CanvasEdge[] = [...edges, ...(derived?.edges ?? []), ...inferred]
+
+  // focus view: only an element and its neighbours are shown (React Flow's `hidden`, worked out here: the model
+  // itself is untouched, so nothing is saved or undone); whatever is selected stays visible
+  const focus = useStore((s) => s.focus)
+  const adj = useMemo(() => (focus ? adjacency(nodes, edges) : null), [focus, nodes, edges])
+  const shown = useMemo(() => {
+    if (!focus || !adj) return null
+    const ids = neighbourhood(focus.id, focus.depth, adj)
+    for (const n of nodes) if (n.selected) ids.add(n.id)
+    for (const d of derived?.nodes ?? []) if (ids.has(d.data.classId)) ids.add(d.id)
+    return ids
+  }, [focus, adj, nodes, derived])
+  const allNodes: CanvasNode[] = derived ? [...nodes, ...derived.nodes] : nodes
+  const allEdges: CanvasEdge[] = [...edges, ...(derived?.edges ?? []), ...inferred]
+  const canvasNodes: CanvasNode[] = shown ? allNodes.map((n) => (shown.has(n.id) === !n.hidden ? n : { ...n, hidden: !shown.has(n.id) })) : allNodes
+  const canvasEdges: CanvasEdge[] = shown
+    ? allEdges.map((e) => {
+        const hide = !(shown.has(e.source) && shown.has(e.target))
+        return !!e.hidden === hide ? e : { ...e, hidden: hide }
+      })
+    : allEdges
   /** the class a derived box or link belongs to */
   const ownerOf = (id: string) =>
     derived?.nodes.find((n) => n.id === id)?.data.classId ?? derived?.edges.find((e) => e.id === id)?.data?.classId
@@ -158,6 +179,7 @@ function Canvas() {
     >
       <EdgeMarkers />
       {menu && <ContextMenu menu={menu} onClose={closeMenu} />}
+      {focus && shown && <FocusBar shown={shown} />}
       <ReactFlow<CanvasNode, CanvasEdge>
         nodes={canvasNodes}
         edges={canvasEdges}
@@ -200,6 +222,8 @@ function Canvas() {
         fitView
         fitViewOptions={{ padding: 0.15 }}
         minZoom={0.05}
+        // big models: draw only what is in view
+        onlyRenderVisibleElements
         snapToGrid
         snapGrid={[10, 10]}
       >
@@ -213,6 +237,68 @@ function Canvas() {
           }
         />
       </ReactFlow>
+    </div>
+  )
+}
+
+/**
+ * The focus view's bar: what is focused, how much is shown, how far out, and the way back. It also fits the view to
+ * the neighbourhood when the focus changes, and leaves focus on Esc or when the focused element is deleted.
+ */
+function FocusBar({ shown }: { shown: Set<string> }) {
+  const focus = useStore((s) => s.focus)!
+  const setFocus = useStore((s) => s.setFocus)
+  const name = useStore((s) => s.nodes.find((n) => n.id === focus.id)?.data.label)
+  const counts = useStore(
+    useShallow((s) => {
+      let all = 0
+      let visible = 0
+      for (const n of s.nodes) {
+        if (n.type !== 'class') continue
+        all++
+        if (shown.has(n.id)) visible++
+      }
+      return [visible, all]
+    }),
+  )
+  const { fitView } = useReactFlow()
+  const gone = name === undefined
+  useEffect(() => {
+    if (gone) setFocus(null)
+  }, [gone, setFocus])
+  useEffect(() => {
+    // after React Flow has the hidden flags
+    const t = setTimeout(() => void fitView({ nodes: [...shown].map((id) => ({ id })), padding: 0.2, duration: 400, maxZoom: 1.2 }), 30)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus.id, focus.depth])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('.modal-backdrop:not(.hidden)')) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
+      setFocus(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setFocus])
+  if (gone) return null
+  return (
+    <div className="focus-bar" role="status">
+      <span>
+        Focused on <b>{name || 'Unnamed'}</b> — {counts[0]} of {counts[1]} classes shown
+      </span>
+      <span className="focus-depth" title="How many steps out from it: superclasses and subclasses, links, individuals, enumerations">
+        depth
+        {([1, 2, 3] as FocusDepth[]).map((d) => (
+          <button key={d} className={d === focus.depth ? 'active' : ''} onClick={() => setFocus({ id: focus.id, depth: d })}>
+            {d}
+          </button>
+        ))}
+      </span>
+      <button className="link" onClick={() => setFocus(null)} title="Show the whole model (Esc)">
+        Show all
+      </button>
     </div>
   )
 }

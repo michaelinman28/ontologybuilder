@@ -147,6 +147,19 @@ npm run dev      # http://localhost:5180
   writes a disjoint union as *equivalent to the union* plus *the parts are disjoint*, because the OWL API (and so
   Protégé) can't read its `DisjointUnionOf:` section. Text with line breaks is written long-quoted in Turtle, which
   the OWL API's own Turtle parser needs to keep the breaks.
+- **Export… → HTML documentation** writes one self-contained web page about the model, for people who don't use the
+  tool: a header (IRI, version, imports, annotations), contents, an overview diagram drawn from the canvas, and a section
+  for every class, object and data property, enumeration, individual and custom annotation property, with definitions,
+  superclasses and subclasses, links in and out, characteristics in plain words and in-page links between them. It has
+  no scripts and loads nothing from the web, so it can be emailed, put on an intranet or printed.
+- **Class tree** (the left panel's second tab) lists the subclass hierarchy, with enumerations and individuals in their
+  own groups. A class with two superclasses appears under both. Filter by name (the classes above a match stay), open
+  and close branches, and use the keys (↑ ↓, → ←, Enter, F). Clicking a row selects it and centres the canvas on it;
+  outside terms are greyed, deprecated ones struck through, and classes the reasoner found unsatisfiable marked ⊥. Only
+  the rows in view are drawn, so it stays quick with thousands of classes.
+- **Focus** on a class (◎ in the tree, *Focus* in the class panel, or *Focus on this class* in its context menu) shows
+  only it and its neighbours 1, 2 or 3 steps out: superclasses and subclasses, links both ways, its individuals and the
+  enumerations it uses. The rest is hidden, not removed: nothing is saved or undone. Esc or *Show all* brings it back.
 - **Vocabularies…** reuses classes and properties from outside vocabularies instead of making your own. Add FOAF,
   schema.org, PROV-O, SKOS, OWL-Time or the W3C Organization ontology from the built-in list, read any other
   vocabulary from a file (Turtle, RDF/XML, JSON-LD), or type a prefix and namespace. A name written `prefix:Name` —
@@ -254,7 +267,7 @@ nothing leaves the computer.
 ## Exporting OWL in a build
 
 Write the OWL file from a saved model, no browser needed; the extension picks the syntax (`.ttl`, `.owl`, `.omn`,
-`.jsonld`, `.nt`):
+`.jsonld`, `.nt`), and `.html` writes the documentation page:
 
 ```
 npm run export:owl -- path/to/model.json ontology.owl
@@ -288,5 +301,7 @@ the Turtle as graphs, and Manchester syntax is checked to say everything.
 - `src/lib/dataFile.ts`, `src/components/DataFileDialog.tsx`: checking data files (Turtle, RDF/XML, JSON-LD, CSV)
 - `src/lib/terms.ts`: names and IRIs (the model's own and outside vocabularies'); `src/lib/vocabularies.ts`,
   `src/lib/vocabularyFile.ts`, `src/components/VocabularyDialog.tsx`: the vocabulary catalog, reading one from a file, the dialog
+- `src/lib/htmlDocs.ts`: the HTML documentation page
+- `src/lib/classTree.ts`, `src/lib/focus.ts`, `src/components/ClassTree.tsx`: the class tree and the focus view
 - `reasoner/`: the HermiT and SHACL service (Java); `scripts/reasoner.mjs` builds and starts it
 - `scripts/export-owl.ts`: command-line OWL export
